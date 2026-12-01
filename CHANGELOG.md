@@ -3,7 +3,14 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
-## [Unreleased]
+## [2.5.0] — 2026-12-01 — marketplace v2.5.0 / sdlc v2.5.0
+
+OpenSpec projects, and the `mattpocock-skills` interview finally runs. Only `sdlc` changes;
+every other plugin keeps its version.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.4.0 | 2.5.0 |
 
 ### Added
 
@@ -25,6 +32,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [S
   interview itself in Step 2 (interactive runs only), asking each round through
   `AskUserQuestion` with a recommended option, and writes the agreed decisions into `_brief.md`
   for the BA.
+
+### Upgrade notes
+
+- **With `mattpocock-skills` installed, interactive runs now start with an interview.** The
+  orchestrator asks rounds of option questions before the BA phase; decline it to skip. Headless
+  and batch runs are unchanged. The `mattpocock-skills missing skills: grill-me` warning disappears.
+- **OpenSpec projects:** install the `openspec` CLI (`npm install -g @fission-ai/openspec`, Node
+  22.20+, or the standalone binary) so the documentation phase can validate and archive the change.
+  Without it the pipeline still writes the change and asks the reviewer to archive it.
+- **Third-party `runtime-dependencies.json`** declarations of skills kept in a category folder
+  (`skills/<category>/<skill>/`) now resolve.
 
 ## [2.4.0] — 2026-11-18 — marketplace v2.4.0 / sdlc v2.4.0
 

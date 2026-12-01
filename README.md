@@ -28,7 +28,12 @@
 
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v2.4.0** — 34 marketplace entries: 31 local (1 core + 7 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+**v2.5.0** — 34 marketplace entries: 31 local (1 core + 7 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+
+What changed in 2.5.0 (`sdlc` only; the other plugins keep their versions) — see the [CHANGELOG](CHANGELOG.md) for the upgrade notes:
+
+- **[OpenSpec projects](#openspec-projects)** — when the project root has an `openspec/` directory, the BA also writes an OpenSpec change (proposal + spec deltas), the development passes keep its `tasks.md`, and the documentation phase validates and archives it so the spec update ships in the same PR.
+- **The `mattpocock-skills` interview runs** — it was silently skipped (the preflight missed the plugin's category folders, `grill-me` cannot be invoked by the model, and the call sat in a subagent). The orchestrator now runs `grilling` itself before the BA phase, one `AskUserQuestion` round at a time, and hands the decisions to the BA in `_brief.md`.
 
 What changed in 2.4.0 — see the [CHANGELOG](CHANGELOG.md) for the upgrade notes:
 
@@ -36,7 +41,7 @@ What changed in 2.4.0 — see the [CHANGELOG](CHANGELOG.md) for the upgrade note
 - **Root-anchored detection globs** — a `file_exists` glob without `**/` now matches a file or directory in the project root only, so `*.xcodeproj` detects an Apple app while the `ios/` project inside a Flutter or React Native app does not.
 - **Swift hooks** — format the edited file with the project's own tool (`swift format` or SwiftFormat), `swift build --build-tests` after `swift-architect`, SwiftLint after `apple-architect`; they need the 2.4.0 `sdlc` core (`--lang swift`).
 
-Plugin versions: `sdlc`, `swift-foundation`, `swift-plugin`, `apple-plugin` at 2.4.0; every other plugin keeps its 2.3.0-release version.
+Plugin versions as of 2.4.0: `sdlc`, `swift-foundation`, `swift-plugin`, `apple-plugin` at 2.4.0; every other plugin keeps its 2.3.0-release version.
 
 What changed in 2.3.0 — see the [CHANGELOG](CHANGELOG.md) for the per-plugin version table and upgrade notes:
 
