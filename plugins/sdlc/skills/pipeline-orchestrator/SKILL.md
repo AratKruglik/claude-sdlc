@@ -211,7 +211,9 @@ phase boundary updates (3d-0). Decide how to proceed:
 - **resume** → R-1 … R-5.
 - **start fresh** → if `$ARGUMENTS` produces the same `task_slug` as the state file, move
   `docs/plans/{task_slug}/` to `docs/plans/_archive/{task_slug}-{YYYYMMDDTHHMMSSZ}/` so the
-  old artifacts are not silently overwritten; delete the state file; continue to Step 0a.
+  old artifacts are not silently overwritten — and move `openspec/changes/{task_slug}/`, when
+  it exists, into that archive folder as `openspec-change/`, so its stale deltas are never
+  merged; delete the state file; continue to Step 0a.
 - **abort** → stop. Nothing written.
 - Headless mode (`SDLC_NONINTERACTIVE=true`) without `--resume`: start fresh, one stderr line
   `WARN: stale/active run "{slug}" archived — starting fresh`. With `--resume`: resume.

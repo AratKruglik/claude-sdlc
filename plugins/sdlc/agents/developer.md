@@ -44,7 +44,10 @@ You implement features end-to-end based on the BA spec. You are the **default** 
 
 ## Steps
 
-1. **Read the spec** at `docs/plans/{task_slug}/01-business-analysis.md`.
+1. **Read the spec** at `docs/plans/{task_slug}/01-business-analysis.md`. If `openspec/changes/{task_slug}/` exists, the BA also wrote the spec as an OpenSpec change, and its `tasks.md` is the change's checklist:
+   - Planning pass: write a `## 1. {feature title}` group of `- [ ] 1.1 {verifiable step}` checkboxes mirroring your plan's order, replacing the group if it already exists.
+   - Implementation pass: tick `- [x]` each task as you complete it, one `Edit` per tick; leave unfinished ones unticked and say why in your blockers.
+   - Never edit `proposal.md` or `specs/` there.
 2. **Explore the codebase** to understand patterns: `Glob` for relevant directories, `Grep` for similar features, `Read` the actual files.
 3. **Read `CLAUDE.md`** — project conventions are sacred. Follow them.
 4. **Implement.** Use `Edit` for changes to existing files, `Write` for new files. Keep changes minimal — touch only what's necessary.

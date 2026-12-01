@@ -275,6 +275,22 @@ Nothing runs on an unreliable basis — if the security review itself failed, no
 because there is no trustworthy finding list to apply. If QA failed, the fix pass still runs
 but the verify rerun does not: there is no passing baseline to compare against.
 
+### OpenSpec projects
+
+When the project root has an `openspec/` directory, the pipeline also keeps its
+[OpenSpec](https://openspec.dev) specs current. Nothing changes for other projects, and
+`docs/plans/{task_slug}/` stays the pipeline's own record either way.
+
+| Phase | What it adds |
+|---|---|
+| BA | Translates its analysis into `openspec/changes/{task_slug}/`: `.openspec.yaml`, `proposal.md` and spec deltas (`ADDED` / `MODIFIED` / `REMOVED` / `RENAMED` requirements, a `WHEN` / `THEN` scenario under each). |
+| Dev, plan pass | Appends its aspect's checklist to `tasks.md`. |
+| Dev, implement pass | Ticks the tasks it completed. |
+| Docs | With the `openspec` CLI installed: `openspec validate --strict`, then `openspec archive`, so the merged `openspec/specs/` change is reviewed in the same PR as the code. Without the CLI, or when validation fails, the change is left in place and the PR lists it under *Open issues*. |
+
+The integration follows OpenSpec's file format, not its skills or slash commands, so
+`/sdlc:start` does not depend on the `openspec-*` skills and is unaffected when they change.
+
 ### Example: Laravel (6 phases in 5 steps)
 
 ```

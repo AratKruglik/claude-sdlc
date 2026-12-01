@@ -3,6 +3,17 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [Unreleased]
+
+### Added
+
+- **OpenSpec projects.** When the project root has an `openspec/` directory, `business-analyst`
+  also writes its analysis as an OpenSpec change in `openspec/changes/{task_slug}/` (proposal and
+  spec deltas), the development planning pass writes `tasks.md` and the implementation pass ticks
+  it, and `document-writer` runs `openspec validate --strict` and `openspec archive` before the
+  commit, so the spec update ships in the same PR. Without the `openspec` CLI the change is left
+  for a human to archive and the PR says so. Projects without `openspec/` are unaffected.
+
 ## [2.4.0] — 2026-11-18 — marketplace v2.4.0 / sdlc v2.4.0
 
 Swift and native Apple apps. Three plugins debut at 2.4.0 and `sdlc` gets a minor bump for the
