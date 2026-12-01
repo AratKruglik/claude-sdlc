@@ -393,6 +393,19 @@ skips, persist the cost cap) is in `${CLAUDE_SKILL_DIR}/references/fallback-step
 1. Generate `task_slug` from `$ARGUMENTS`: lowercase, alphanumerics + dashes, max 40 chars.
 2. Create directory `docs/plans/{task_slug}/` if it does not exist.
 3. Create `docs/plans/{task_slug}/_brief.md` with the original `$ARGUMENTS`.
+   - **Grill the brief** — only when `business_analysis` is in this run, `CONTEXT.headless_mode`
+     is false, `mattpocock-skills_unavailable` is not set, and you are not a batch-dispatched
+     run. Do it here, in this session: the BA runs as a subagent, which cannot hold a
+     conversation with the user. Invoke `mattpocock-skills:grilling` via the Skill tool (not
+     `grill-me` — that is a `/grill-me` wrapper with `disable-model-invocation: true`, so the
+     Skill tool refuses it) on `$ARGUMENTS`, and run its rounds with the user until they confirm
+     a shared understanding. Ask every round through the `AskUserQuestion` tool, never as a
+     numbered text list: one question per frontier decision (at most 4 per call — split a larger
+     frontier across consecutive calls), 2-4 mutually exclusive options each, your recommended
+     answer first with ` (Recommended)` appended to its label, and the trade-off in each
+     option's `description`. The tool adds a free-text "Other" choice itself. Then append to `_brief.md` a `## Decisions from grilling` section,
+     one `- {question} → {answer}` line per settled decision. If the user declines the
+     interview, skip it and write nothing.
 4. **Write the run state file** `.claude/.sdlc-run-active.json` (schema v2). It serves three
    consumers at once: the `enforce-agent-model.sh` PreToolUse hook (roster: a legitimate
    phase-agent dispatch vs. an off-roster project-local agent such as `.claude/agents/tester.md`),
@@ -896,8 +909,9 @@ These are the canonical prompts. Stack profiles inject additional text via `phas
 ```
 Verify and consolidate requirements for this feature: $ARGUMENTS
 
-Step 0: If mattpocock-skills is available (no mattpocock-skills_unavailable flag),
-invoke mattpocock-skills:grill-me to relentlessly interview the user to sharpen the spec.
+If _brief.md has a "Decisions from grilling" section, the user settled those points in
+an interview before this phase: treat them as requirements from the user, and do not
+list them as open questions again.
 
 Your primary job is NOT generating requirements from scratch. Requirements come from
 BA/PO stakeholders. You must:
@@ -1106,7 +1120,7 @@ RETURN: PR URL + 1-paragraph release-notes blurb suitable for changelog.
 | Agent does not exist (referenced in profile) | Halt. Print error: `Agent '{name}' referenced by {profile} not installed`. |
 | Agent fails (exception in subagent) | Mark phase as failed in telemetry. Ask user: retry / skip / abort. |
 | Post-pipeline check fails | Report; do not retry. The user decides next steps. |
-| `mcp__skills__list_skills` unavailable | Use FS fallback: check `~/.claude/plugins/cache/*/{plugin}/*/skills/{skill}/SKILL.md` exists. |
+| `mcp__skills__list_skills` unavailable | Use FS fallback: check `~/.claude/plugins/cache/*/{plugin}/*/skills/{skill}/SKILL.md` (or `skills/*/{skill}/SKILL.md`, for plugins that group skills in category folders) exists. |
 | Token budget exceeded | Halt at next phase boundary. Report partial telemetry. |
 | Pipeline aborted (Halt above, or user chooses **abort** at the Step 3b-special approval gate) | Write partial telemetry (`aborted_at_phase`), then delete the state file (`.claude/.sdlc-run-active.json`, Step 2) before stopping, same as the Step 5 cleanup — otherwise its off-roster-agent deny rule stays active for up to 6h after a run that no longer exists and the next `/sdlc:start` offers to resume a run the user deliberately abandoned. |
 | Session lost mid-run (compaction, crash, closed terminal) | Nothing to do in the moment — the state file already holds every decision through the last completed phase step. On the next `startup`/`resume`/`compact`, `hooks/session-start-run-context.sh` injects a one-line reminder (task, branch, next unfinished step) while the state file is fresh. The user runs `/sdlc:start --resume` (Step R); completed phases are not re-paid. |

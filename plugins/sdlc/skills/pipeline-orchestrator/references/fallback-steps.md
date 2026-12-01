@@ -60,10 +60,12 @@ AVAILABLE_SKILLS = set()
 For each entry in runtime-dependencies.json#dependencies:
   For each skill_name in entry.skills_used:
     skill_path = ~/.claude/plugins/cache/*/{entry.name}/*/skills/{skill_name}/SKILL.md
+                 or ~/.claude/plugins/cache/*/{entry.name}/*/skills/*/{skill_name}/SKILL.md
     if Glob finds skill_path: AVAILABLE_SKILLS.add("{entry.name}:{skill_name}")
 ```
 
-The installed layout is `cache/<marketplace>/<plugin>/<version>/`, hence both wildcards. A hit
+The installed layout is `cache/<marketplace>/<plugin>/<version>/`, hence both wildcards. Some plugins
+(mattpocock-skills) group skills in category folders, hence the second pattern. A hit
 proves the plugin is on disk, not that it is enabled in this project — a local-scope install
 for another project leaves the same files — which is why `mcp__skills__list_skills` comes first.
 

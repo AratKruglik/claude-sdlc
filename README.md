@@ -116,7 +116,7 @@ What is new in 2.0.0, and why each one is a breaking change:
 
 # 3. Install optional plugins
 /plugin marketplace add mattpocock/skills
-/plugin install mattpocock-skills@skills # Enhances BA phase with interactive grilling
+/plugin install mattpocock-skills@skills # Interviews you about the task before the BA phase
 
 # 4. Verify
 /sdlc:doctor
@@ -933,6 +933,7 @@ less margin at stake.
 | Plugin | Source | Role |
 |---|---|---|
 | `superpowers` | `obra/superpowers` | Adds brainstorming to BA, TDD to QA, verification-before-completion to architects. Pipeline degrades gracefully without it. |
+| `mattpocock-skills` | `mattpocock/skills` | Its `grilling` skill interviews you about the task in your session before the BA phase, one round of option questions at a time, and the agreed decisions go into the brief. Skipped in headless and batch runs; the pipeline runs without it. |
 | `security-guidance` | `anthropics/claude-plugins-official` | Hooks-based in-session security review: per-edit pattern match, end-of-turn diff review. The OWASP security phase runs fully without it. |
 
 ---

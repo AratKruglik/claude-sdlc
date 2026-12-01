@@ -14,6 +14,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [S
   commit, so the spec update ships in the same PR. Without the `openspec` CLI the change is left
   for a human to archive and the PR says so. Projects without `openspec/` are unaffected.
 
+### Fixed
+
+- **The `mattpocock-skills` interview never ran.** Three faults stacked: the dependency preflight
+  looked for `skills/grill-me/SKILL.md`, but the plugin groups skills in category folders
+  (`skills/productivity/grill-me/`), so it was always reported missing; `grill-me` is a
+  `/grill-me` wrapper with `disable-model-invocation: true`, which the Skill tool refuses; and
+  the call sat in the BA subagent's prompt, where no user can answer. The preflight now also
+  matches one category folder, the dependency declares `grilling`, and the orchestrator runs the
+  interview itself in Step 2 (interactive runs only), asking each round through
+  `AskUserQuestion` with a recommended option, and writes the agreed decisions into `_brief.md`
+  for the BA.
+
 ## [2.4.0] — 2026-11-18 — marketplace v2.4.0 / sdlc v2.4.0
 
 Swift and native Apple apps. Three plugins debut at 2.4.0 and `sdlc` gets a minor bump for the

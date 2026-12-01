@@ -63,6 +63,18 @@ assert_field "satisfied: all_satisfied true"          '.all_satisfied' "true" "$
 assert_field "satisfied: security-guidance detected"  '.security_guidance_available' "true" "$out"
 assert_field "satisfied: cache written"               '.all_satisfied' "true" "$(cat "$TMP_ROOT/cachedir/deps-preflight.json")"
 
+NESTED="$TMP_ROOT/nested"
+declare_deps "$NESTED" "mk/sdlc/2.0.0" '[{"name":"mattpocock-skills","policy":"warn","skills_used":["grilling"]}]'
+mkdir -p "$NESTED/mattpocock/mattpocock-skills/1.3.1/skills/productivity/grilling"
+touch "$NESTED/mattpocock/mattpocock-skills/1.3.1/skills/productivity/grilling/SKILL.md"
+out=$(bash "$PREFLIGHT" --plugins-root "$NESTED")
+assert_field "nested: skill in a category folder found" '.results["mattpocock-skills"]' "available" "$out"
+mkdir -p "$NESTED/mattpocock/mattpocock-skills/1.3.1/skills/productivity/pre-grilling"
+rm "$NESTED/mattpocock/mattpocock-skills/1.3.1/skills/productivity/grilling/SKILL.md"
+touch "$NESTED/mattpocock/mattpocock-skills/1.3.1/skills/productivity/pre-grilling/SKILL.md"
+out=$(bash "$PREFLIGHT" --plugins-root "$NESTED")
+assert_field "nested: name must match whole folder"     '.results["mattpocock-skills"]' "missing" "$out"
+
 DEV="$TMP_ROOT/dev"
 mkdir -p "$DEV/plugins/sdlc" "$DEV/plugins/acme/skills/house-style"
 printf '{"dependencies":[{"name":"acme","policy":"graceful-degrade","skills_used":["house-style"]}]}\n' > "$DEV/plugins/sdlc/runtime-dependencies.json"
