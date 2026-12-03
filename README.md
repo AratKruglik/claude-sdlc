@@ -28,7 +28,12 @@
 
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v2.4.0** — 34 marketplace entries: 31 local (1 core + 7 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+**v2.5.0** — 34 marketplace entries: 31 local (1 core + 7 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+
+What changed in 2.5.0 (`sdlc` only; the other plugins keep their versions) — see the [CHANGELOG](CHANGELOG.md) for the upgrade notes:
+
+- **[OpenSpec projects](#openspec-projects)** — when the project root has an `openspec/` directory, the BA also writes an OpenSpec change (proposal + spec deltas), the development passes keep its `tasks.md`, and the documentation phase validates and archives it so the spec update ships in the same PR.
+- **The `mattpocock-skills` interview runs** — it was silently skipped (the preflight missed the plugin's category folders, `grill-me` cannot be invoked by the model, and the call sat in a subagent). The orchestrator now runs `grilling` itself before the BA phase, one `AskUserQuestion` round at a time, and hands the decisions to the BA in `_brief.md`.
 
 What changed in 2.4.0 — see the [CHANGELOG](CHANGELOG.md) for the upgrade notes:
 
@@ -36,7 +41,7 @@ What changed in 2.4.0 — see the [CHANGELOG](CHANGELOG.md) for the upgrade note
 - **Root-anchored detection globs** — a `file_exists` glob without `**/` now matches a file or directory in the project root only, so `*.xcodeproj` detects an Apple app while the `ios/` project inside a Flutter or React Native app does not.
 - **Swift hooks** — format the edited file with the project's own tool (`swift format` or SwiftFormat), `swift build --build-tests` after `swift-architect`, SwiftLint after `apple-architect`; they need the 2.4.0 `sdlc` core (`--lang swift`).
 
-Plugin versions: `sdlc`, `swift-foundation`, `swift-plugin`, `apple-plugin` at 2.4.0; every other plugin keeps its 2.3.0-release version.
+Plugin versions as of 2.4.0: `sdlc`, `swift-foundation`, `swift-plugin`, `apple-plugin` at 2.4.0; every other plugin keeps its 2.3.0-release version.
 
 What changed in 2.3.0 — see the [CHANGELOG](CHANGELOG.md) for the per-plugin version table and upgrade notes:
 
@@ -116,7 +121,7 @@ What is new in 2.0.0, and why each one is a breaking change:
 
 # 3. Install optional plugins
 /plugin marketplace add mattpocock/skills
-/plugin install mattpocock-skills@skills # Enhances BA phase with interactive grilling
+/plugin install mattpocock-skills@skills # Interviews you about the task before the BA phase
 
 # 4. Verify
 /sdlc:doctor
@@ -274,6 +279,22 @@ verify rerun exists to catch.
 Nothing runs on an unreliable basis — if the security review itself failed, no fix pass runs,
 because there is no trustworthy finding list to apply. If QA failed, the fix pass still runs
 but the verify rerun does not: there is no passing baseline to compare against.
+
+### OpenSpec projects
+
+When the project root has an `openspec/` directory, the pipeline also keeps its
+[OpenSpec](https://openspec.dev) specs current. Nothing changes for other projects, and
+`docs/plans/{task_slug}/` stays the pipeline's own record either way.
+
+| Phase | What it adds |
+|---|---|
+| BA | Translates its analysis into `openspec/changes/{task_slug}/`: `.openspec.yaml`, `proposal.md` and spec deltas (`ADDED` / `MODIFIED` / `REMOVED` / `RENAMED` requirements, a `WHEN` / `THEN` scenario under each). |
+| Dev, plan pass | Appends its aspect's checklist to `tasks.md`. |
+| Dev, implement pass | Ticks the tasks it completed. |
+| Docs | With the `openspec` CLI installed: `openspec validate --strict`, then `openspec archive`, so the merged `openspec/specs/` change is reviewed in the same PR as the code. Without the CLI, or when validation fails, the change is left in place and the PR lists it under *Open issues*. |
+
+The integration follows OpenSpec's file format, not its skills or slash commands, so
+`/sdlc:start` does not depend on the `openspec-*` skills and is unaffected when they change.
 
 ### Example: Laravel (6 phases in 5 steps)
 
@@ -917,6 +938,7 @@ less margin at stake.
 | Plugin | Source | Role |
 |---|---|---|
 | `superpowers` | `obra/superpowers` | Adds brainstorming to BA, TDD to QA, verification-before-completion to architects. Pipeline degrades gracefully without it. |
+| `mattpocock-skills` | `mattpocock/skills` | Its `grilling` skill interviews you about the task in your session before the BA phase, one round of option questions at a time, and the agreed decisions go into the brief. Skipped in headless and batch runs; the pipeline runs without it. |
 | `security-guidance` | `anthropics/claude-plugins-official` | Hooks-based in-session security review: per-edit pattern match, end-of-turn diff review. The OWASP security phase runs fully without it. |
 
 ---

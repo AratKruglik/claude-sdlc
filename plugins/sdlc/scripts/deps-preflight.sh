@@ -4,7 +4,8 @@
 # Mirrors pipeline-orchestrator/references/fallback-steps.md Step 0a-2 / 0a-3 (filesystem fallback path):
 # every installed plugin's runtime-dependencies.json is merged by dependency name
 # (strictest policy wins: block > warn > graceful-degrade) and each declared skill is
-# looked up as {plugins-root}/**/{dependency}/**/skills/{skill}/SKILL.md. Policy is NOT
+# looked up as {plugins-root}/**/{dependency}/**/skills/[**/]{skill}/SKILL.md (a plugin may group
+# its skills in category folders, e.g. skills/productivity/grilling). Policy is NOT
 # enforced here — Step 0a-4 decides what a missing dependency means for the run.
 #
 # Contract: never exits non-zero. A malformed declaration file is skipped with a note in
@@ -65,7 +66,7 @@ done < <({ [ -d "$plugins_root" ] && find "$plugins_root" -name runtime-dependen
 
 skill_available() {
     local dep="$1" skill="$2"
-    if [ -d "$plugins_root" ] && [ -n "$(find "$plugins_root" -path "*/${dep}/*skills/${skill}/SKILL.md" -type f -print -quit 2>/dev/null)" ]; then
+    if [ -d "$plugins_root" ] && [ -n "$(find "$plugins_root" -type f \( -path "*/${dep}/*skills/${skill}/SKILL.md" -o -path "*/${dep}/*skills/*/${skill}/SKILL.md" \) -print -quit 2>/dev/null)" ]; then
         return 0
     fi
     if [ -n "$dev_root" ] && [ -f "$dev_root/plugins/${dep}/skills/${skill}/SKILL.md" ]; then

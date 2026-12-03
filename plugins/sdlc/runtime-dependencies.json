@@ -22,9 +22,9 @@
       "version": ">=1.0.0",
       "policy": "warn",
       "skills_used": [
-        "grill-me"
+        "grilling"
       ],
-      "fallback_note": "Pipeline runs without it but BA phase won't use interactive grilling for task specification.",
+      "fallback_note": "Pipeline runs without it, but the orchestrator will not interview the user to sharpen the brief before the BA phase.",
       "install_command": [
         "/plugin marketplace add mattpocock/skills",
         "/plugin install mattpocock-skills@skills"

@@ -226,8 +226,8 @@ this single task, exactly as /sdlc:start would. Stack override: {forced_stack
 or "auto-detect"}.
 
 BATCH MODE OVERRIDE: you are running unattended as part of a batch dispatch.
-There is no user available to answer either of the pipeline's interactive gates,
-so treat both as auto-resolved:
+There is no user available to answer any of the pipeline's interactive gates,
+so treat all three as auto-resolved:
 
 1. Development-phase approval gate (pipeline-orchestrator Step 3b-special). Skip
    waiting for approve/request-changes/abort: after Pass 1 (planning), review the
@@ -240,6 +240,8 @@ so treat both as auto-resolved:
    created, so a second branch would be wrong. Still run detection — the model,
    task type and especially `pr_base_branch` decide where your PR is targeted —
    then continue on the current branch with branch_action = "continued".
+3. Brief grilling (Step 2, `mattpocock-skills:grilling`). Skip it: there is no one
+   to interview, and the BA phase works from the task description alone.
 
 Run the full pipeline to completion (BA → Dev → QA → Security → Docs) and end
 with an opened PR. Return a COMPACT summary (≤1K tokens):

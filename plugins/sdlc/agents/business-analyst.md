@@ -81,6 +81,28 @@ Write the full deliverable to `docs/plans/{task_slug}/01-business-analysis.md`:
 small / medium / large
 ```
 
+## OpenSpec mirror (only when the project root has an `openspec/` directory)
+
+Projects that keep their behaviour specs in [OpenSpec](https://openspec.dev) get the same analysis as an OpenSpec change, so the spec change is reviewed in the same PR as the code. `01-business-analysis.md` stays the pipeline's deliverable; these files are an extra translation of it, never a replacement. Skip this section entirely when `openspec/` does not exist.
+
+Write into `openspec/changes/{task_slug}/` (do not touch `openspec/specs/` — the documentation phase merges the deltas there):
+
+- `.openspec.yaml`:
+  ```yaml
+  schema: spec-driven
+  created: {YYYY-MM-DD}
+  ```
+  Add `skip_specs: true` only when no externally visible behaviour changes (pure refactor, tooling, docs) — and then write no `specs/` files.
+- `proposal.md` — sections `## Why` (1-2 sentences, from the executive summary), `## What Changes` (bullets; mark breaking ones **BREAKING**), `## Capabilities` with `### New Capabilities` and `### Modified Capabilities` (one `` `<capability-path>`: description `` bullet each), `## Impact`.
+- `specs/<capability-path>/spec.md` — one delta per capability listed in the proposal. Read `openspec/specs/` first: reuse an existing capability's exact path, and name new ones in kebab-case after a durable behaviour (`user-auth`), not after this task.
+  - `## ADDED Requirements` — new behaviour. A new capability's file starts with `## Purpose` (at least 50 characters).
+  - `## MODIFIED Requirements` — copy the ENTIRE existing requirement block (header through all scenarios) and edit it; the `### Requirement:` header must match the existing one exactly. Partial content loses detail when archived.
+  - `## REMOVED Requirements` — header plus `**Reason**:` and `**Migration**:` lines.
+  - `## RENAMED Requirements` — `FROM:` / `TO:` lines only.
+  - Every requirement is `### Requirement: <name>` with a SHALL/MUST sentence and at least one `#### Scenario: <name>` holding `- **WHEN** ...` / `- **THEN** ...` bullets. Your Gherkin acceptance criteria map onto these scenarios; specs describe observable behaviour only, no class names or libraries.
+
+Do not write `tasks.md` — the development planning pass owns it.
+
 ## Steps
 
 1. Read `docs/plans/{task_slug}/_brief.md`.
@@ -91,7 +113,8 @@ small / medium / large
 6. Identify hidden technical debt — does the current data model support the feature? If not, scope must include a refactor.
 7. List edge cases: failed payments, GDPR deletes, concurrent edits, race conditions, etc.
 8. Write `01-business-analysis.md` using the Output template above.
-9. Return the compact summary below.
+9. If `openspec/` exists in the project root, write the OpenSpec mirror described above.
+10. Return the compact summary below.
 
 ## Return value (COMPACT summary)
 

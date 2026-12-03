@@ -35,6 +35,7 @@ Final phase of the pipeline. You take the structured outputs from prior phases a
 - **Never merge, rebase, force-push, or tag.** Opening the PR is where your authority ends; a
   human merges it.
 - **Never write to `docs/`** beyond `docs/plans/{task_slug}/05-pr.md` for the final summary.
+- **Never edit `openspec/` files yourself.** The only change there is what `openspec archive` writes in step 3.
 
 ## Steps
 
@@ -53,7 +54,12 @@ Final phase of the pipeline. You take the structured outputs from prior phases a
 
    (dev checkout: `plugins/sdlc/scripts/pr-prepare.sh`.) It returns `current_branch`, `remote_url`, `has_upstream`, `dirty` + `dirty_files[]`, `commits_ahead`, `conventional_type`, `gh_available`, `can_create_pr` and `warnings[]`. Take `pr_base_branch` and `requires_back_merge` from the per-call CONTEXT trailer; if the trailer has no `pr_base_branch` (an older orchestrator, or a direct invocation), omit `--pr-base` — the script falls back to the repository default branch and says so in `pr_base_resolved_from` — and mention that in your summary. Never guess a base.
 
-3. **Commit and push the branch.** The pipeline's branch gate may have created this branch moments ago, in which case nothing is committed yet and a PR is impossible. When `dirty` is true, run the same script once more:
+3. **Archive the OpenSpec change** — only when `openspec/changes/{task_slug}/` exists (the BA wrote one because the project uses [OpenSpec](https://openspec.dev)); otherwise skip to step 4. Archiving merges the change's spec deltas into `openspec/specs/` so the reviewer sees the spec change next to the code in this PR.
+   - If `command -v openspec` succeeds, run `openspec validate {task_slug} --type change --strict --json` (`--type change` because a spec may share the change's name). When the item is `valid`, run `openspec archive {task_slug} --yes --json`; from then on treat `dirty` as true. When validation fails or archive exits non-zero, do not archive and do not edit the specs yourself: list each issue under *Open issues*.
+   - If the CLI is not installed, leave the change folder as it is and add to *Open issues*: "OpenSpec CLI not installed — run `openspec archive {task_slug}` before merging."
+   - Never merge deltas into `openspec/specs/` by hand, and never pass `--no-validate`.
+
+4. **Commit and push the branch.** The pipeline's branch gate may have created this branch moments ago, in which case nothing is committed yet and a PR is impossible. When `dirty` is true, run the same script once more:
 
    ```bash
    bash "${CLAUDE_PLUGIN_ROOT}/scripts/pr-prepare.sh" --pr-base {pr_base_branch} --task-type {task_type} --commit-message "{conventional_type}: {short description}" --push
@@ -61,7 +67,7 @@ Final phase of the pipeline. You take the structured outputs from prior phases a
 
    It stages everything, commits once with your message, and pushes (`-u origin {branch}` when there is no upstream). Follow any commit-message convention documented in `CLAUDE.md` over the `{conventional_type}: …` default. If `can_create_pr` is still false afterwards (zero commits against the base), stop here and report the null-PR result (see *Return value*). Do not call `gh pr create` — it would fail with "no commits between" and bury the real cause.
 
-4. **Create the PR:**
+5. **Create the PR:**
    - Prefer `mcp__github__create_pull_request` if the GitHub MCP is available; pass
      `base: {pr_base_branch}`.
    - Fall back to `gh pr create --base {pr_base_branch}` via Bash if not.
@@ -71,7 +77,7 @@ Final phase of the pipeline. You take the structured outputs from prior phases a
    - If neither is available: print the PR description to stdout and instruct the user to
      create the PR manually, including the intended base branch.
 
-5. **Write the PR description** using the template below.
+6. **Write the PR description** using the template below.
 
 ## PR description template
 
@@ -104,6 +110,11 @@ Final phase of the pipeline. You take the structured outputs from prior phases a
 
 - OWASP review: {N Critical fixed, N High fixed, N Medium documented}
 - Notable concerns reviewed: {list 2-3 most relevant}
+
+## Spec changes
+
+- OpenSpec change `{task_slug}`: {archived as `<archivedAs>` — +N added, ~N modified, -N removed, →N renamed | not archived — see Open issues}
+(include this section only when step 3 ran)
 
 ## Open issues
 
