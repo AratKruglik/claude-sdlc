@@ -11,8 +11,8 @@
 <p align="center">
   <a href="https://github.com/AratKruglik/claude-sdlc/releases/latest"><img src="https://img.shields.io/github/v/release/AratKruglik/claude-sdlc?label=release&color=D97757" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-D97757" alt="Claude Code plugin marketplace">
-  <img src="https://img.shields.io/badge/stacks-23-4A8BF5" alt="23 stack plugins">
-  <img src="https://img.shields.io/badge/agents-34-2BB3A6" alt="34 agents">
+  <img src="https://img.shields.io/badge/stacks-25-4A8BF5" alt="25 stack plugins">
+  <img src="https://img.shields.io/badge/agents-36-2BB3A6" alt="36 agents">
   <img src="https://img.shields.io/badge/models-Opus%20%C2%B7%20Sonnet%20%C2%B7%20Haiku-9B7BF0" alt="Opus, Sonnet and Haiku">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DBE6B" alt="MIT license"></a>
 </p>
@@ -28,7 +28,15 @@
 
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v2.5.0** — 34 marketplace entries: 31 local (1 core + 7 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+**v2.6.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+
+What changed in 2.6.0 — see the [CHANGELOG](CHANGELOG.md) for the upgrade notes:
+
+- **Laravel for Rust and Laravel for Go** — four new plugins: `laravel-rust-plugin` and `laravel-go-plugin` (priority 100, backend; detected by the `laravel-rust` crate in `Cargo.toml` or `go.laravel.com` in `go.mod`), each with an architect agent and the eight agent skills of the official starter, plus `rust-foundation` and `go-foundation` (shared language skills). The Inertia frontend of these apps is handled by `inertia-react-plugin` or `inertia-vue-plugin`, now backend-agnostic.
+- **Project skills first** — Laravel for Rust / Go starters ship their own skills in `.agents/skills/`. Every phase reads them (and `.claude/skills/`) before the plugin's bundled copies, and follows the project's version where both cover the same topic.
+- **Rust and Go hooks** — `rustfmt` / `gofmt` on the edited file, `cargo clippy --all-targets` / `go vet ./...` after the architect; they need the 2.6.0 `sdlc` core (`--lang rust`, `--lang go`), which also reports Cargo and Go commands in `project_shape`.
+
+Plugin versions as of 2.6.0: `sdlc`, `rust-foundation`, `go-foundation`, `laravel-rust-plugin`, `laravel-go-plugin` at 2.6.0; `inertia-react-plugin`, `inertia-vue-plugin` at 2.1.2; every other plugin keeps its version.
 
 What changed in 2.5.0 (`sdlc` only; the other plugins keep their versions) — see the [CHANGELOG](CHANGELOG.md) for the upgrade notes:
 

@@ -3,6 +3,75 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [2.6.0] — 2026-12-08 — marketplace v2.6.0 / sdlc v2.6.0
+
+Laravel for Rust and Laravel for Go. Four plugins debut at 2.6.0, `sdlc` gets a minor bump for the
+Rust and Go runners and project-shape probes, and both Inertia frontends get a patch for the new
+backends; every other plugin keeps its version.
+
+| Plugin | From | To |
+|---|---|---|
+| `go-foundation` | new | 2.6.0 |
+| `inertia-react-plugin` | 2.1.1 | 2.1.2 |
+| `inertia-vue-plugin` | 2.1.1 | 2.1.2 |
+| `laravel-go-plugin` | new | 2.6.0 |
+| `laravel-rust-plugin` | new | 2.6.0 |
+| `rust-foundation` | new | 2.6.0 |
+| `sdlc` | 2.5.0 | 2.6.0 |
+
+### Added
+
+- **Laravel for Rust and Laravel for Go stack providers.** Four new plugins, following the
+  `*-foundation` + stack-provider split:
+  - `rust-foundation` — shared skills, no agent or stack profile: `rust-conventions`,
+    `cargo-tooling` (Cargo.toml, workspaces, rustfmt, clippy) and `rust-testing`
+    (`#[tokio::test]`, test doubles, cargo-llvm-cov).
+  - `go-foundation` — shared skills: `go-conventions`, `go-tooling` (go.mod, gofmt, go vet,
+    golangci-lint) and `go-testing` (table-driven tests, httptest, the race detector).
+  - `laravel-rust-plugin` (priority 100, `backend`) — detects the `laravel-rust` crate as a
+    dependency in `Cargo.toml`; `laravel-rust-architect` for handlers, models, forward-only
+    migrations, policies, jobs and the Inertia props contract.
+  - `laravel-go-plugin` (priority 100, `backend`) — detects a `go.laravel.com` requirement in
+    `go.mod`; `laravel-go-architect` with the same scope.
+  - Both ship the eight agent skills of the official starter (`laravel/rust` @ `8869677`,
+    `laravel/go` @ `a79ed16`, MIT, see each plugin's `THIRD_PARTY_NOTICES.md`). The Rust
+    `docs-path` helper is ported from Node to bash + jq. The architects read the framework
+    documentation bundled with the installed crate / module version.
+  - **Project skills first.** When the project already defines its own skills in
+    `.agents/skills/` (as the starters do), the architects and the phase prompts use those and
+    fall back to the plugin copies only for skills the project lacks.
+  - Hooks: the edited `.rs` file is formatted with `rustfmt` at the crate's edition, the edited
+    `.go` file with `gofmt -w` (vendored and generated files skipped); config protection for
+    `rustfmt.toml` / `clippy.toml` / `.golangci.*`; `cargo clippy --all-targets` after
+    `laravel-rust-architect`, `go vet ./...` after `laravel-go-architect`.
+- **`run-tool.sh --lang rust|go`** — applies when the root has `Cargo.toml` / `go.mod`. The new
+  hooks need this `sdlc` core.
+- **`project_shape` knows Rust and Go** — `detect-stack.sh` reports `cargo` / `go` as the package
+  manager with `cargo test` / `go test ./...`, `cargo clippy --all-targets` / `go vet ./...`
+  (`golangci-lint run` when its config exists), `cargo fmt` / `gofmt -w .` and
+  `cargo check --all-targets` / `go build ./...`.
+
+### Changed
+
+- **Inertia frontends are backend-agnostic.** `inertia-react-architect` and
+  `inertia-vue-architect` take the props contract from whichever backend architect ran
+  (`laravel-architect`, `laravel-rust-architect`, `laravel-go-architect`) and know the shared-props
+  middleware and typed-props calls of each. On a Laravel for Rust / Go backend they read the
+  project's `.agents/skills/inertia-frontend` first. Dusk is suggested only on a Laravel PHP
+  backend.
+- **README** — badges count 25 stacks and 36 agents.
+
+### Upgrade notes
+
+- **Update `sdlc` first.** The Rust and Go hooks need `sdlc` 2.6.0 (`run-tool.sh --lang rust|go`).
+  On an older installed `sdlc` they stay silent instead of failing.
+- **Install `inertia-react-plugin` or `inertia-vue-plugin` for the frontend** of a Laravel for Rust / Go app; the new
+  plugins cover only the backend aspect.
+- **Laravel for Rust / Go projects now activate the new plugins.** They used to resolve to
+  `vanilla` for the backend, so the pipeline's agents and phase prompts change there.
+- **`/sdlc:security-init`** needs to be re-run to pick up the Rust, Go and Laravel for Rust / Go
+  security patterns.
+
 ## [2.5.0] — 2026-12-01 — marketplace v2.5.0 / sdlc v2.5.0
 
 OpenSpec projects, and the `mattpocock-skills` interview finally runs. Only `sdlc` changes;
