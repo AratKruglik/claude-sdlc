@@ -1,0 +1,4 @@
+{
+  "_comment": "Runtime plugin dependencies for rust-foundation. Read by pipeline-orchestrator/SKILL.md (Step 0a) at the start of /sdlc:start. Currently empty — rust-foundation is a pure skill library.",
+  "dependencies": []
+}

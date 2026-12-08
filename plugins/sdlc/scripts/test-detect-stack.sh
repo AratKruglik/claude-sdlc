@@ -133,6 +133,38 @@ OUT=$(run_detect "$REPO")
 assert_field "case3 backend is laravel" '.active_profiles.backend.stack' "laravel" "$OUT"
 assert_field "case3 frontend is inertia-vue" '.active_profiles.frontend.stack' "inertia-vue" "$OUT"
 
+# ── Case 3b: Laravel for Rust / Go + Inertia React; look-alike crates and the framework repo stay out ──
+REPO="$TMP_ROOT/laravel-rust-repo"
+mkdir -p "$REPO"
+printf '[package]\nname = "app"\n\n[dependencies]\nlaravel-rust = { version = "0.2", features = ["database-postgres"] }\n' > "$REPO/Cargo.toml"
+printf '{"dependencies": {"@inertiajs/react": "^3.0.0", "react": "^19.0.0"}}\n' > "$REPO/package.json"
+OUT=$(run_detect "$REPO")
+assert_field "case3b backend is laravel-rust" '.active_profiles.backend.stack' "laravel-rust" "$OUT"
+assert_field "case3b frontend is inertia-react" '.active_profiles.frontend.stack' "inertia-react" "$OUT"
+assert_field "case3b no ties" '.aspect_ties | length' "0" "$OUT"
+REPO="$TMP_ROOT/laravel-rust-table-repo"
+mkdir -p "$REPO"
+printf '[package]\nname = "app"\n\n[dependencies.laravel-rust]\nversion = "0.2"\n' > "$REPO/Cargo.toml"
+OUT=$(run_detect "$REPO")
+assert_field "case3b [dependencies.laravel-rust] table detects laravel-rust" '.primary_profile.stack' "laravel-rust" "$OUT"
+REPO="$TMP_ROOT/laravel-rust-addon-repo"
+mkdir -p "$REPO"
+printf '[package]\nname = "laravel-rust-teams"\n\n[dependencies]\nlaravel-rust-admin = "0.1"\n' > "$REPO/Cargo.toml"
+OUT=$(run_detect "$REPO")
+assert_field "case3b look-alike crates stay vanilla" '.primary_profile.stack' "vanilla" "$OUT"
+REPO="$TMP_ROOT/laravel-go-repo"
+mkdir -p "$REPO"
+printf 'module app\n\ngo 1.26\n\nrequire (\n\tgo.laravel.com v0.3.0\n)\n' > "$REPO/go.mod"
+printf '{"dependencies": {"@inertiajs/react": "^3.0.0", "react": "^19.0.0"}}\n' > "$REPO/package.json"
+OUT=$(run_detect "$REPO")
+assert_field "case3b backend is laravel-go" '.active_profiles.backend.stack' "laravel-go" "$OUT"
+assert_field "case3b go frontend is inertia-react" '.active_profiles.frontend.stack' "inertia-react" "$OUT"
+REPO="$TMP_ROOT/laravel-go-framework-repo"
+mkdir -p "$REPO"
+printf 'module go.laravel.com\n\ngo 1.26\n' > "$REPO/go.mod"
+OUT=$(run_detect "$REPO")
+assert_field "case3b the framework module itself stays vanilla" '.primary_profile.stack' "vanilla" "$OUT"
+
 # ── Case 4: fabricated aspect tie → must be recorded, not silently resolved ──
 FAKE_ROOT="$TMP_ROOT/fake-plugins"
 mkdir -p "$FAKE_ROOT/fakea" "$FAKE_ROOT/fakeb"

@@ -1,0 +1,25 @@
+{
+  "name": "laravel-go-plugin",
+  "version": "2.6.0",
+  "description": "Laravel for Go backend stack provider for the SDLC marketplace (priority=100). Detects a go.mod that requires go.laravel.com and registers a laravel-go-architect agent (Sonnet/medium) for handlers, routes, models, forward-only migrations, validation, authorization, jobs and workflows. Bundles the eight agent skills of the official laravel/go starter (MIT) as a fallback — the project's own .agents/skills/ and .claude/skills/ take precedence. Inertia pages are implemented by inertia-react-plugin (or inertia-vue-plugin). Reuses go-foundation skills.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/AratKruglik/claude-sdlc",
+  "keywords": [
+    "laravel",
+    "laravel-go",
+    "go",
+    "golang",
+    "inertia",
+    "backend",
+    "sdlc",
+    "stack-provider"
+  ],
+  "dependencies": [
+    "sdlc",
+    "go-foundation"
+  ]
+}

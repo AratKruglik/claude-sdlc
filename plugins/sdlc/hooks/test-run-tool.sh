@@ -104,6 +104,16 @@ fresh_project xcode-nested
 mkdir -p "$PROJ/ios/Runner.xcodeproj"
 probe=$(run --lang swift --probe -- swiftlint lint)
 assert_contains "swift does not apply to a nested ios/ project" '"applicable":false' "$probe"
+fresh_project rust-only
+: > "$PROJ/Cargo.toml"
+probe=$(run --lang rust --probe -- cargo clippy)
+assert_contains "rust applies to a project with a Cargo.toml" '"applicable":true' "$probe"
+probe=$(run --lang go --probe -- go vet ./...)
+assert_contains "go does not apply without a go.mod" '"applicable":false' "$probe"
+fresh_project go-only
+: > "$PROJ/go.mod"
+probe=$(run --lang go --probe -- go vet ./...)
+assert_contains "go applies to a project with a go.mod" '"applicable":true' "$probe"
 
 # ── local resolution ───────────────────────────────────────────────────────────
 

@@ -1,0 +1,4 @@
+{
+  "_comment": "Runtime plugin dependencies for go-foundation. Read by pipeline-orchestrator/SKILL.md (Step 0a) at the start of /sdlc:start. Currently empty — go-foundation is a pure skill library.",
+  "dependencies": []
+}

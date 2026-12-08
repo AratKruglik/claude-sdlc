@@ -156,6 +156,27 @@ assert_field "case4 xcode test needs a scheme" '.test_command' "null" "$OUT"
 assert_field "case4 swiftlint" '.lint_command' "swiftlint lint" "$OUT"
 assert_field "case4 xcode coverage" '.coverage_available' "true" "$OUT"
 
+REPO="$TMP_ROOT/cargo"; mkdir -p "$REPO"
+printf '[package]\nname = "app"\n' > "$REPO/Cargo.toml"
+OUT=$(shape "$REPO")
+assert_field "case4 cargo" '.package_manager' "cargo" "$OUT"
+assert_field "case4 cargo test" '.test_command' "cargo test" "$OUT"
+assert_field "case4 clippy lint" '.lint_command' "cargo clippy --all-targets" "$OUT"
+assert_field "case4 cargo fmt" '.format_command' "cargo fmt" "$OUT"
+assert_field "case4 cargo check" '.typecheck_command' "cargo check --all-targets" "$OUT"
+
+REPO="$TMP_ROOT/go"; mkdir -p "$REPO"
+printf 'module app\n' > "$REPO/go.mod"
+OUT=$(shape "$REPO")
+assert_field "case4 go" '.package_manager' "go" "$OUT"
+assert_field "case4 go test" '.test_command' "go test ./..." "$OUT"
+assert_field "case4 go vet without golangci config" '.lint_command' "go vet ./..." "$OUT"
+assert_field "case4 gofmt" '.format_command' "gofmt -w ." "$OUT"
+assert_field "case4 go coverage built in" '.coverage_available' "true" "$OUT"
+: > "$REPO/.golangci.yml"
+OUT=$(shape "$REPO")
+assert_field "case4 golangci-lint when configured" '.lint_command' "golangci-lint run" "$OUT"
+
 # ── Case 5: empty repo → nulls, never a crash ──
 REPO="$TMP_ROOT/empty"; mkdir -p "$REPO"
 OUT=$(shape "$REPO")

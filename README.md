@@ -11,8 +11,8 @@
 <p align="center">
   <a href="https://github.com/AratKruglik/claude-sdlc/releases/latest"><img src="https://img.shields.io/github/v/release/AratKruglik/claude-sdlc?label=release&color=D97757" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-D97757" alt="Claude Code plugin marketplace">
-  <img src="https://img.shields.io/badge/stacks-23-4A8BF5" alt="23 stack plugins">
-  <img src="https://img.shields.io/badge/agents-34-2BB3A6" alt="34 agents">
+  <img src="https://img.shields.io/badge/stacks-25-4A8BF5" alt="25 stack plugins">
+  <img src="https://img.shields.io/badge/agents-36-2BB3A6" alt="36 agents">
   <img src="https://img.shields.io/badge/models-Opus%20%C2%B7%20Sonnet%20%C2%B7%20Haiku-9B7BF0" alt="Opus, Sonnet and Haiku">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DBE6B" alt="MIT license"></a>
 </p>
@@ -28,7 +28,15 @@
 
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v2.5.0** — 34 marketplace entries: 31 local (1 core + 7 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+**v2.6.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+
+What changed in 2.6.0 — see the [CHANGELOG](CHANGELOG.md) for the upgrade notes:
+
+- **Laravel for Rust and Laravel for Go** — four new plugins: `laravel-rust-plugin` and `laravel-go-plugin` (priority 100, backend; detected by the `laravel-rust` crate in `Cargo.toml` or `go.laravel.com` in `go.mod`), each with an architect agent and the eight agent skills of the official starter, plus `rust-foundation` and `go-foundation` (shared language skills). The Inertia frontend of these apps is handled by `inertia-react-plugin` or `inertia-vue-plugin`, now backend-agnostic.
+- **Project skills first** — Laravel for Rust / Go starters ship their own skills in `.agents/skills/`. Every phase reads them (and `.claude/skills/`) before the plugin's bundled copies, and follows the project's version where both cover the same topic.
+- **Rust and Go hooks** — `rustfmt` / `gofmt` on the edited file, `cargo clippy --all-targets` / `go vet ./...` after the architect; they need the 2.6.0 `sdlc` core (`--lang rust`, `--lang go`), which also reports Cargo and Go commands in `project_shape`.
+
+Plugin versions as of 2.6.0: `sdlc`, `rust-foundation`, `go-foundation`, `laravel-rust-plugin`, `laravel-go-plugin` at 2.6.0; `inertia-react-plugin`, `inertia-vue-plugin` at 2.1.2; every other plugin keeps its version.
 
 What changed in 2.5.0 (`sdlc` only; the other plugins keep their versions) — see the [CHANGELOG](CHANGELOG.md) for the upgrade notes:
 
@@ -118,6 +126,9 @@ What is new in 2.0.0, and why each one is a breaking change:
 # or for Swift / Apple projects:
 /plugin install apple-plugin@sdlc-marketplace    # iOS / iPadOS / macOS / watchOS apps (SwiftUI)
 /plugin install swift-plugin@sdlc-marketplace    # Plain Swift (SwiftPM package/CLI/Vapor/Hummingbird)
+# or for Laravel for Rust / Laravel for Go projects (+ inertia-react-plugin for the frontend):
+/plugin install laravel-rust-plugin@sdlc-marketplace  # Laravel for Rust (laravel-rust crate)
+/plugin install laravel-go-plugin@sdlc-marketplace    # Laravel for Go (go.laravel.com)
 
 # 3. Install optional plugins
 /plugin marketplace add mattpocock/skills
@@ -222,6 +233,8 @@ Some technologies are supersets of others. Next.js is React + a server. NestJS i
 | 100 | `python-plugin` | backend | `pyproject.toml` or `requirements.txt` or `setup.py` or `Pipfile` |
 | 100 | `dart-plugin` | backend | `pubspec.yaml` |
 | 100 | `swift-plugin` | backend | `Package.swift` |
+| 100 | `laravel-rust-plugin` | backend | `Cargo.toml` + `laravel-rust` crate |
+| 100 | `laravel-go-plugin` | backend | `go.mod` + `go.laravel.com` |
 | 120 | `kotlin-plugin` | backend | Kotlin JVM plugin in `build.gradle(.kts)` / `libs.versions.toml` / `pom.xml` |
 | 150 | `react-plugin` | frontend | `package.json` + `react` (without `next`, `react-native`) |
 | 150 | `vue-plugin` | frontend | `package.json` + `vue` |
@@ -705,11 +718,11 @@ the hooks are the default.
 ### Stack hooks resolve the toolchain: local first, Docker second, skip otherwise
 
 Every stack plugin's formatter hook and its `post-implement-check` call go through
-`plugins/sdlc/hooks/run-tool.sh --lang <php|node|python|java|dotnet|dart|swift> -- <command>`:
+`plugins/sdlc/hooks/run-tool.sh --lang <php|node|python|java|dotnet|dart|swift|rust|go> -- <command>`:
 
 1. **Applicability.** The language must be present in the project (`composer.json`,
    `package.json`, `pyproject.toml`/`requirements*.txt`, `pom.xml`/`build.gradle*`,
-   `*.csproj`/`*.sln`, `pubspec.yaml`, `Package.swift`/`*.xcodeproj`/Tuist/XcodeGen). A PHP hook in a Node repo does nothing.
+   `*.csproj`/`*.sln`, `pubspec.yaml`, `Package.swift`/`*.xcodeproj`/Tuist/XcodeGen, `Cargo.toml`, `go.mod`). A PHP hook in a Node repo does nothing.
 2. **Explicit runner.** `phase_command_overrides.development.{lang}_runner` in
    `.claude/sdlc.local.yaml` wins — `php` forces local, `docker compose exec -T app php` forces
    that service.
@@ -780,6 +793,8 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 | `java-architect` | java | `sonnet` | `opus` | `medium` | Plain Java — records, domain objects, build tooling |
 | `kotlin-architect` | kotlin | `sonnet` | `opus` | `medium` | Kotlin/JVM — Ktor, coroutines, null-safe domain types |
 | `laravel-architect` | laravel | `sonnet` | `opus` | `medium` | Laravel idioms + Inertia props contract |
+| `laravel-go-architect` | laravel-go | `sonnet` | `opus` | `medium` | Laravel for Go — handlers, models, migrations, policies, jobs + Inertia props contract; project skills first |
+| `laravel-rust-architect` | laravel-rust | `sonnet` | `opus` | `medium` | Laravel for Rust — handlers, models, migrations, policies, jobs + Inertia props contract; project skills first |
 | `nest-architect` | nestjs | `sonnet` | `opus` | `medium` | Convention skills carry per-domain depth |
 | `nextjs-architect` | nextjs | `sonnet` | `opus` | `medium` | RSC/Client patterns well-defined by spec and convention skills |
 | `node-architect` | nodejs | `sonnet` | `opus` | `medium` | Express/Fastify — implementation driven by clear Node.js idioms |
@@ -913,6 +928,8 @@ less margin at stake.
 | `csharp-foundation` | Shared lib | C# conventions + dotnet CLI/NuGet + xUnit/Moq/FluentAssertions (no stack profile) |
 | `dart-foundation` | Shared lib | Dart 3 conventions + pub/lints/build_runner + package:test/mocktail (no stack profile) |
 | `swift-foundation` | Shared lib | Swift 6 conventions + strict concurrency + SwiftPM/xcodebuild + Swift Testing/XCTest (no stack profile) |
+| `rust-foundation` | Shared lib | Rust conventions + Cargo/rustfmt/clippy + cargo test / tokio tests (no stack profile) |
+| `go-foundation` | Shared lib | Go conventions + modules/gofmt/vet/golangci-lint + table-driven tests (no stack profile) |
 | `nodejs-plugin` | Stack provider | Express / Fastify / Koa / plain Node.js |
 | `nestjs-plugin` | Stack provider | NestJS + TypeORM/Prisma/Mongoose |
 | `nextjs-plugin` | Stack provider | Next.js App Router (full-stack) |
@@ -924,8 +941,10 @@ less margin at stake.
 | `dart-plugin` | Stack provider | Plain Dart (CLI / package / shelf / dart_frog) |
 | `apple-plugin` | Stack provider | Apple apps — iOS / iPadOS / macOS / watchOS (Swift + SwiftUI) |
 | `swift-plugin` | Stack provider | Plain Swift (SwiftPM package / CLI / Vapor / Hummingbird) |
-| `inertia-vue-plugin` | Stack provider | Inertia.js + Vue 3 (Laravel backend) |
-| `inertia-react-plugin` | Stack provider | Inertia.js + React (Laravel backend) |
+| `laravel-rust-plugin` | Stack provider | Laravel for Rust (`laravel-rust` crate) + bundled starter skills |
+| `laravel-go-plugin` | Stack provider | Laravel for Go (`go.laravel.com`) + bundled starter skills |
+| `inertia-vue-plugin` | Stack provider | Inertia.js + Vue 3 (Laravel PHP, Laravel for Rust or Laravel for Go backend) |
+| `inertia-react-plugin` | Stack provider | Inertia.js + React (Laravel PHP, Laravel for Rust or Laravel for Go backend) |
 | `laravel-plugin` | Stack provider | Laravel + Eloquent + Artisan + Inertia |
 | `symfony-plugin` | Stack provider | Symfony + Doctrine ORM + Twig / API Platform |
 | `java-plugin` | Stack provider | Plain Java (Maven/Gradle, no web framework) |
@@ -949,6 +968,8 @@ less margin at stake.
 |---|---|---|
 | Laravel + Vue SPA (Inertia) | laravel (100) + inertia-vue (175) | laravel-architect (backend) + artisan-specialist (db) + inertia-vue-architect (frontend) |
 | Laravel + React SPA (Inertia) | laravel (100) + inertia-react (175) | laravel-architect (backend) + artisan-specialist (db) + inertia-react-architect (frontend) |
+| Laravel for Rust + React (Inertia) | laravel-rust (100) + inertia-react (175) | laravel-rust-architect (backend, incl. migrations) + inertia-react-architect (frontend) |
+| Laravel for Go + React (Inertia) | laravel-go (100) + inertia-react (175) | laravel-go-architect (backend, incl. migrations) + inertia-react-architect (frontend) |
 | Symfony + Doctrine | symfony (100) | symfony-architect (backend) + doctrine-specialist (db) |
 | Express + React | nodejs (100) + react (150) | node-architect (backend) + react-architect (frontend) |
 | NestJS + Angular | nestjs (200) + angular (200) | nest-architect (backend) + angular-architect (frontend) |

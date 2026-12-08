@@ -1,0 +1,24 @@
+{
+  "name": "laravel-rust-plugin",
+  "version": "2.6.0",
+  "description": "Laravel for Rust backend stack provider for the SDLC marketplace (priority=100). Detects a Cargo.toml that depends on the laravel-rust crate and registers a laravel-rust-architect agent (Sonnet/medium) for handlers, routes, models, forward-only migrations, validation, authorization, jobs and workflows. Bundles the eight agent skills of the official laravel/rust starter (MIT) as a fallback — the project's own .agents/skills/ and .claude/skills/ take precedence. Inertia + React pages are implemented by inertia-react-plugin. Reuses rust-foundation skills.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/AratKruglik/claude-sdlc",
+  "keywords": [
+    "laravel",
+    "laravel-rust",
+    "rust",
+    "inertia",
+    "backend",
+    "sdlc",
+    "stack-provider"
+  ],
+  "dependencies": [
+    "sdlc",
+    "rust-foundation"
+  ]
+}

@@ -1,0 +1,12 @@
+patterns:
+  - rule_name: laravel_go_secret_field_serialized
+    regex: "^\\s*(Password|RememberToken|APIToken|ApiToken|Secret)\\w*\\s+[\\w.\\[\\]*]+\\s+`[^`]*json:\"[a-z_]+\""
+    paths: ["models/**/*.go"]
+    exclude_paths: ["**/*_test.go"]
+    reminder: "A secret model field has a json tag that exposes it. Secret fields keep json:\"-\" so they never reach Inertia props or JSON responses."
+
+  - rule_name: laravel_go_raw_sql_sprintf
+    regex: "\\b(Raw|Statement|SelectRaw|WhereRaw|OrderByRaw)\\w*\\(\\s*fmt\\.Sprintf\\("
+    paths: ["**/*.go"]
+    exclude_paths: ["**/*_test.go", "**/vendor/**"]
+    reminder: "fmt.Sprintf inside a raw query splices values into the SQL text — SQL injection. Use the query builder or placeholders with bound arguments."

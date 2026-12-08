@@ -1,0 +1,22 @@
+{
+  "name": "rust-foundation",
+  "version": "2.6.0",
+  "description": "Shared Rust foundation skills for the SDLC marketplace: rust-conventions (ownership and borrowing, error handling with Result / thiserror, no unwrap on input, traits and generics, async with tokio, unsafe discipline, naming), cargo-tooling (Cargo.toml and dependencies, features, workspaces, Cargo.lock policy, cargo build/check/test/run, rustfmt, clippy) and rust-testing (unit and integration tests, #[tokio::test], test doubles behind traits, fixtures, coverage). Referenced by laravel-rust-plugin. No agent, no stack profile — pure shared library.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/AratKruglik/claude-sdlc",
+  "keywords": [
+    "rust",
+    "cargo",
+    "tokio",
+    "shared",
+    "foundation",
+    "sdlc"
+  ],
+  "dependencies": [
+    "sdlc"
+  ]
+}

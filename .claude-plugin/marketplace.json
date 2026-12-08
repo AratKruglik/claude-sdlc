@@ -1,6 +1,6 @@
 {
   "name": "sdlc-marketplace",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Multi-stack AI-assisted SDLC pipelines for Claude Code. Stack Provider Pattern: core owns the pipeline, framework plugins register themselves via stack.md profiles.",
   "owner": {
     "name": "Oleksii Kruhlyk",
@@ -97,12 +97,12 @@
     {
       "name": "inertia-vue-plugin",
       "source": "./plugins/inertia-vue-plugin",
-      "description": "Inertia.js + Vue 3 frontend stack provider (priority=175). Pairs with laravel-plugin for full-stack Laravel+Inertia projects. Detects @inertiajs/vue3 adapter. Adds inertia-vue-architect agent (Sonnet/medium). Beats generic vue-plugin (150) for the frontend aspect. Server-driven Inertia pages — no client-side Vue Router."
+      "description": "Inertia.js + Vue 3 frontend stack provider (priority=175). Pairs with laravel-plugin, laravel-rust-plugin or laravel-go-plugin for full-stack Laravel+Inertia projects. Detects @inertiajs/vue3 adapter. Adds inertia-vue-architect agent (Sonnet/medium). Beats generic vue-plugin (150) for the frontend aspect. Server-driven Inertia pages — no client-side Vue Router."
     },
     {
       "name": "inertia-react-plugin",
       "source": "./plugins/inertia-react-plugin",
-      "description": "Inertia.js + React frontend stack provider (priority=175). Pairs with laravel-plugin for full-stack Laravel+Inertia+React projects. Detects @inertiajs/react adapter. Adds inertia-react-architect agent (Sonnet/medium). Beats generic react-plugin (150) for the frontend aspect. Server-driven Inertia pages — no React Router."
+      "description": "Inertia.js + React frontend stack provider (priority=175). Pairs with laravel-plugin, laravel-rust-plugin or laravel-go-plugin for full-stack Laravel+Inertia+React projects. Detects @inertiajs/react adapter. Adds inertia-react-architect agent (Sonnet/medium). Beats generic react-plugin (150) for the frontend aspect. Server-driven Inertia pages — no React Router."
     },
     {
       "name": "csharp-foundation",
@@ -188,6 +188,26 @@
       "name": "apple-plugin",
       "source": "./plugins/apple-plugin",
       "description": "Apple platforms stack provider (priority=300, backend + frontend). Detects an Xcode project or workspace, or a Tuist / XcodeGen manifest, in the project root. Native iOS, iPadOS, macOS and watchOS apps in Swift and SwiftUI: views, Observation and SwiftData, NavigationStack / NavigationSplitView with deep links, per-platform skills (iPhone and iPad adaptivity, Mac windows / menus / sandbox, watch apps and complications), widgets and App Intents, Swift Testing / XCTest / XCUITest. Adds apple-architect agent (Sonnet/medium). Reuses swift-foundation skills."
+    },
+    {
+      "name": "rust-foundation",
+      "source": "./plugins/rust-foundation",
+      "description": "Shared Rust foundation skills for the SDLC marketplace. Contains stack-agnostic Rust conventions (rust-conventions — ownership and borrowing, Result-based errors with thiserror, traits and generics, async with tokio, unsafe policy), cargo-tooling (Cargo.toml, workspaces, features, rustfmt, clippy, cargo check/build/test) and rust-testing (unit and integration tests, #[tokio::test], test doubles, coverage). No agent, no stack profile — pure shared library. Referenced by laravel-rust-plugin."
+    },
+    {
+      "name": "go-foundation",
+      "source": "./plugins/go-foundation",
+      "description": "Shared Go foundation skills for the SDLC marketplace. Contains stack-agnostic Go conventions (go-conventions — package layout, errors with wrapping, interfaces, context, goroutines and channels), go-tooling (go.mod and modules, gofmt, go vet, golangci-lint, go build/test) and go-testing (table-driven tests, subtests, httptest, race detector, coverage). No agent, no stack profile — pure shared library. Referenced by laravel-go-plugin."
+    },
+    {
+      "name": "laravel-rust-plugin",
+      "source": "./plugins/laravel-rust-plugin",
+      "description": "Laravel for Rust backend stack provider (priority=100). Detects the laravel-rust crate in Cargo.toml. Adds laravel-rust-architect agent (Sonnet/medium) for handlers, models, migrations, policies, jobs and the Inertia props contract. Ships the eight agent skills of the official laravel/rust starter; skills the project already defines in .agents/skills take precedence. Pairs with inertia-react-plugin or inertia-vue-plugin for the frontend. Reuses rust-foundation skills."
+    },
+    {
+      "name": "laravel-go-plugin",
+      "source": "./plugins/laravel-go-plugin",
+      "description": "Laravel for Go backend stack provider (priority=100). Detects go.laravel.com in go.mod. Adds laravel-go-architect agent (Sonnet/medium) for handlers, models, migrations, policies, jobs and the Inertia props contract. Ships the eight agent skills of the official laravel/go starter; skills the project already defines in .agents/skills take precedence. Pairs with inertia-react-plugin or inertia-vue-plugin for the frontend. Reuses go-foundation skills."
     }
   ]
 }
