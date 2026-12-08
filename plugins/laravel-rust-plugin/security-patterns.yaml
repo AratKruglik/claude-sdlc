@@ -1,0 +1,12 @@
+patterns:
+  - rule_name: laravel_rust_password_in_props
+    regex: "props!\\s*\\{[^}]*\\b(password|password_hash|remember_token|secret|api_token)\\b"
+    paths: ["src/**/*.rs"]
+    exclude_paths: ["**/tests/**"]
+    reminder: "A sensitive field is passed to an Inertia page. Everything in props! is serialized into the HTML page and visible to the browser — pass a summary without secrets."
+
+  - rule_name: laravel_rust_raw_sql_format
+    regex: "\\b(raw|statement|select_raw|where_raw)\\w*\\(\\s*&?format!\\("
+    paths: ["src/**/*.rs", "database/**/*.rs"]
+    exclude_paths: ["**/tests/**"]
+    reminder: "format! inside a raw query splices values into the SQL text — SQL injection. Use the query builder or bound parameters."

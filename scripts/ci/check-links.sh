@@ -41,6 +41,12 @@ tracked() {
     grep -qz "^${path}/" "$WORK/tracked.z"
 }
 
+# Code such as Go generics (`model.FromRoute[models.Post](r, "post")`) reads
+# like a link, so fenced blocks and inline code spans are dropped first.
+strip_code() {
+    awk '/^[[:space:]]*(```|~~~)/ { fenced = !fenced; next } !fenced { gsub(/`[^`]*`/, ""); print }'
+}
+
 broken=0
 links=0
 
@@ -59,7 +65,7 @@ while IFS= read -r -d '' file; do
             report fail "$file → $target (resolves to $resolved, not tracked)"
             broken=$((broken + 1))
         fi
-    done < <(grep -oE '\]\([^)]+\)' "$file" | sed -E 's/^\]\(//; s/\)$//')
+    done < <(strip_code < "$file" | grep -oE '\]\([^)]+\)' | sed -E 's/^\]\(//; s/\)$//')
 done < <(git ls-files -z '*.md')
 
 if [ "$broken" -eq 0 ]; then

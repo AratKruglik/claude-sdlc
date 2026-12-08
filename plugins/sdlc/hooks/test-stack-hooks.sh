@@ -63,7 +63,7 @@ stub_guards "${DEV}/sdlc/hooks"
 STUBS="${TMP_ROOT}/bin"
 LOG="${TMP_ROOT}/formatter.log"
 mkdir -p "$STUBS"
-for tool in ruff npx dotnet dart flutter swift swiftlint; do
+for tool in ruff npx dotnet dart flutter swift swiftlint rustfmt cargo gofmt go; do
     printf '#!/bin/sh\necho "%s $*" >> "%s"\n' "$tool" "$LOG" > "${STUBS}/${tool}"
 done
 printf '#!/bin/sh\nexit 1\n' > "${STUBS}/docker"
@@ -86,6 +86,8 @@ done
 : > "${PROJ}/composer.json"; : > "${PROJ}/pyproject.toml"; : > "${PROJ}/App.csproj"; : > "${PROJ}/pubspec.yaml"
 # Swift: the language marker, plus the configs that opt a project into its formatter and linter.
 : > "${PROJ}/Package.swift"; : > "${PROJ}/.swift-format"; : > "${PROJ}/.swiftlint.yml"
+# Rust and Go: the language markers; rustfmt takes the edition from Cargo.toml.
+printf '[package]\nedition = "2024"\n' > "${PROJ}/Cargo.toml"; : > "${PROJ}/go.mod"
 mkdir -p "${PROJ}/node_modules/.bin"
 for tool in prettier eslint; do
     printf '#!/bin/sh\necho "%s $*" >> "%s"\n' "$tool" "$LOG" > "${PROJ}/node_modules/.bin/${tool}"

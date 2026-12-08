@@ -1,0 +1,22 @@
+{
+  "name": "go-foundation",
+  "version": "2.6.0",
+  "description": "Shared Go foundation skills for the SDLC marketplace: go-conventions (errors as values with wrapping and errors.Is/As, context propagation, interfaces defined by the consumer, goroutines and channels without leaks, package layout, naming), go-tooling (go.mod and go.sum, go get / go mod tidy, workspaces, gofmt / goimports, go vet, golangci-lint, build tags) and go-testing (table-driven tests, t.Run subtests, t.Helper, httptest, fakes behind interfaces, -race, coverage). Referenced by laravel-go-plugin. No agent, no stack profile — pure shared library.",
+  "author": {
+    "name": "Oleksii Kruhlyk",
+    "url": "https://github.com/AratKruglik"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/AratKruglik/claude-sdlc",
+  "keywords": [
+    "go",
+    "golang",
+    "modules",
+    "shared",
+    "foundation",
+    "sdlc"
+  ],
+  "dependencies": [
+    "sdlc"
+  ]
+}

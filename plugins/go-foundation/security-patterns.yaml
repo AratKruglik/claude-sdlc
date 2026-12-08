@@ -1,0 +1,30 @@
+patterns:
+  - rule_name: go_hardcoded_secret
+    regex: "(?i)(password|secret|api_?key|token|credential)\\w*\\s*(:=|=)\\s*\"[A-Za-z0-9_\\-]{12,}\""
+    paths: ["**/*.go"]
+    exclude_paths: ["**/*_test.go", "**/vendor/**", "**/testdata/**"]
+    reminder: "Hardcoded secret detected. Read secrets from the environment or a secrets manager at startup; anything in source or in the compiled binary is extractable."
+
+  - rule_name: go_sql_sprintf
+    regex: "(Query|QueryRow|Exec|Raw|Where)(Context)?\\(\\s*(ctx\\s*,\\s*)?fmt\\.Sprintf\\("
+    paths: ["**/*.go"]
+    exclude_paths: ["**/*_test.go", "**/vendor/**"]
+    reminder: "Building SQL with fmt.Sprintf splices values into the statement — SQL injection. Use the query builder or placeholders with bound arguments."
+
+  - rule_name: go_shell_command
+    regex: "exec\\.Command(Context)?\\(\\s*(ctx\\s*,\\s*)?\"(sh|bash|zsh|cmd)\""
+    paths: ["**/*.go"]
+    exclude_paths: ["**/*_test.go", "**/vendor/**"]
+    reminder: "Running a command through a shell turns any user-controlled argument into command injection. Call the executable directly with an argument list and validate every argument."
+
+  - rule_name: go_tls_insecure_skip_verify
+    regex: "InsecureSkipVerify:\\s*true"
+    paths: ["**/*.go"]
+    exclude_paths: ["**/*_test.go", "**/vendor/**"]
+    reminder: "InsecureSkipVerify accepts any certificate, including an attacker's. Keep verification on; trust a private CA through RootCAs instead."
+
+  - rule_name: go_unsafe_package
+    regex: "^\\s*\"unsafe\"\\s*$|import\\s+\"unsafe\""
+    paths: ["**/*.go"]
+    exclude_paths: ["**/*_test.go", "**/vendor/**"]
+    reminder: "Importing unsafe bypasses Go's memory safety. New uses need a comment stating why they are sound, and a reviewer who checks it."

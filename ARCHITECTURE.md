@@ -113,6 +113,16 @@ sdlc-marketplace/
 │   ├── apple-plugin/                    ← iOS/iPadOS/macOS/watchOS apps, backend + frontend (priority: 300)
 │   │   ├── agents/apple-architect.md    ← sonnet + model_plan:opus
 │   │   └── skills/                      ← swiftui-*, ios-ipados, macos-app, watchos-app, apple-testing
+│   ├── rust-foundation/                 ← shared Rust skills, no stack profile
+│   │   └── skills/                      ← rust-conventions, cargo-tooling, rust-testing
+│   ├── laravel-rust-plugin/             ← Laravel for Rust backend (priority: 100)
+│   │   ├── agents/laravel-rust-architect.md ← sonnet + model_plan:opus
+│   │   └── skills/                      ← the 8 laravel/rust starter skills (project copies win)
+│   ├── go-foundation/                   ← shared Go skills, no stack profile
+│   │   └── skills/                      ← go-conventions, go-tooling, go-testing
+│   ├── laravel-go-plugin/               ← Laravel for Go backend (priority: 100)
+│   │   ├── agents/laravel-go-architect.md ← sonnet + model_plan:opus
+│   │   └── skills/                      ← the 8 laravel/go starter skills (project copies win)
 │   │
 │   └── laravel-plugin/
 │       ├── .claude-plugin/plugin.json   ← dependencies: sdlc

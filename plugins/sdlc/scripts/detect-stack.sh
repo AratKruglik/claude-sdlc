@@ -105,6 +105,8 @@ shape_package_manager() {
     elif glob_exists '*.xcodeproj' || glob_exists '*.xcworkspace' || has_file Project.swift || has_file Tuist.swift \
         || { has_file project.yml && grep -Eq '^targets:' "${repo}/project.yml" 2>/dev/null; }; then echo xcode
     elif has_file Package.swift; then echo swiftpm
+    elif has_file Cargo.toml; then echo cargo
+    elif has_file go.mod; then echo go
     fi
 }
 
@@ -174,6 +176,8 @@ shape_test_framework() {
             if swift_imports Testing; then echo swift_testing
             elif swift_imports XCTest; then echo xctest
             fi ;;
+        cargo) echo cargo_test ;;
+        go) echo go_test ;;
     esac
 }
 
@@ -200,6 +204,8 @@ shape_test_command() {
         flutter) echo "flutter test" ;;
         dart) [ "$fw" = dart_test ] && echo "dart test" ;;
         swiftpm) [ -n "$fw" ] && echo "swift test" ;;
+        cargo) echo "cargo test" ;;
+        go) echo "go test ./..." ;;
     esac
 }
 
@@ -229,6 +235,11 @@ shape_lint_command() {
         dotnet) echo "dotnet format --verify-no-changes" ;;
         flutter|dart) echo "$pm analyze" ;;
         swiftpm|xcode) has_file .swiftlint.yml && echo "swiftlint lint" ;;
+        cargo) echo "cargo clippy --all-targets" ;;
+        go)
+            if glob_exists '.golangci.y*ml' || has_file .golangci.toml; then echo "golangci-lint run"
+            else echo "go vet ./..."
+            fi ;;
     esac
 }
 
@@ -260,6 +271,8 @@ shape_format_command() {
             if has_file .swift-format; then echo "swift format --in-place --recursive ."
             elif has_file .swiftformat; then echo "swiftformat ."
             fi ;;
+        cargo) echo "cargo fmt" ;;
+        go) echo "gofmt -w ." ;;
     esac
 }
 
@@ -278,6 +291,8 @@ shape_typecheck_command() {
             elif json_toml_has pyright || has_file pyrightconfig.json; then echo "pyright"
             fi ;;
         swiftpm) echo "swift build --build-tests" ;;
+        cargo) echo "cargo check --all-targets" ;;
+        go) echo "go build ./..." ;;
     esac
 }
 
@@ -293,6 +308,7 @@ shape_coverage_available() {
         flutter_test) return 0 ;;
         dart_test) grep -Eq '^[[:space:]]+coverage:' "${repo}/pubspec.yaml" 2>/dev/null ;;
         swift_testing|xctest) return 0 ;;
+        go_test) return 0 ;;
         *) return 1 ;;
     esac
 }
