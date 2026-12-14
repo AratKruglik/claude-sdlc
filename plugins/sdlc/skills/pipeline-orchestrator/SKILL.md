@@ -612,16 +612,39 @@ The two passes have different economics and therefore **different model tiers**.
 
 **Approval gate:**
 
-1. Print the plan summary to the user.
+The plan is agreed through numbered **proposals** (see the `development_plan` prompt): each
+is a statement of what will be done, ordered by how much of the plan would change if it were
+rejected, with its rationale and lettered alternatives kept in the plan file, not in the chat.
+The user reads down the list, opens the file only for a proposal they doubt, and answers in a
+few characters.
+
+1. Print the plan summary to the user, proposals exactly as numbered in the summary. A
+   resumed session has no summary in context: take the proposals from the `### {n}.`
+   headings under `## Proposals` in the plan file, and treat the gate as round 1.
 2. 🚨 **MUST PRINT VERBATIM:**
    ```
    📋 Implementation plan ready for {phase_name}{IF aspect-aware: " — " + aspect}.
       Review: docs/plans/{task_slug}/02-development-plan{-aspect_suffix}.md
    ```
-3. Ask the user: **approve** / **request changes** / **abort**.
-   - If **approve**: set `phase_status["development/{aspect}"] = "approved"` in the state file, then proceed to Pass 2.
-   - If **request changes**: re-dispatch Pass 1 with user feedback appended to the prompt. Repeat until approved or aborted.
-   - If **abort**: mark this aspect (or entire development phase if aspect-agnostic) as skipped in telemetry and `phase_status`. Continue to the next phase.
+   On the first round of this gate only, follow it with this reply legend, verbatim:
+   ```
+      Reply: approve · 3b = keep 1-2, take alternative 3b, re-plan the rest · 3b 5a = several picks · any text = request changes · abort
+   ```
+3. Read the reply:
+   - **approve** (also `accept`, `implement`, or a plain yes in any language): every open proposal is accepted as written. Set `phase_status["development/{aspect}"] = "approved"` in the state file, then proceed to Pass 2.
+   - **Picks** — one or more `{number}{letter}` tokens such as `3b` or `2a 5c`, optionally with text after them. Each pick replaces its proposal with that alternative. Unpicked proposals numbered below the highest pick are accepted. Proposals above the highest pick stay open, and the planner may rewrite or renumber them, because the user is assumed not to have read past their last pick. A pick that names a proposal or letter the summary does not have is not guessed at: say which token did not match and ask again.
+   - **Any other text**: request changes, the feedback taken as written.
+   - **abort**: mark this aspect (or entire development phase if aspect-agnostic) as skipped in telemetry and `phase_status`. Continue to the next phase.
+4. On picks or request changes, print one line saying how the reply was read, e.g.
+   `↻ Read as: 1-2 accepted, 3 → b; re-planning 4-6.`, then re-dispatch Pass 1 with this block
+   appended to the prompt, and repeat the gate until approved or aborted:
+   ```
+   USER FEEDBACK ON THE PREVIOUS PLAN (round {k}):
+   Accepted (do not change): {numbers, or "none"}
+   Changed: {number} → alternative {letter}   (one line per pick; the alternative is the one in your previous plan file)
+   Open (not yet reviewed, may be rewritten or renumbered): {numbers, or "none"}
+   Notes: {any free text, verbatim, or "none"}
+   ```
 
 **Pass 2 — Implementation:**
 
@@ -631,7 +654,7 @@ The two passes have different economics and therefore **different model tiers**.
 4. Agent writes the implementation report to `docs/plans/{task_slug}/02-development{-aspect_suffix}.md`.
 5. Standard validation (3e) applies: output must list files changed.
 
-Re-dispatches of Pass 1 after "request changes" keep the `[pass:plan]` marker — they are still planning work.
+Re-dispatches of Pass 1 after picks or "request changes" keep the `[pass:plan]` marker — they are still planning work.
 
 For aspect-aware fan-out, the canonical order remains: `database → backend → frontend → testing`. Each aspect completes both passes before the next aspect begins (the plan for backend may depend on what database-aspect implemented).
 
@@ -917,7 +940,16 @@ Your primary job is NOT generating requirements from scratch. Requirements come 
 BA/PO stakeholders. You must:
 
 1. Read the brief and ALL referenced sources (Jira, Confluence, docs). For each
-   requirement, track its source. Flag conflicts between sources.
+   requirement, track its source. Flag conflicts between sources. Tag every
+   requirement and every claim about the codebase with one label:
+   - `[fact]` — checked, with its source: `file:line`, or a link (plus the date you
+     read it for external pages)
+   - `[user]` — a decision stated by the user or a stakeholder (brief, grilling
+     decisions, ticket), with where it was stated
+   - `[inference]` — your own conclusion, not stated anywhere; say what it rests on
+   - `[hypothesis]` — assumed with no support. A claim about facts that only the
+     requester makes ("emails are unique") is a hypothesis sourced to them until you
+     check it, so check it in the code where you can.
 2. Scan the codebase (Glob/Grep/Read) to find existing code related to this feature:
    models, controllers, migrations, API endpoints, tests, config.
 3. Validate each requirement against the codebase:
@@ -943,7 +975,7 @@ Write the FULL detailed deliverable to: docs/plans/{task_slug}/01-business-analy
 
 RETURN ONLY a COMPACT summary (≤2K tokens):
 - 3-5 sentence scope description
-- Consolidated requirements with sources (one line each)
+- Consolidated requirements with their label and source (one line each)
 - Codebase impact: files affected, conflicts, gaps
 - Verifiable acceptance criteria (one line each)
 - Open questions (max 3)
@@ -970,7 +1002,7 @@ Step 4: Build a detailed implementation plan:
 - Files to create (with purpose for each)
 - Files to modify (what changes and why)
 - Implementation order and dependencies between changes
-- Design decisions with rationale
+- A `## Proposals` section (format below) holding every choice the user should agree to
 - Convention skills you will invoke during implementation: {convention_skills}
 - Risks and edge cases the plan must handle
 - **Contract for frontend** — a section under exactly that heading when your aspect is
@@ -979,14 +1011,40 @@ Step 4: Build a detailed implementation plan:
   discovered from the implementation. If the change exposes no frontend surface, write
   the heading with the single line `No frontend contract`.
 
+Proposals — how the user agrees to the plan. Do not ask the user questions; for each
+question you would ask, write the answer you recommend as a proposal:
+- Each proposal is a numbered statement of what you will do ("Import rows in a
+  background job, 1,000 per batch"), not a question.
+- Order them by how much of the plan would change if the user rejected them, most first.
+- Up to 10. A choice with no realistic alternative is not a proposal: it belongs in the
+  plan body. Do not pad the list.
+- Never propose what you can look up in the code or the spec; look it up.
+- Every open question in the spec that the plan has to settle becomes a proposal
+  with your recommended answer. Never settle one silently.
+- When a proposal rests on a spec item tagged `[inference]` or `[hypothesis]`, say so in
+  its background.
+Write each proposal in the plan file as:
+  ### {n}. {statement}
+  **Why not {the strongest alternative}?** {rationale, 1-3 sentences}
+  Alternatives:
+  - {n}a — {option}: {its trade-off}
+  - {n}b — ...
+The rest of the plan (files, order, risks) follows the proposals as written.
+
+If the prompt ends with USER FEEDBACK ON THE PREVIOUS PLAN, revise your previous plan
+file rather than starting over: keep accepted proposals and their numbers, rewrite each
+changed proposal so its statement is the chosen alternative, mark both with ✓, and
+update the rest of the plan to match. Open proposals may be rewritten or renumbered.
+
 Follow project conventions found in CLAUDE.md and the active stack profile.
 
 Write the plan to: docs/plans/{task_slug}/02-development-plan.md
 
 RETURN ONLY a COMPACT summary (≤2K tokens):
+- PROPOSALS: one line each, in order: `{n}. {statement} ({n}a: {≤5 words} · {n}b: {≤5 words})`;
+  decided ones as `{n}. ✓ {statement}` without alternatives
 - Planned files to create/modify (list)
 - Contract for frontend: [one line per endpoint/prop shape, or "none"]
-- Key design decisions (3-5 bullets)
 - Skills to invoke: [list]
 - Risks: [list or "none"]
 ```
@@ -998,6 +1056,8 @@ Implement the feature based on the APPROVED plan at:
 docs/plans/{task_slug}/02-development-plan.md
 
 The plan was reviewed and approved by the developer. Follow it closely.
+The statements under `## Proposals` are the agreed decisions; the alternatives listed
+beneath them were rejected.
 If you encounter something the plan didn't anticipate, choose the most
 conservative interpretation and note it in your summary.
 

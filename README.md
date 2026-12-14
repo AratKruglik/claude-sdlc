@@ -79,7 +79,7 @@ Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: 
 /sdlc:start "Add subscription billing with Stripe"
 ```
 
-> **Execution model:** `/sdlc:start` runs synchronously in your current Claude Code session, not as a detached background job. You stay engaged through dependency/stack-detection checks and phase boundaries — including an interactive approve/request-changes/abort gate before the development phase writes any code. The final phase autonomously opens a Pull Request via `gh pr create`. See [Pipeline Phases](#pipeline-phases) below.
+> **Execution model:** `/sdlc:start` runs synchronously in your current Claude Code session, not as a detached background job. You stay engaged through dependency/stack-detection checks and phase boundaries — including an interactive approval gate (`approve`, a proposal pick such as `3b`, free-text changes, or `abort`) before the development phase writes any code. The final phase autonomously opens a Pull Request via `gh pr create`. See [Pipeline Phases](#pipeline-phases) below.
 
 ---
 
@@ -210,6 +210,15 @@ Phase 3: QA ∥ Security → qa-engineer (sonnet/medium, max 3 attempts)
 Phase 4: Docs → document-writer (haiku/low)
           ↓ output: PR on GitHub
 ```
+
+**The approval gate takes short answers.** The plan reaches you as numbered proposals —
+statements of what will be done, the ones that would change the plan most first — with the
+rationale and lettered alternatives kept in `02-development-plan.md`. Reply `approve`, a pick
+such as `3b` (1-2 accepted, 3 switched to alternative b, everything after it re-planned),
+several picks (`2a 5c`), free text, or `abort`. Open questions from the BA become proposals
+too, so none is settled silently. The BA, in turn, labels every requirement and codebase
+claim `[fact]`, `[user]`, `[inference]` or `[hypothesis]`, so you can see what was checked
+and what is taken on trust.
 
 QA and security read the same finished diff and never write to the same files, so they run as
 one step. **`Phase N/total` counts steps, not phases** — both members of a parallel group share

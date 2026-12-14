@@ -3,6 +3,26 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [Unreleased]
+
+### Changed
+
+- **`sdlc`: the development approval gate takes proposal picks.** The planning pass now writes
+  its choices as numbered proposals — statements, not questions, ordered by how much of the
+  plan would change if rejected, at most 10 — with the rationale and lettered alternatives in
+  a `## Proposals` section of `02-development-plan.md`; the chat shows one line per proposal.
+  Besides `approve`, free text and `abort`, the gate accepts picks: `3b` accepts 1-2, switches
+  3 to alternative b and lets the planner rewrite everything after it; `2a 5c` makes several.
+  The orchestrator echoes how it read the reply and re-plans with a structured feedback block;
+  accepted proposals keep their numbers. Open questions from the BA become proposals with a
+  recommended answer instead of being settled silently by the planner. In
+  `aspect_execution: parallel-implement` runs, picks name their aspect (`backend 3b`).
+- **`sdlc`: business analysis labels its sources.** Every requirement and codebase claim in
+  `01-business-analysis.md` carries `[fact]` (with `file:line` or a dated link), `[user]`,
+  `[inference]` or `[hypothesis]`; a factual claim only the requester makes is a hypothesis
+  until checked. The planner flags proposals that rest on an inference or a hypothesis.
+  OpenSpec files stay label-free.
+
 ## [2.6.0] — 2026-12-08 — marketplace v2.6.0 / sdlc v2.6.0
 
 Laravel for Rust and Laravel for Go. Four plugins debut at 2.6.0, `sdlc` gets a minor bump for the

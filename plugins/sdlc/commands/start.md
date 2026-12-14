@@ -14,7 +14,7 @@ This pipeline runs **synchronously in the current Claude Code session** — it i
 - Steps 0-2 (dependency preflight, stack detection, git-flow detection, skip-rule analysis): a series of read-only `Glob`/`Read`/`git` calls, each of which may prompt for tool-use permission depending on your settings.
 - The **branch gate** (Step 0b-git): the pipeline reports the detected branching model, the classified task type and a proposed branch name, then asks you to create / continue / rename / change type / abort before anything is written.
 - Phase boundaries: each phase prints an announcement banner and the orchestrator waits for its result before continuing.
-- The **development phase's plan/approval gate**: the architect writes an implementation plan, then the orchestrator stops and asks you to approve / request changes / abort before any code is written.
+- The **development phase's plan/approval gate**: the architect writes an implementation plan as numbered proposals (rationale and lettered alternatives stay in the plan file), then the orchestrator stops before any code is written. Reply `approve`, a pick such as `3b` (keep 1-2, switch 3 to alternative b, re-plan the rest), free-text changes, or `abort`.
 
 Setting `SDLC_NONINTERACTIVE=true` (see [Headless mode](#headless-mode)) removes interactive prompts, but the pipeline still executes in-session — it does not become a background job.
 

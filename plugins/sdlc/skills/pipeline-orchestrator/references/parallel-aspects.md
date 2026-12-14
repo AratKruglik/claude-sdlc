@@ -20,10 +20,11 @@ plan summary, then ask once:
    Review: docs/plans/{task_slug}/02-development-plan-{aspect}.md (one per aspect)
 ```
 
-Accept *approve* / *request changes {aspect}: {feedback}* / *abort [{aspect}]*. Requesting
-changes on `backend` invalidates the frontend plan too and re-plans both, because the frontend
-plan was derived from the backend contract that just changed. Record `approval_rounds` in
-telemetry.
+Accept *approve* / *request changes {aspect}: {feedback}* / *abort [{aspect}]*, and proposal
+picks prefixed with their aspect, e.g. *backend 3b* — read per aspect exactly as in the
+3b-special gate, since each plan numbers its own proposals. Requesting changes or picking on
+`backend` invalidates the frontend plan too and re-plans both, because the frontend plan was
+derived from the backend contract that just changed. Record `approval_rounds` in telemetry.
 
 **Implementation passes run concurrently only for the `backend ∥ frontend` pair, and only when
 every invariant below holds.** Check them yourself, from the two approved plan files — this is
