@@ -11,6 +11,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 AGENT="${PLUGIN_ROOT}/agents/product-researcher.md"
+COMMAND="${PLUGIN_ROOT}/commands/discover.md"
 
 pass_count=0
 fail_count=0
@@ -63,6 +64,21 @@ for needle in '[fact]' '[user]' '[inference]' '[hypothesis]' 'validate-first' 'I
               'VERDICT:' 'SEGMENT:' 'ALTERNATIVES:' 'TOP_HYPOTHESIS:' 'STATUS:'; do
     assert_contains "agent body" "$needle" "$text"
 done
+
+# ── /sdlc:discover command ──
+fm=$(frontmatter "$COMMAND")
+text=$(body "$COMMAND")
+assert_eq "command is typed-only" "true" "$(fm_value "$COMMAND" disable-model-invocation)"
+assert_contains "command has an argument hint" "argument-hint:" "$fm"
+for needle in 'model: "opus"' 'docs/discovery/' '## Intake decisions' '## Test results' \
+              'discovery-{YYYYMMDD}.md' 'update' 'overwrite' 'new slug' 'abort' 'skip' \
+              'SDLC_NONINTERACTIVE' 'CLAUDE_PLUGIN_OPTION_NONINTERACTIVE' '3b-special' \
+              'transliterate' 'discovery-{YYYYMMDD}' 'inside git repository' \
+              'does not exist' 'no kill-level hypotheses'; do
+    assert_contains "command body" "$needle" "$text"
+done
+assert_not_contains "command never touches the run state file" ".sdlc-run-active.json" "$text"
+assert_not_contains "command never writes pipeline plan paths" "docs/plans/{" "$text"
 
 echo
 echo "=== ${pass_count} passed, ${fail_count} failed ==="
