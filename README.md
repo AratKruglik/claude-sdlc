@@ -12,7 +12,7 @@
   <a href="https://github.com/AratKruglik/claude-sdlc/releases/latest"><img src="https://img.shields.io/github/v/release/AratKruglik/claude-sdlc?label=release&color=D97757" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-D97757" alt="Claude Code plugin marketplace">
   <img src="https://img.shields.io/badge/stacks-25-4A8BF5" alt="25 stack plugins">
-  <img src="https://img.shields.io/badge/agents-36-2BB3A6" alt="36 agents">
+  <img src="https://img.shields.io/badge/agents-37-2BB3A6" alt="37 agents">
   <img src="https://img.shields.io/badge/models-Opus%20%C2%B7%20Sonnet%20%C2%B7%20Haiku-9B7BF0" alt="Opus, Sonnet and Haiku">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DBE6B" alt="MIT license"></a>
 </p>
@@ -28,7 +28,7 @@
 
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v2.6.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+**v2.7.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
 
 **Git-flow aware:** the pipeline detects your branching model *and your existing naming convention*, classifies the task type, proposes a branch, and targets the PR at the right base — see [Git Flow Awareness](#git-flow-awareness). Cost-optimized: model tiering + `effort` per-subagent, **two-tier development phase** (Opus plans, Sonnet implements), enforced workflow cost caps, file-scoped format hooks, shared architect conventions, per-aspect QA fan-out on full-stack runs. See [MODEL-ROUTING.md](MODEL-ROUTING.md) for the routing audit behind the cost model, and [CHANGELOG.md](CHANGELOG.md) for the full upgrade notes.
 
@@ -900,7 +900,7 @@ less margin at stake.
 
 | Plugin | Type | Stack / Technology |
 |---|---|---|
-| `sdlc` | Core | Pipeline orchestrator + 5 default agents |
+| `sdlc` | Core | Pipeline orchestrator + 5 pipeline agents, plus `/sdlc:discover` with its researcher |
 | `js-foundation` | Shared lib | TypeScript + npm patterns (no stack profile) |
 | `php-foundation` | Shared lib | PHP 8 conventions + Composer + PHPUnit/Pest (no stack profile) |
 | `java-foundation` | Shared lib | Java conventions + Maven/Gradle + JVM testing (no stack profile) |

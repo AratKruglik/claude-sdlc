@@ -3,7 +3,16 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
-## [Unreleased]
+## [2.7.0] — 2026-12-14 — marketplace v2.7.0 / sdlc v2.7.0
+
+Two floors of planning. `/sdlc:discover` adds the one above the pipeline — should a new service
+be built at all — and the development approval gate gets lighter: numbered proposals answered
+in a few characters, with the business analyst labelling what was checked and what is assumed.
+Only `sdlc` changes; every other plugin keeps its version.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.6.0 | 2.7.0 |
 
 ### Added
 
@@ -20,7 +29,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [S
   through an **update** run. Nothing in `/sdlc:start` changes, discovery writes no pipeline
   state and is not metered. A contract test (`scripts/test-discover-contract.sh`) pins the
   agent's tools and model and the command's typed-only flag and explicit `model: "opus"`
-  dispatch. The `discover-empty-arguments` eval has not been run yet.
+  dispatch. Earlier runs are found by their verbatim idea, so an update never starts a fresh
+  paid run by mistake, and the previous document is snapshotted before each update.
 
 ### Changed
 
@@ -39,6 +49,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [S
   `[inference]` or `[hypothesis]`; a factual claim only the requester makes is a hypothesis
   until checked. The planner flags proposals that rest on an inference or a hypothesis.
   OpenSpec files stay label-free.
+
+### Upgrade notes
+
+- **The plan gate reads short replies.** `approve`, free text and `abort` work as before; a
+  reply such as `3b` or `2a 5c` is now read as a proposal pick, not as free-text feedback.
+  A run resumed across the upgrade may reach the gate with a plan that has no `## Proposals`
+  section; answer it with `approve` or free text.
+- **`01-business-analysis.md` now carries `[fact]` / `[user]` / `[inference]` / `[hypothesis]`
+  labels.** Tools that parse the BA document by exact line text may need to allow them.
+- **`/sdlc:discover` is typed only and runs one Opus agent (up to 60 turns) per run.** It is
+  not metered by the pipeline's usage telemetry. Output goes to `docs/discovery/`, which you
+  may want to add to `.gitignore` or commit deliberately.
 
 ## [2.6.0] — 2026-12-08 — marketplace v2.6.0 / sdlc v2.6.0
 
