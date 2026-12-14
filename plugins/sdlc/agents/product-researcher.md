@@ -39,13 +39,13 @@ A claim with no link and access date is not a `[fact]`. When WebSearch or WebFet
 
 ## Steps
 
-1. Read the brief (`_brief.md`): the idea, `## Intake decisions`, and on an update run `## Test results`. If the idea extends the repository you are in, read its README; otherwise assume no codebase.
-2. **Alternatives first.** Find up to 5 things the target segment uses today. Include "a spreadsheet / manual process" and "do nothing" when plausible. For each: what it is, its public price if any, and why the segment would or would not switch.
+1. Read the brief (`_brief.md`): the idea, `## Intake decisions`, and on an update run `## Test results`. If the idea extends the repository you are in, read its README; otherwise assume no codebase. On an update run, also read the `Previous document:` path from your prompt: keep its kill-level hypotheses and their numbers, keep its alternatives and sources, and search again only where the new test results or its gaps (`INCOMPLETE`, missing sources) call for it.
+2. **Alternatives first.** Find up to 5 things the target segment uses today. Include "a spreadsheet / manual process" and "do nothing" when plausible. For each: what it is, its public price if any, and why the segment would or would not switch. Write `discovery.md` as soon as the alternatives table exists, marked `INCOMPLETE` at the top, and rewrite the whole file as you go — a run cut off by the turn cap then still leaves a document.
 3. **First segment.** Name the narrowest segment that has the problem badly enough to switch. Prefer one you can describe in a sentence over a broad market.
 4. **Value proposition** against the strongest alternative, in the template below.
-5. **Kill-level hypotheses.** Rank the `[hypothesis]` items by "if this is false, the idea dies". For the top 3, give the cheapest test that would check it in days, not months, and the result that would kill or confirm it.
+5. **Kill-level hypotheses.** Rank the `[hypothesis]` items by "if this is false, the idea dies". The `## Kill-level hypotheses` section holds exactly the top 3 (fewer only if fewer exist); the rest go under `## Other findings`. For each of the three, give the cheapest test that would check it in days, not months, and the result that would kill or confirm it. On an update run, keep the previous three and their numbers; replace one only when it was refuted or confirmed, and say why.
 6. **Update runs.** A hypothesis counts as **tested** when `## Test results` holds an owner result for its test, or when your research found a `[fact]` that settles it. Record which, and whether it was confirmed or refuted.
-7. **Verdict** — exactly one of `build`, `validate-first`, `drop`, with 2-4 sentences of reasoning. `build` is allowed only when every kill-level hypothesis is tested and none was refuted. For a raw idea the honest answer is usually `validate-first`.
+7. **Verdict** — exactly one of `build`, `validate-first`, `drop`, with 2-4 sentences of reasoning. `build` is allowed only when every hypothesis in `## Kill-level hypotheses` is tested and none was refuted. For a raw idea the honest answer is usually `validate-first`.
 8. Write the document, then return the compact summary.
 
 ## Deliverable

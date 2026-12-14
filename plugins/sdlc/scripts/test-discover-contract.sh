@@ -77,6 +77,21 @@ for needle in 'model: "opus"' 'docs/discovery/' '## Intake decisions' '## Test r
               'does not exist' 'no kill-level hypotheses'; do
     assert_contains "command body" "$needle" "$text"
 done
+
+# ── update loop: reproducible slug, no loss on a failed run, researcher sees the old document ──
+agent_text=$(body "$AGENT")
+for needle in 'sdlc:product-researcher' 'verbatim idea' 'one dash' 'To update later, run exactly:' \
+              'no `STATUS:` line' 'discovery-{YYYYMMDD}-2.md' 'Previous document:' \
+              'shown again only if' 'abort = stop' 'Headings and labels stay in English'; do
+    assert_contains "command update loop" "$needle" "$text"
+done
+assert_not_contains "command never renames discovery.md away before the run" \
+    'rename the previous `discovery.md`' "$text"
+for needle in 'fail or are denied' 'as soon as the alternatives table exists' \
+              'keep its kill-level hypotheses and their numbers' 'exactly the top 3'; do
+    assert_contains "agent update loop" "$needle" "$agent_text"
+done
+
 assert_not_contains "command never touches the run state file" ".sdlc-run-active.json" "$text"
 assert_not_contains "command never writes pipeline plan paths" "docs/plans/{" "$text"
 
