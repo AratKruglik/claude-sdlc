@@ -293,12 +293,44 @@ output) is guarded by prompt text rather than enforced. It is off by default.
 
 ---
 
+## Discovery
+
+`/sdlc:start` builds a feature in an existing codebase and takes the requirements as given. For
+a raw idea of a **new service**, the earlier question is whether to build it at all.
+`/sdlc:discover "<idea>"` answers that one, before any planning:
+
+```
+/sdlc:discover "Shared grocery lists for small offices that order in bulk"
+  → one intake round in your session: 4-7 numbered assumptions (segment, today's workaround,
+    what success means, constraints); reply approve, 2b, free text or skip
+  → product-researcher (opus/high, ≤60 turns): desk research with WebSearch/WebFetch
+  → docs/discovery/{slug}/discovery.md: alternatives (incl. "a spreadsheet" and "do nothing"),
+    first segment, value proposition, kill-level hypotheses with the cheapest test for each,
+    and a verdict: build | validate-first | drop
+```
+
+- **Every claim is labelled** `[fact]` (with a link and the date it was read), `[user]`,
+  `[inference]` or `[hypothesis]`. Your own claims about the market are hypotheses.
+- **`build` has to be earned.** It is allowed only once every kill-level hypothesis is tested
+  and none was refuted — and testing means talking to people, which desk research cannot do.
+  Run the cheapest test, then `/sdlc:discover` again with the same idea and choose **update**:
+  your results go into the brief and the verdict is re-assessed.
+- **It is not market research.** Web search sees what is indexed and loud; niche tools and real
+  willingness to pay are invisible to it. The document says so in its first line.
+- **It stays apart from the pipeline.** No auto-routing from `/sdlc:start`, no branch, no PR,
+  no pipeline state, and no usage telemetry (cost is not metered: one Opus agent, capped at 60
+  turns). To build afterwards, reference the document in a `/sdlc:start` description — the
+  business analyst reads sources the brief references.
+
+---
+
 ## Commands
 
 | Command | Purpose |
 |---|---|
 | `/sdlc:start "feature"` | Run the full pipeline (5 phases, QA and security in parallel) |
 | `/sdlc:batch "task1" "task2"` | Run pipelines in parallel for multiple tasks (isolated worktrees). Typed only — Claude does not start it on its own |
+| `/sdlc:discover "idea"` | Desk research on a new-service idea: alternatives, first segment, value proposition, kill-level hypotheses, verdict. Writes `docs/discovery/{slug}/`. Typed only — see [Discovery](#discovery) |
 | `/sdlc:list-stacks` | Show detected stack profiles and their priorities |
 | `/sdlc:doctor` | Preflight check: dependencies, stack detection, git branching model, cost baseline |
 | `/sdlc:security-init` | Materialize security-patterns.yaml for the security-guidance plugin. Typed only — Claude does not start it on its own |

@@ -5,6 +5,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [S
 
 ## [Unreleased]
 
+### Added
+
+- **`sdlc`: `/sdlc:discover "<idea>"` — desk research before building a new service.** A
+  typed-only command (`disable-model-invocation: true`) runs one intake round in the session —
+  4-7 numbered assumptions about segment, today's workaround, success and constraints, answered
+  like the plan gate (`approve`, `2b`, free text, `skip`) — then dispatches the new
+  `product-researcher` agent (opus/high, 60 turns, no Edit or Bash). It writes
+  `docs/discovery/{slug}/discovery.md`: real alternatives including "a spreadsheet" and "do
+  nothing", a first segment, a value proposition, kill-level hypotheses with the cheapest test
+  for each, and a verdict `build` / `validate-first` / `drop`, every claim labelled `[fact]`
+  (link + access date), `[user]`, `[inference]` or `[hypothesis]`. `build` is allowed only when
+  every kill-level hypothesis is tested and none was refuted; owner-run test results come back
+  through an **update** run. Nothing in `/sdlc:start` changes, discovery writes no pipeline
+  state and is not metered. A contract test (`scripts/test-discover-contract.sh`) pins the
+  agent's tools and model and the command's typed-only flag and explicit `model: "opus"`
+  dispatch. The `discover-empty-arguments` eval has not been run yet.
+
 ### Changed
 
 - **`sdlc`: the development approval gate takes proposal picks.** The planning pass now writes

@@ -68,6 +68,11 @@ Every one of them is a no-op outside a pipeline run, and every one fails open.
 Everything runs synchronously in the current session — there is no detached execution. The
 `documentation` phase opens the PR via `gh pr create`.
 
+`/sdlc:discover "<idea>"` is the step before the pipeline for a new service: one intake round,
+then the `product-researcher` agent does desk research and writes a source-labelled decision
+document to `docs/discovery/{slug}/discovery.md` (verdict `build`, `validate-first` or `drop`).
+It writes no code and no pipeline state. Typed only.
+
 ## `/sdlc:start` flags
 
 | Flag | Effect |
