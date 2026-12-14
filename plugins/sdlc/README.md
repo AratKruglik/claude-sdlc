@@ -4,9 +4,9 @@ The orchestration layer for the SDLC marketplace. It owns the pipeline; framewor
 register themselves against it via `stack.md` profiles and never modify it.
 
 - **`pipeline-orchestrator`** skill — the single, never-modified pipeline runner.
-- **5 default agents**, cost-tiered (Opus on critical reasoning, Sonnet on execution, Haiku on
-  structured output).
-- **`/sdlc:start`**, **`/sdlc:doctor`**, **`/sdlc:batch`**, **`/sdlc:list-stacks`**,
+- **5 pipeline agents**, cost-tiered (Opus on critical reasoning, Sonnet on execution, Haiku on
+  structured output), plus **`product-researcher`** for `/sdlc:discover`.
+- **`/sdlc:start`**, **`/sdlc:discover`**, **`/sdlc:doctor`**, **`/sdlc:batch`**, **`/sdlc:list-stacks`**,
   **`/sdlc:security-init`** — the command surface.
 - **vanilla `stack.md`** — the `priority: 0` fallback profile that matches when no framework
   profile does.
@@ -17,7 +17,7 @@ register themselves against it via `stack.md` profiles and never modify it.
 sdlc/
 ├── stack.md                                  # vanilla profile
 ├── security-patterns.yaml                    # 6 core_ stack-agnostic rules
-├── commands/                                 # start, doctor, batch, list-stacks, security-init
+├── commands/                                 # start, discover, doctor, batch, list-stacks, security-init
 ├── skills/
 │   ├── pipeline-orchestrator/SKILL.md        # the orchestrator (core: fast path, dispatch, gates)
 │   │   └── references/                       # read on demand: fallback-steps, resume, parallel-aspects, telemetry
@@ -26,13 +26,14 @@ sdlc/
 ├── workflows/                                # default, bugfix, hotfix, refactor, docs-only
 ├── references/                               # pricing.json, task-type-patterns.json, GIT-FLOW.md
 ├── scripts/                                  # detect-stack.sh, usage-report.sh, detect-git-flow.sh
-├── evals/                                    # 4 behavioural eval cases
+├── evals/                                    # 5 behavioural eval cases
 ├── hooks/                                    # see below
 └── agents/
     ├── business-analyst.md       (opus,   maxTurns 80, read-only + Skill)
     ├── developer.md              (sonnet, maxTurns 120, vanilla implementer)
     ├── qa-engineer.md            (sonnet, maxTurns 60, hard 3-attempt cap)
     ├── security-analyst.md       (opus,   maxTurns 80, report-only — no Edit)
+    ├── product-researcher.md     (opus,   maxTurns 60, /sdlc:discover desk research — no Edit, no Bash)
     └── document-writer.md        (haiku,  maxTurns 30, structured PR output)
 ```
 
@@ -67,6 +68,11 @@ Every one of them is a no-op outside a pipeline run, and every one fails open.
 
 Everything runs synchronously in the current session — there is no detached execution. The
 `documentation` phase opens the PR via `gh pr create`.
+
+`/sdlc:discover "<idea>"` is the step before the pipeline for a new service: one intake round,
+then the `product-researcher` agent does desk research and writes a source-labelled decision
+document to `docs/discovery/{slug}/discovery.md` (verdict `build`, `validate-first` or `drop`).
+It writes no code and no pipeline state. Typed only.
 
 ## `/sdlc:start` flags
 

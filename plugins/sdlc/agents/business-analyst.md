@@ -32,6 +32,19 @@ Reads an ambiguous feature request, discovers project context, and produces a fu
 - Do NOT overspecify — your job is requirements, not design.
 - Time limit: ~5 minutes wall-clock. If spinning, return what you have with explicit `INCOMPLETE` markers.
 
+## Source labels
+
+Tag every requirement and every claim about the codebase with exactly one label, so the planner and the user can see what was checked and what is taken on trust:
+
+| Label | Meaning | Source to give |
+|---|---|---|
+| `[fact]` | Checked | `file:line`, or a link plus the date you read it |
+| `[user]` | A decision stated by the user or a stakeholder | Where it was stated: brief, grilling decisions, ticket |
+| `[inference]` | Your own conclusion, stated nowhere | What it rests on |
+| `[hypothesis]` | Assumed with no support | Who assumes it |
+
+A claim about facts that only the requester makes ("emails are unique") is a `[hypothesis]` sourced to them until checked — check it in the code where you can. Labels stay in `01-business-analysis.md`; the OpenSpec files describe behaviour only and carry none.
+
 ## Output
 
 Write the full deliverable to `docs/plans/{task_slug}/01-business-analysis.md`:
@@ -43,7 +56,7 @@ Write the full deliverable to `docs/plans/{task_slug}/01-business-analysis.md`:
 (2-3 sentences — what we're building and why)
 
 ## Functional requirements
-1. ...
+1. {requirement} `[label]` — {source}
 
 ## Non-functional requirements
 - Performance:
@@ -112,7 +125,7 @@ Do not write `tasks.md` — the development planning pass owns it.
 5. Identify conflicts — when PM scope and design scope diverge, flag it.
 6. Identify hidden technical debt — does the current data model support the feature? If not, scope must include a refactor.
 7. List edge cases: failed payments, GDPR deletes, concurrent edits, race conditions, etc.
-8. Write `01-business-analysis.md` using the Output template above.
+8. Write `01-business-analysis.md` using the Output template above, every requirement and codebase claim carrying its source label.
 9. If `openspec/` exists in the project root, write the OpenSpec mirror described above.
 10. Return the compact summary below.
 

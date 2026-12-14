@@ -3,6 +3,65 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [2.7.0] — 2026-12-14 — marketplace v2.7.0 / sdlc v2.7.0
+
+Two floors of planning. `/sdlc:discover` adds the one above the pipeline — should a new service
+be built at all — and the development approval gate gets lighter: numbered proposals answered
+in a few characters, with the business analyst labelling what was checked and what is assumed.
+Only `sdlc` changes; every other plugin keeps its version.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.6.0 | 2.7.0 |
+
+### Added
+
+- **`sdlc`: `/sdlc:discover "<idea>"` — desk research before building a new service.** A
+  typed-only command (`disable-model-invocation: true`) runs one intake round in the session —
+  4-7 numbered assumptions about segment, today's workaround, success and constraints, answered
+  like the plan gate (`approve`, `2b`, free text, `skip`) — then dispatches the new
+  `product-researcher` agent (opus/high, 60 turns, no Edit or Bash). It writes
+  `docs/discovery/{slug}/discovery.md`: real alternatives including "a spreadsheet" and "do
+  nothing", a first segment, a value proposition, kill-level hypotheses with the cheapest test
+  for each, and a verdict `build` / `validate-first` / `drop`, every claim labelled `[fact]`
+  (link + access date), `[user]`, `[inference]` or `[hypothesis]`. `build` is allowed only when
+  every kill-level hypothesis is tested and none was refuted; owner-run test results come back
+  through an **update** run. Nothing in `/sdlc:start` changes, discovery writes no pipeline
+  state and is not metered. A contract test (`scripts/test-discover-contract.sh`) pins the
+  agent's tools and model and the command's typed-only flag and explicit `model: "opus"`
+  dispatch. Earlier runs are found by their verbatim idea, so an update never starts a fresh
+  paid run by mistake, and the previous document is snapshotted before each update.
+
+### Changed
+
+- **`sdlc`: the development approval gate takes proposal picks.** The planning pass now writes
+  its choices as numbered proposals — statements, not questions, ordered by how much of the
+  plan would change if rejected, at most 10 — with the rationale and lettered alternatives in
+  a `## Proposals` section of `02-development-plan.md`; the chat shows one line per proposal.
+  Besides `approve`, free text and `abort`, the gate accepts picks: `3b` accepts 1-2, switches
+  3 to alternative b and lets the planner rewrite everything after it; `2a 5c` makes several.
+  The orchestrator echoes how it read the reply and re-plans with a structured feedback block;
+  accepted proposals keep their numbers. Open questions from the BA become proposals with a
+  recommended answer instead of being settled silently by the planner. In
+  `aspect_execution: parallel-implement` runs, picks name their aspect (`backend 3b`).
+- **`sdlc`: business analysis labels its sources.** Every requirement and codebase claim in
+  `01-business-analysis.md` carries `[fact]` (with `file:line` or a dated link), `[user]`,
+  `[inference]` or `[hypothesis]`; a factual claim only the requester makes is a hypothesis
+  until checked. The planner flags proposals that rest on an inference or a hypothesis.
+  OpenSpec files stay label-free.
+
+### Upgrade notes
+
+- **The plan gate reads short replies.** `approve`, free text and `abort` work as before; a
+  reply such as `3b` or `2a 5c` is now read as a proposal pick, not as free-text feedback.
+  A run resumed across the upgrade may reach the gate with a plan that has no `## Proposals`
+  section; answer it with `approve` or free text.
+- **`01-business-analysis.md` now carries `[fact]` / `[user]` / `[inference]` / `[hypothesis]`
+  labels.** Tools that parse the BA document by exact line text may need to allow them.
+- **`/sdlc:discover` is typed only and runs one Opus agent (up to 60 turns) per run.** It is
+  not metered by the pipeline's usage telemetry. Output goes to `docs/discovery/`, which you
+  may want to add to `.gitignore` or commit deliberately.
+
 ## [2.6.0] — 2026-12-08 — marketplace v2.6.0 / sdlc v2.6.0
 
 Laravel for Rust and Laravel for Go. Four plugins debut at 2.6.0, `sdlc` gets a minor bump for the

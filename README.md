@@ -12,7 +12,7 @@
   <a href="https://github.com/AratKruglik/claude-sdlc/releases/latest"><img src="https://img.shields.io/github/v/release/AratKruglik/claude-sdlc?label=release&color=D97757" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin%20marketplace-D97757" alt="Claude Code plugin marketplace">
   <img src="https://img.shields.io/badge/stacks-25-4A8BF5" alt="25 stack plugins">
-  <img src="https://img.shields.io/badge/agents-36-2BB3A6" alt="36 agents">
+  <img src="https://img.shields.io/badge/agents-37-2BB3A6" alt="37 agents">
   <img src="https://img.shields.io/badge/models-Opus%20%C2%B7%20Sonnet%20%C2%B7%20Haiku-9B7BF0" alt="Opus, Sonnet and Haiku">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DBE6B" alt="MIT license"></a>
 </p>
@@ -28,7 +28,7 @@
 
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v2.6.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+**v2.7.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
 
 **Git-flow aware:** the pipeline detects your branching model *and your existing naming convention*, classifies the task type, proposes a branch, and targets the PR at the right base — see [Git Flow Awareness](#git-flow-awareness). Cost-optimized: model tiering + `effort` per-subagent, **two-tier development phase** (Opus plans, Sonnet implements), enforced workflow cost caps, file-scoped format hooks, shared architect conventions, per-aspect QA fan-out on full-stack runs. See [MODEL-ROUTING.md](MODEL-ROUTING.md) for the routing audit behind the cost model, and [CHANGELOG.md](CHANGELOG.md) for the full upgrade notes.
 
@@ -79,7 +79,7 @@ Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: 
 /sdlc:start "Add subscription billing with Stripe"
 ```
 
-> **Execution model:** `/sdlc:start` runs synchronously in your current Claude Code session, not as a detached background job. You stay engaged through dependency/stack-detection checks and phase boundaries — including an interactive approve/request-changes/abort gate before the development phase writes any code. The final phase autonomously opens a Pull Request via `gh pr create`. See [Pipeline Phases](#pipeline-phases) below.
+> **Execution model:** `/sdlc:start` runs synchronously in your current Claude Code session, not as a detached background job. You stay engaged through dependency/stack-detection checks and phase boundaries — including an interactive approval gate (`approve`, a proposal pick such as `3b`, free-text changes, or `abort`) before the development phase writes any code. The final phase autonomously opens a Pull Request via `gh pr create`. See [Pipeline Phases](#pipeline-phases) below.
 
 ---
 
@@ -211,6 +211,15 @@ Phase 4: Docs → document-writer (haiku/low)
           ↓ output: PR on GitHub
 ```
 
+**The approval gate takes short answers.** The plan reaches you as numbered proposals —
+statements of what will be done, the ones that would change the plan most first — with the
+rationale and lettered alternatives kept in `02-development-plan.md`. Reply `approve`, a pick
+such as `3b` (1-2 accepted, 3 switched to alternative b, everything after it re-planned),
+several picks (`2a 5c`), free text, or `abort`. Open questions from the BA become proposals
+too, so none is settled silently. The BA, in turn, labels every requirement and codebase
+claim `[fact]`, `[user]`, `[inference]` or `[hypothesis]`, so you can see what was checked
+and what is taken on trust.
+
 QA and security read the same finished diff and never write to the same files, so they run as
 one step. **`Phase N/total` counts steps, not phases** — both members of a parallel group share
 one `N` and are told apart by their own phase name (`Phase 3/4: qa`, `Phase 3/4: security`).
@@ -284,12 +293,44 @@ output) is guarded by prompt text rather than enforced. It is off by default.
 
 ---
 
+## Discovery
+
+`/sdlc:start` builds a feature in an existing codebase and takes the requirements as given. For
+a raw idea of a **new service**, the earlier question is whether to build it at all.
+`/sdlc:discover "<idea>"` answers that one, before any planning:
+
+```
+/sdlc:discover "Shared grocery lists for small offices that order in bulk"
+  → one intake round in your session: 4-7 numbered assumptions (segment, today's workaround,
+    what success means, constraints); reply approve, 2b, free text or skip
+  → product-researcher (opus/high, ≤60 turns): desk research with WebSearch/WebFetch
+  → docs/discovery/{slug}/discovery.md: alternatives (incl. "a spreadsheet" and "do nothing"),
+    first segment, value proposition, kill-level hypotheses with the cheapest test for each,
+    and a verdict: build | validate-first | drop
+```
+
+- **Every claim is labelled** `[fact]` (with a link and the date it was read), `[user]`,
+  `[inference]` or `[hypothesis]`. Your own claims about the market are hypotheses.
+- **`build` has to be earned.** It is allowed only once every kill-level hypothesis is tested
+  and none was refuted — and testing means talking to people, which desk research cannot do.
+  Run the cheapest test, then `/sdlc:discover` again with the same idea and choose **update**:
+  your results go into the brief and the verdict is re-assessed.
+- **It is not market research.** Web search sees what is indexed and loud; niche tools and real
+  willingness to pay are invisible to it. The document says so in its first line.
+- **It stays apart from the pipeline.** No auto-routing from `/sdlc:start`, no branch, no PR,
+  no pipeline state, and no usage telemetry (cost is not metered: one Opus agent, capped at 60
+  turns). To build afterwards, reference the document in a `/sdlc:start` description — the
+  business analyst reads sources the brief references.
+
+---
+
 ## Commands
 
 | Command | Purpose |
 |---|---|
 | `/sdlc:start "feature"` | Run the full pipeline (5 phases, QA and security in parallel) |
 | `/sdlc:batch "task1" "task2"` | Run pipelines in parallel for multiple tasks (isolated worktrees). Typed only — Claude does not start it on its own |
+| `/sdlc:discover "idea"` | Desk research on a new-service idea: alternatives, first segment, value proposition, kill-level hypotheses, verdict. Writes `docs/discovery/{slug}/`. Typed only — see [Discovery](#discovery) |
 | `/sdlc:list-stacks` | Show detected stack profiles and their priorities |
 | `/sdlc:doctor` | Preflight check: dependencies, stack detection, git branching model, cost baseline |
 | `/sdlc:security-init` | Materialize security-patterns.yaml for the security-guidance plugin. Typed only — Claude does not start it on its own |
@@ -717,6 +758,7 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 | `developer` | sdlc | `sonnet` | `opus` | `medium` | Vanilla fallback — Opus plans, Sonnet executes against the approved plan |
 | `qa-engineer` | sdlc | `sonnet` | — | `medium` | Tests against clear criteria; hard 3-attempt cap keeps cost in check |
 | `document-writer` | sdlc | `haiku` | — | `low` | Structured output from known facts; ~5x cheaper than Opus |
+| `product-researcher` | sdlc | `opus` | — | `high` | Desk research for `/sdlc:discover`; runs once per idea, outside the pipeline |
 | `angular-architect` | angular | `sonnet` | `opus` | `medium` | Angular standalone/NgModule, signals, NgRx |
 | `apple-architect` | apple | `sonnet` | `opus` | `medium` | iOS / iPadOS / macOS / watchOS apps — SwiftUI, Observation, SwiftData, per-platform idioms |
 | `dart-architect` | dart | `sonnet` | `opus` | `medium` | Plain Dart — packages, CLIs, shelf/dart_frog servers |
@@ -858,7 +900,7 @@ less margin at stake.
 
 | Plugin | Type | Stack / Technology |
 |---|---|---|
-| `sdlc` | Core | Pipeline orchestrator + 5 default agents |
+| `sdlc` | Core | Pipeline orchestrator + 5 pipeline agents, plus `/sdlc:discover` with its researcher |
 | `js-foundation` | Shared lib | TypeScript + npm patterns (no stack profile) |
 | `php-foundation` | Shared lib | PHP 8 conventions + Composer + PHPUnit/Pest (no stack profile) |
 | `java-foundation` | Shared lib | Java conventions + Maven/Gradle + JVM testing (no stack profile) |
