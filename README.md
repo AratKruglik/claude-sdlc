@@ -726,6 +726,7 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 | `developer` | sdlc | `sonnet` | `opus` | `medium` | Vanilla fallback — Opus plans, Sonnet executes against the approved plan |
 | `qa-engineer` | sdlc | `sonnet` | — | `medium` | Tests against clear criteria; hard 3-attempt cap keeps cost in check |
 | `document-writer` | sdlc | `haiku` | — | `low` | Structured output from known facts; ~5x cheaper than Opus |
+| `product-researcher` | sdlc | `opus` | — | `high` | Desk research for `/sdlc:discover`; runs once per idea, outside the pipeline |
 | `angular-architect` | angular | `sonnet` | `opus` | `medium` | Angular standalone/NgModule, signals, NgRx |
 | `apple-architect` | apple | `sonnet` | `opus` | `medium` | iOS / iPadOS / macOS / watchOS apps — SwiftUI, Observation, SwiftData, per-platform idioms |
 | `dart-architect` | dart | `sonnet` | `opus` | `medium` | Plain Dart — packages, CLIs, shelf/dart_frog servers |

@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Contract tests for /sdlc:discover: the guarantees its design depends on, pinned in the
+# prompt files themselves. The agent must stay on Opus without Edit or Bash and keep its
+# labels, verdict rule and compact return; the command must stay typed-only, pass the
+# model explicitly (or enforce-agent-model.sh writes docs/plans/ into the user's project)
+# and never touch pipeline paths.
+#
+# Run: bash plugins/sdlc/scripts/test-discover-contract.sh
+set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+AGENT="${PLUGIN_ROOT}/agents/product-researcher.md"
+
+pass_count=0
+fail_count=0
+
+assert_contains() {
+    local case_name="$1" needle="$2" haystack="$3"
+    case "$haystack" in
+        *"$needle"*) pass_count=$((pass_count + 1)); printf 'PASS  %-64s contains %q\n' "$case_name" "$needle" ;;
+        *) fail_count=$((fail_count + 1)); printf 'FAIL  %-64s missing %q\n' "$case_name" "$needle" ;;
+    esac
+}
+assert_not_contains() {
+    local case_name="$1" needle="$2" haystack="$3"
+    case "$haystack" in
+        *"$needle"*) fail_count=$((fail_count + 1)); printf 'FAIL  %-64s unexpectedly contains %q\n' "$case_name" "$needle" ;;
+        *) pass_count=$((pass_count + 1)); printf 'PASS  %-64s free of %q\n' "$case_name" "$needle" ;;
+    esac
+}
+assert_eq() {
+    local case_name="$1" expected="$2" actual="$3"
+    if [ "$expected" = "$actual" ]; then
+        pass_count=$((pass_count + 1)); printf 'PASS  %-64s = %s\n' "$case_name" "$actual"
+    else
+        fail_count=$((fail_count + 1)); printf 'FAIL  %-64s expected %q, got %q\n' "$case_name" "$expected" "$actual"
+    fi
+}
+
+frontmatter() {
+    awk 'NR == 1 && $0 != "---" { exit } NR == 1 { next } /^---$/ { exit } { print }' "$1" 2>/dev/null
+}
+body() {
+    awk 'c >= 2 { print; next } /^---$/ { c++ }' "$1" 2>/dev/null
+}
+fm_value() {
+    frontmatter "$1" | awk -v k="^${2}:" '$0 ~ k { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' | tr -d "\"' \r"
+}
+
+# ── product-researcher agent ──
+fm=$(frontmatter "$AGENT")
+text=$(body "$AGENT")
+assert_eq "agent model" "opus" "$(fm_value "$AGENT" model)"
+assert_eq "agent effort" "high" "$(fm_value "$AGENT" effort)"
+assert_eq "agent maxTurns" "60" "$(fm_value "$AGENT" maxTurns)"
+assert_eq "agent tools (no Edit, no Bash)" "tools: [Read, Glob, Grep, Write, WebSearch, WebFetch]" \
+    "$(printf '%s\n' "$fm" | grep '^tools:')"
+assert_not_contains "agent description has no example block" "<example>" "$fm"
+assert_contains "agent description names what it is not for" "Do NOT use" "$fm"
+for needle in '[fact]' '[user]' '[inference]' '[hypothesis]' 'validate-first' 'INCOMPLETE' \
+              'Desk research only' '## Kill-level hypotheses' 'no link and access date' \
+              'VERDICT:' 'SEGMENT:' 'ALTERNATIVES:' 'TOP_HYPOTHESIS:' 'STATUS:'; do
+    assert_contains "agent body" "$needle" "$text"
+done
+
+echo
+echo "=== ${pass_count} passed, ${fail_count} failed ==="
+[ "$fail_count" -eq 0 ]
