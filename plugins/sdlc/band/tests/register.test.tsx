@@ -416,3 +416,17 @@ describe('starting', () => {
     expect(await ui.find(text('SDLC · starting "fix the login redirect" · ⏸ reply in chat'))).toBeDefined()
   })
 })
+
+describe('interrupted start', () => {
+  test('an aborted turn before the run file returns the launcher; a finished turn keeps the starting row', async ($, on) => {
+    on('turn.complete', () => ({ text: '' }))
+    setup(on)
+    const ui = await start($)
+    await ui.input({ key: 'start', text: 'add billing' })
+    await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 0, isAborted: false } as never)
+    expect(await ui.find(text(/SDLC · starting "add billing"/))).toBeDefined()
+    await $.turn.complete({ turnId: 't2', reason: 'aborted', answer: '', durationMs: 0, isAborted: true } as never)
+    expect(await ui.find(text(/starting/))).toBeUndefined()
+    expect(await ui.find({ key: 'start' })).toBeDefined()
+  })
+})
