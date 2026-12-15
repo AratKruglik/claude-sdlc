@@ -445,11 +445,13 @@ skips, persist the cost cap) is in `${CLAUDE_SKILL_DIR}/references/fallback-step
         "resolved_phases": [["business_analysis"], ["development"], ["database"], ["qa"], ["security"], ["documentation"]],
         "skip_rules_applied": [],
         "phase_status": { "business_analysis": "pending", "development/backend": "pending", "development/frontend": "pending", "database": "pending", "qa": "pending", "security": "pending", "documentation": "pending" },
+        "awaiting": null,
         "cost_cap_overridden": false,
         "aborted_at_phase": null,
         "resume_count": 0
       }
       ```
+      `awaiting` names the question the run is blocked on (`"cost_cap"`) and is `null` otherwise; readers treat a missing field as `null`.
       `resolved_phases` is a list of **groups** (each a list of phase names); today every group has
       one member — the shape is chosen so parallel groups can be expressed without a schema change.
       `roster`, `phase_agents`, `task_slug`, `started_at` keep their v1 meaning: `enforce-agent-model.sh`
@@ -765,7 +767,7 @@ Otherwise sum `cost_usd` across `phases[]` so far (measured rows where available
    Remaining phases: {list}
 ```
 
-Then ask the user: **continue** / **stop here**. On *stop*, skip all remaining phases, mark them `status: "skipped-cost-cap"` in telemetry, and go to Step 4 — the work already done is kept, not rolled back. On *continue*, set `CONTEXT.max_total_cost_usd = null` so the prompt does not repeat every phase, and record `cost_cap_overridden: true` in telemetry.
+Before asking, set `"awaiting": "cost_cap"` (+ `updated_at`) in the state file; once the user answers, set it back to `null`. Then ask the user: **continue** / **stop here**. On *stop*, skip all remaining phases, mark them `status: "skipped-cost-cap"` in telemetry, and go to Step 4 — the work already done is kept, not rolled back. On *continue*, set `CONTEXT.max_total_cost_usd = null` so the prompt does not repeat every phase, and record `cost_cap_overridden: true` in telemetry.
 
 Never abort silently: a cap is a runaway guard, and a half-finished pipeline that vanishes without a word is worse than an expensive one. The check runs *after* a phase completes because per-phase cost is only known then — a cap cannot prevent the phase that breaches it, only the ones after.
 
