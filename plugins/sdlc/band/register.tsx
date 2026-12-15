@@ -37,6 +37,7 @@ const state = {
   inFlight: null as Promise<void> | null,
   again: false,
   openPhase: null as { root: string; key: string } | null,
+  batchTasks: [] as Task[],
 }
 
 async function storedString($: Engine, key: string): Promise<string | undefined> {
@@ -82,11 +83,25 @@ async function computeView($: Engine): Promise<View | null> {
   return { kind: 'idle', missing: await missingDeps($), resume: null }
 }
 
+// A batch task's run file goes when its pipeline ends; its worktree telemetry then says how it ended.
+// shortcut: a gone task without telemetry is re-read every tick for as long as the session lives; drop it after a few tries if that adds up.
+async function endedBatchTasks($: Engine, next: View): Promise<Snapshot[]> {
+  const live = next.kind === 'batch' ? next.tasks : []
+  const gone = state.batchTasks.filter((t) => !live.some((l) => l.slug === t.slug))
+  const ends = await Promise.all(gone.map((t) => readFinished($, t.root, t.slug)))
+  state.batchTasks = [...live, ...gone.filter((_, i) => ends[i] === null)]
+  return gone.flatMap((t, i) => {
+    const end = ends[i]
+    return end ? [{ slug: t.slug, rows: [], waiting: null, finished: end.abortedAt === null, prUrl: end.prUrl }] : []
+  })
+}
+
 async function recompute($: Engine): Promise<void> {
   const next = await computeView($).catch(() => null)
   if (next === null) return
-  for (const snap of snapshots(next)) {
-    for (const line of toasts(state.snapshots.get(snap.slug) ?? null, snap)) $.ui.toast(line)
+  const quiet = await bandHidden($)
+  for (const snap of [...snapshots(next), ...(await endedBatchTasks($, next))]) {
+    if (!quiet) for (const line of toasts(state.snapshots.get(snap.slug) ?? null, snap)) $.ui.toast(line)
     state.snapshots.set(snap.slug, snap)
   }
   state.view = next

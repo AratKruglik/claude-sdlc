@@ -307,6 +307,20 @@ describe('batch', () => {
     expect((await ui.find({ key: 'phase-task-1-development/backend' }))?.props?.label).toBe('▶Dev/backend')
   })
 
+  test('a batch task whose run file goes toasts finished with its own slug', async ($, on) => {
+    const files: Record<string, string> = {}
+    for (let i = 1; i <= 2; i++) files[`/wt/t${i}/.claude/.sdlc-run-active.json`] = runJson({ task_slug: `task-${i}` }, { 'development/backend': 'running' })
+    const { w, clock } = setup(on, { files, git: ok(porcelain(2)) })
+    await start($)
+    delete w.files['/wt/t1/.claude/.sdlc-run-active.json']
+    await clock.advance(2000)
+    expect(w.toasts).toEqual([])
+    w.files['/wt/t1/docs/plans/task-1/_telemetry.json'] = JSON.stringify({ pr_url: 'https://github.com/o/r/pull/8', total_cost_usd: 1 })
+    await clock.advance(2000)
+    await clock.advance(2000)
+    expect(w.toasts).toEqual(['task-1: finished · PR https://github.com/o/r/pull/8'])
+  })
+
   test('git exits 128 (not a repo): no batch rows, the idle launcher', async ($, on) => {
     setup(on, { git: { exitCode: 128, stdout: '', stderr: 'fatal' } })
     const ui = await start($)
@@ -345,6 +359,19 @@ describe('hide flag and stacking', () => {
     expect(await ui.find(text('prompt only'))).toBeDefined()
     expect(await ui.find({ key: 'start' })).toBeUndefined()
     expect(w.reads.some((p) => p.endsWith('/h/.claude/.sdlc-band'))).toBe(true)
+  })
+
+  test('a hidden band fires no toasts, and toasts again once shown', async ($, on) => {
+    const { w, clock } = setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'running' }), '/h/.claude/.sdlc-band': 'off' } })
+    await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
+    await clock.advance(2000)
+    w.files[RUN] = runJson({}, { 'development/backend': 'completed', 'development/frontend': 'running' })
+    await clock.advance(2000)
+    expect(w.toasts).toEqual([])
+    delete w.files['/h/.claude/.sdlc-band']
+    w.files[RUN] = runJson({}, { 'development/backend': 'completed', 'development/frontend': 'completed', qa: 'running' })
+    await clock.advance(2000)
+    expect(w.toasts).toEqual(['add-billing: Dev/frontend done'])
   })
 
   test('another mod in the slot is stacked under ours', async ($, on) => {
