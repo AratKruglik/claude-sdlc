@@ -4,7 +4,7 @@ import { parseRunState, parseUsage, type RunState, type Usage } from './model'
 
 type Engine = EngineInterface
 type Json = Record<string, unknown>
-export type Finished = { prUrl: string | null; totalCostUsd: number | null }
+export type Finished = { prUrl: string | null; totalCostUsd: number | null; abortedAt: string | null }
 
 const RUN_FILE = '.claude/.sdlc-run-active.json'
 const TAIL_BYTES = 65536
@@ -62,10 +62,11 @@ export const telemetryFile = (root: string, slug: string): string => `${root}/do
 export function parseTelemetry(text: string): Finished | null {
   const telemetry = parseObject(text)
   if (telemetry === null) return null
-  const { pr_url: prUrl, total_cost_usd: cost } = telemetry
+  const { pr_url: prUrl, total_cost_usd: cost, aborted_at_phase: abortedAt } = telemetry
   return {
     prUrl: typeof prUrl === 'string' ? prUrl : null,
     totalCostUsd: typeof cost === 'number' && Number.isFinite(cost) ? cost : null,
+    abortedAt: typeof abortedAt === 'string' ? abortedAt : null,
   }
 }
 

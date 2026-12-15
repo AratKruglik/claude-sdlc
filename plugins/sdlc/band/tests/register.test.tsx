@@ -266,6 +266,30 @@ describe('finished', () => {
   })
 })
 
+describe('aborted', () => {
+  test('an aborted run is not done and does not toast as finished', async ($, on) => {
+    const { w, clock } = setup(on, { files: { [RUN]: runJson() } })
+    const ui = await start($)
+    delete w.files[RUN]
+    w.files[`${ROOT}/docs/plans/add-billing/_telemetry.json`] = JSON.stringify({ aborted_at_phase: 'development', total_cost_usd: 1.2 })
+    await clock.advance(2000)
+    expect(await ui.find(text('SDLC · add-billing ✗ aborted at development · $1.20'))).toBeDefined()
+    expect(await ui.find(text(/✓ done/))).toBeUndefined()
+    expect(w.toasts).toEqual([])
+  })
+})
+
+describe('between phases', () => {
+  test('while the session works, a run with nothing dispatched yet shows as running, not Resume', async ($, on) => {
+    setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'pending' }) } })
+    await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
+    const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, isWorking: true } } as never)
+    expect(await ui.find(text('SDLC · add-billing · feat/add-billing'))).toBeDefined()
+    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    expect(await ui.find({ key: 'resume' })).toBeUndefined()
+  })
+})
+
 describe('batch', () => {
   const porcelain = (n: number) =>
     [`worktree ${ROOT}`, 'HEAD a', '', ...Array.from({ length: n }, (_, i) => [`worktree /wt/t${i + 1}`, 'HEAD b', '']).flat()].join('\n')

@@ -73,7 +73,7 @@ async function computeView($: Engine): Promise<View | null> {
   const lastSlug = await storedString($, 'lastSlug')
   if (lastSlug !== undefined && lastSlug !== (await storedString($, 'dismissed'))) {
     const finished = await readFinished($, root, lastSlug)
-    if (finished !== null) return { kind: 'finished', slug: lastSlug, costUsd: finished.totalCostUsd, prUrl: finished.prUrl }
+    if (finished !== null) return { kind: 'finished', slug: lastSlug, costUsd: finished.totalCostUsd, prUrl: finished.prUrl, abortedAt: finished.abortedAt }
   }
 
   const summary = await latestBatch($, root)
@@ -178,7 +178,10 @@ export const register: Register = (on) => {
     const below = await next(e).catch(() => undefined)
     startTicking($)
     if (state.view === null) await refresh($)
-    const view = state.view ?? IDLE
+    const cached = state.view ?? IDLE
+    // Between two phases nothing is dispatched, yet the orchestrator is still working on the run: not a Resume.
+    const view: View =
+      cached.kind === 'idle' && cached.resume !== null && !cached.resume.stale && e.props.isWorking ? { kind: 'running', task: cached.resume } : cached
 
     const { Box, Text, Button, Input } = $.ui.resolve(e)
 
@@ -192,6 +195,7 @@ export const register: Register = (on) => {
         <Text bold>{title}</Text>
         {phases(t)}
         <Text color={costColor(t)}>{costText(t)}</Text>
+        {t.waiting !== null && <Text color="warning">{`⏸ ${t.waiting}`}</Text>}
       </Box>
     )
 
@@ -205,12 +209,7 @@ export const register: Register = (on) => {
     let mine
     if (view.kind === 'running') {
       const t = view.task
-      mine = (
-        <Box flexDirection="column">
-          {taskRow(t, `SDLC · ${t.slug} · ${t.branch}`)}
-          {t.waiting !== null && <Text color="warning">{`⏸ ${t.waiting}`}</Text>}
-        </Box>
-      )
+      mine = taskRow(t, `SDLC · ${t.slug} · ${t.branch}`)
     } else if (view.kind === 'batch') {
       const more = moreText(view.tasks)
       mine = (
@@ -223,7 +222,7 @@ export const register: Register = (on) => {
     } else if (view.kind === 'batchDone') {
       mine = closeRow(batchDoneText(view.summary), () => dismiss($, 'dismissedBatch', view.summary.id))
     } else if (view.kind === 'finished') {
-      mine = closeRow(finishedText(view.slug, view.costUsd, view.prUrl), () => dismiss($, 'dismissed', view.slug))
+      mine = closeRow(finishedText(view.slug, view.costUsd, view.prUrl, view.abortedAt), () => dismiss($, 'dismissed', view.slug))
     } else {
       const start = async (text: string) => {
         const task = text.trim()

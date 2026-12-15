@@ -26,9 +26,13 @@ describe('view texts', () => {
     expect(costText(task({ totalUsd: 1.5 }))).toBe('$1.50')
   })
 
+  test('an aborted run says where it stopped, never done', () => {
+    expect(finishedText('s', 1, null, 'QA')).toBe('SDLC · s ✗ aborted at QA · $1.00')
+  })
+
   test('done row without a PR, or with a URL that is not a pull request', () => {
-    expect(finishedText('s', 1, null)).toBe('SDLC · s ✓ done · $1.00')
-    expect(finishedText('s', null, 'https://example.com/x')).toBe('SDLC · s ✓ done · —')
+    expect(finishedText('s', 1, null, null)).toBe('SDLC · s ✓ done · $1.00')
+    expect(finishedText('s', null, 'https://example.com/x', null)).toBe('SDLC · s ✓ done · —')
   })
 
   test('batch header sums known costs; none known is —', () => {

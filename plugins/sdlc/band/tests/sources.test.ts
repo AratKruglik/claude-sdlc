@@ -81,11 +81,13 @@ describe('parseTelemetry', () => {
     expect(parseTelemetry(JSON.stringify({ pr_url: 'https://github.com/o/r/pull/7', total_cost_usd: 2.25 }))).toEqual({
       prUrl: 'https://github.com/o/r/pull/7',
       totalCostUsd: 2.25,
+      abortedAt: null,
     })
   })
 
   test('absent fields become null; unparseable text is null', () => {
-    expect(parseTelemetry('{"phases":[]}')).toEqual({ prUrl: null, totalCostUsd: null })
+    expect(parseTelemetry('{"phases":[]}')).toEqual({ prUrl: null, totalCostUsd: null, abortedAt: null })
+    expect(parseTelemetry('{"aborted_at_phase":"qa"}')?.abortedAt).toBe('qa')
     expect(parseTelemetry('{"pr_url":')).toBeNull()
   })
 

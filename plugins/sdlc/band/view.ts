@@ -20,7 +20,7 @@ export type View =
   | { kind: 'running'; task: Task }
   | { kind: 'batch'; tasks: Task[] }
   | { kind: 'batchDone'; summary: BatchSummary }
-  | { kind: 'finished'; slug: string; costUsd: number | null; prUrl: string | null }
+  | { kind: 'finished'; slug: string; costUsd: number | null; prUrl: string | null; abortedAt: string | null }
 
 export const IDLE: View = { kind: 'idle', missing: false, resume: null }
 
@@ -56,7 +56,8 @@ export function resumeText(t: Task): string {
   return `↻ Resume "${t.slug}" — ${t.rows.filter(settled).length}/${t.rows.length}${where}, ${usd(t.totalUsd)}${t.stale ? ' · stale' : ''}`
 }
 
-export function finishedText(slug: string, costUsd: number | null, prUrl: string | null): string {
+export function finishedText(slug: string, costUsd: number | null, prUrl: string | null, abortedAt: string | null): string {
+  if (abortedAt !== null) return `SDLC · ${slug} ✗ aborted at ${abortedAt} · ${usd(costUsd)}`
   const pr = prUrl === null ? undefined : /\/pull\/(\d+)/.exec(prUrl)?.[1]
   return `SDLC · ${slug} ✓ done · ${usd(costUsd)}${pr ? ` · PR #${pr}` : ''}`
 }
@@ -83,7 +84,7 @@ export function snapshots(view: View): Snapshot[] {
     case 'batch':
       return view.tasks.map(snapshot)
     case 'finished':
-      return [{ slug: view.slug, rows: [], waiting: null, finished: true, prUrl: view.prUrl }]
+      return [{ slug: view.slug, rows: [], waiting: null, finished: view.abortedAt === null, prUrl: view.prUrl }]
     case 'batchDone':
       return []
   }
