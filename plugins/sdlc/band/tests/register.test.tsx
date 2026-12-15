@@ -59,6 +59,72 @@ describe('idle', () => {
     expect(await ui.find(text(/starting/))).toBeUndefined()
   })
 
+  test('the composer column grows and 📎 stays beside the modes', async ($, on) => {
+    setup(on)
+    const ui = await start($)
+    expect(JSON.stringify(await ui.drawn())).toContain('"flexGrow":1')
+    expect(await ui.find({ key: 'attach' })).toBeDefined()
+    expect(await ui.find({ key: 'collapse' })).toBeDefined()
+  })
+
+  test('📎 moves the draft into the main prompt as the slash command and empties the field', async ($, on) => {
+    const { w } = setup(on)
+    const ui = await start($)
+    await ui.input({ key: 'task', text: '  add billing  ', kind: 'change' })
+    await ui.press({ key: 'attach' })
+    expect(w.fills).toEqual(['/sdlc:start add billing'])
+    expect((await ui.find({ key: 'task' }))?.props).toMatchObject({ value: '', rows: 1 })
+    expect(w.commands).toEqual([])
+    expect(await ui.find(text(/starting/))).toBeUndefined()
+  })
+
+  test('📎 formats Batch and Discover drafts like Enter does', async ($, on) => {
+    const { w } = setup(on)
+    const ui = await start($)
+    await ui.press({ key: 'mode-batch' })
+    await ui.input({ key: 'task', text: 'add billing\n\n  fix the "login" redirect \n', kind: 'change' })
+    await ui.press({ key: 'attach' })
+    await ui.press({ key: 'mode-discover' })
+    await ui.input({ key: 'task', text: '  shared grocery lists  ', kind: 'change' })
+    await ui.press({ key: 'attach' })
+    expect(w.fills).toEqual(['/sdlc:batch "add billing" "fix the \\"login\\" redirect"', '/sdlc:discover shared grocery lists'])
+  })
+
+  test('📎 with an empty draft fills just the command prefix', async ($, on) => {
+    const { w } = setup(on)
+    const ui = await start($)
+    await ui.press({ key: 'attach' })
+    expect(w.fills).toEqual(['/sdlc:start '])
+  })
+
+  test('📎 keeps the draft when the prompt rejects the fill', async ($, on) => {
+    const { w } = setup(on)
+    w.fillOk = false
+    const ui = await start($)
+    await ui.input({ key: 'task', text: 'add\nbilling', kind: 'change' })
+    await ui.press({ key: 'attach' })
+    expect((await ui.find({ key: 'task' }))?.props).toMatchObject({ value: 'add\nbilling' })
+  })
+
+  test('📎 does not overwrite a non-empty main prompt', async ($, on) => {
+    const { w } = setup(on)
+    w.promptText = 'mine'
+    const ui = await start($)
+    await ui.input({ key: 'task', text: 'add\nbilling', kind: 'change' })
+    await ui.press({ key: 'attach' })
+    expect(w.fills).toEqual([])
+    expect((await ui.find({ key: 'task' }))?.props).toMatchObject({ value: 'add\nbilling' })
+    expect(w.toasts).toEqual(['SDLC band: clear the prompt box first, the draft stays here'])
+  })
+
+  test('Enter still runs the command and does not touch the main prompt', async ($, on) => {
+    const { w } = setup(on)
+    const ui = await start($)
+    await ui.input({ key: 'task', text: 'add billing', kind: 'submit' })
+    expect(w.commands).toHaveLength(1)
+    expect(w.fills).toEqual([])
+  })
+
   test('the field grows with its text up to six rows', async ($, on) => {
     setup(on)
     const ui = await start($)
