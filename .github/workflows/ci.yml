@@ -18,6 +18,8 @@ env:
   # Pinned so that a stricter upstream `--strict` cannot turn an unrelated PR red.
   CLAUDE_CODE_VERSION: 2.1.276
   YQ_VERSION: v4.53.6
+  # The band mod needs Claude Code >= 2.1.290; separate from the eval pin above.
+  MOD_CLAUDE_CODE_VERSION: 2.1.346
 
 jobs:
   shell:
@@ -121,6 +123,25 @@ jobs:
             fi
           done
           exit "$failed"
+
+  mod:
+    name: Band mod tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@${{ env.MOD_CLAUDE_CODE_VERSION }}
+
+      - name: Test the band mod
+        run: claude plugin test plugins/sdlc/band
+
+      - name: Validate the sdlc plugin
+        run: claude plugin validate plugins/sdlc
 
   evals:
     name: Plugin evals (manual)

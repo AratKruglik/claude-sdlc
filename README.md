@@ -28,7 +28,7 @@
 
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v2.7.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+**v2.8.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
 
 **Git-flow aware:** the pipeline detects your branching model *and your existing naming convention*, classifies the task type, proposes a branch, and targets the PR at the right base — see [Git Flow Awareness](#git-flow-awareness). Cost-optimized: model tiering + `effort` per-subagent, **two-tier development phase** (Opus plans, Sonnet implements), enforced workflow cost caps, file-scoped format hooks, shared architect conventions, per-aspect QA fan-out on full-stack runs. See [MODEL-ROUTING.md](MODEL-ROUTING.md) for the routing audit behind the cost model, and [CHANGELOG.md](CHANGELOG.md) for the full upgrade notes.
 
@@ -333,6 +333,8 @@ a raw idea of a **new service**, the earlier question is whether to build it at 
 | `/sdlc:discover "idea"` | Desk research on a new-service idea: alternatives, first segment, value proposition, kill-level hypotheses, verdict. Writes `docs/discovery/{slug}/`. Typed only — see [Discovery](#discovery) |
 | `/sdlc:list-stacks` | Show detected stack profiles and their priorities |
 | `/sdlc:doctor` | Preflight check: dependencies, stack detection, git branching model, cost baseline |
+| `/sdlc:status` | Active run at a glance: task, branch, one line per phase, cost so far. Works without the band mod |
+| `/sdlc:band on\|off` | Show or hide the SDLC band above the prompt. Typed only — Claude does not start it on its own |
 | `/sdlc:security-init` | Materialize security-patterns.yaml for the security-guidance plugin. Typed only — Claude does not start it on its own |
 
 ### `/sdlc:start` flags
@@ -691,7 +693,7 @@ the hooks are the default.
 | end of run | `scripts/finalize-telemetry.sh` | Assembling `_telemetry.json` and its aggregates by hand; it also prints the final summary block. |
 | documentation phase | `scripts/pr-prepare.sh` | Six git commands plus commit and push, now one read-only call and one write call. |
 | every agent prompt | `project_shape:` in the per-call trailer (from `detect-stack.sh`) | Each architect, QA and the developer re-detecting the package manager, test runner and test/lint/typecheck commands on every pass. |
-| `/sdlc:doctor`, `/sdlc:list-stacks`, `/sdlc:security-init`, `/sdlc:batch` | `scripts/doctor.sh`, `list-stacks.sh`, `security-init.sh`, `batch-plan.sh` | The whole command body; the model renders or relays the output. |
+| `/sdlc:doctor`, `/sdlc:list-stacks`, `/sdlc:security-init`, `/sdlc:batch`, `/sdlc:status` | `scripts/doctor.sh`, `list-stacks.sh`, `security-init.sh`, `batch-plan.sh`, `run-status.sh` | The whole command body; the model renders or relays the output. |
 
 ### Stack hooks resolve the toolchain: local first, Docker second, skip otherwise
 

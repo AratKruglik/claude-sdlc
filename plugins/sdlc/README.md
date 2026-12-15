@@ -6,7 +6,7 @@ register themselves against it via `stack.md` profiles and never modify it.
 - **`pipeline-orchestrator`** skill — the single, never-modified pipeline runner.
 - **5 pipeline agents**, cost-tiered (Opus on critical reasoning, Sonnet on execution, Haiku on
   structured output), plus **`product-researcher`** for `/sdlc:discover`.
-- **`/sdlc:start`**, **`/sdlc:discover`**, **`/sdlc:doctor`**, **`/sdlc:batch`**, **`/sdlc:list-stacks`**,
+- **`/sdlc:start`**, **`/sdlc:discover`**, **`/sdlc:doctor`**, **`/sdlc:status`**, **`/sdlc:band`**, **`/sdlc:batch`**, **`/sdlc:list-stacks`**,
   **`/sdlc:security-init`** — the command surface.
 - **vanilla `stack.md`** — the `priority: 0` fallback profile that matches when no framework
   profile does.
@@ -17,7 +17,7 @@ register themselves against it via `stack.md` profiles and never modify it.
 sdlc/
 ├── stack.md                                  # vanilla profile
 ├── security-patterns.yaml                    # 6 core_ stack-agnostic rules
-├── commands/                                 # start, discover, doctor, batch, list-stacks, security-init
+├── commands/                                 # start, discover, doctor, batch, status, band, list-stacks, security-init
 ├── skills/
 │   ├── pipeline-orchestrator/SKILL.md        # the orchestrator (core: fast path, dispatch, gates)
 │   │   └── references/                       # read on demand: fallback-steps, resume, parallel-aspects, telemetry
@@ -26,6 +26,7 @@ sdlc/
 ├── workflows/                                # default, bugfix, hotfix, refactor, docs-only
 ├── references/                               # pricing.json, task-type-patterns.json, GIT-FLOW.md
 ├── scripts/                                  # detect-stack.sh, usage-report.sh, detect-git-flow.sh
+├── band/                                     # the band mod (TypeScript; needs Claude Code 2.1.290+)
 ├── evals/                                    # 5 behavioural eval cases
 ├── hooks/                                    # see below
 └── agents/
@@ -73,6 +74,26 @@ Everything runs synchronously in the current session — there is no detached ex
 then the `product-researcher` agent does desk research and writes a source-labelled decision
 document to `docs/discovery/{slug}/discovery.md` (verdict `build`, `validate-first` or `drop`).
 It writes no code and no pipeline state. Typed only.
+
+## Band
+
+A mod that keeps the pipeline visible above the prompt, in the terminal and the desktop app. It needs Claude Code 2.1.290 or later and starts by itself when the plugin is installed. It is registered from its own `hooks/band.json`, separate from `hooks/hooks.json`, so a client that does not know mods should lose only the band; this has not been verified on an older client yet. The band only reads files the pipeline already writes (`.claude/.sdlc-run-active.json`, `docs/plans/{slug}/_usage.jsonl`, `_telemetry.json`) and never blocks or alters a tool call; any error in the mod makes the band draw less, nothing more.
+
+**What it shows**
+
+- **No run:** one compact row with three buttons — `Start` (with an inline text field for the task), `Batch` and `Discover`. Doctor is not a button; `[⚠ missing dependencies]` appears, and runs `/sdlc:doctor`, only when the preflight cache reports a missing dependency. A resumable run adds a `Resume` row with its slug, progress and cost; a run with no update for 6 hours is marked stale.
+- **A run in progress:** task slug, branch, every resolved phase with a marker — `·` pending, `▶` running, `⏸` waiting for you, `✓` completed, `✗` failed, `–` skipped — and the cost so far against the cap. The cost turns to a warning colour at 80 % of the cap and to an error colour above it.
+- **Waiting for you:** the phase shows `⏸` with the reason (plan approval, cost cap) and a toast fires once. Phase completions, failures and the finished run (with the PR URL) toast once each.
+- **A finished run:** `✓ done · PR` row that stays until the next run starts or you dismiss it with `×`.
+- **A batch:** a header `SDLC batch · {n} tasks · ${total}`, one row per task (up to 4, then `+N more`, which opens a pane listing all of them).
+
+**Phase pane.** Click a phase for a pane titled `SDLC · <phase>`; Esc closes it. For the running phase it shows the agent type, elapsed time, cost so far and the agent's latest steps, one line per tool call, refreshed while the pane is open. For a finished phase it shows status, cost, duration and the path of its `docs/plans/{slug}/0X-*.md` deliverable.
+
+**Hide it.** `/sdlc:band off` writes `off` to `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.sdlc-band`; `/sdlc:band on` removes the file. While hidden, the band reads only that flag on each tick: no git, no usage report, no toasts.
+
+**Where it does not run.** Mods do not load in the VS Code chat panel, in cloud sessions or under `claude -p`. There, `/sdlc:status` prints the same snapshot as text: task, branch, one line per phase with the same markers, and the cost so far. It works anywhere, with or without the band.
+
+**Limits.** The live view of tasks inside a `/sdlc:batch` run is inferred from the on-disk layout of their worktrees and has not yet been confirmed on a real batch run.
 
 ## `/sdlc:start` flags
 
