@@ -3,6 +3,31 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [2.11.0] — 2026-12-15 — marketplace v2.11.0 / sdlc v2.11.0
+
+A run's progress moves from the band into a side panel. Only `sdlc` changes.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.10.0 | 2.11.0 |
+
+### Added
+
+- **`sdlc`: the `SDLC run` panel.** A pane beside the transcript with the task, branch, cost,
+  the reason a run waits for you, and one line per phase with its time and cost. The running
+  phase shows its agent, its three latest steps and `◉ subagent`. A phase drills in to its
+  details; `← run` goes back. Where the terminal docks panes a run opens the panel by itself,
+  once; `– collapse` closes it until the next run, and `⇥ panel` in the band opens it again.
+  Minimized to a desktop widget it is one glance line.
+- **`sdlc`: `/sdlc:band panel on|off`.** `panel off` keeps the phases in the band, as before.
+
+### Changed
+
+- **`sdlc`: the band is one line during a run.** Slug, progress (`2/5 · ▶Dev/backend`), cost,
+  the wait reason and `⇥ panel`, instead of a button per phase. A batch is one line too.
+- **`sdlc`: one pane instead of two.** The phase pane and the batch pane are now views of the run
+  panel (`sdlc-run`).
+
 ## [2.10.0] — 2026-12-15 — marketplace v2.10.0 / sdlc v2.10.0
 
 The band takes Batch and Discover text, and follows a run into its subagents. Only `sdlc` changes.
