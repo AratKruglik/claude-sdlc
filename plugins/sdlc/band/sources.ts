@@ -49,7 +49,12 @@ export const preflightMissing = (text: string): boolean => {
   return Array.isArray(deps) && deps.some((d) => typeof d === 'object' && d !== null && (d as Json).status === 'missing')
 }
 
-export const flagHidden = (text: string): boolean => text.trim() === 'off'
+export type BandMode = 'on' | 'min' | 'off'
+
+export const flagMode = (text: string | null): BandMode => {
+  const v = text?.trim()
+  return v === 'off' || v === 'min' ? v : 'on'
+}
 
 export const flagFile = (configDir: string | undefined, home: string | undefined): string =>
   `${configDir || `${home}/.claude`}/.sdlc-band`

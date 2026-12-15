@@ -119,3 +119,20 @@ export const startingText = (task: string, working: boolean): string => {
   const shown = task.length > STARTING_MAX ? `${task.slice(0, STARTING_MAX - 1)}…` : task
   return `SDLC · starting "${shown}" · ${working ? '▶ preparing the run' : '⏸ reply in chat'}`
 }
+
+// Collapsed, the band keeps one short line, and still says when the run needs you or has ended.
+export function collapsedText(view: View, starting: boolean, working: boolean): string {
+  if (view.kind === 'running') {
+    const t = view.task
+    if (t.waiting !== null || t.rows.some((r) => r.status === 'waiting')) return 'SDLC ⏸ reply in chat'
+    return `SDLC ▶ ${t.rows.filter(settled).length}/${t.rows.length} ${costText(t)}`
+  }
+  if (view.kind === 'batch') {
+    if (view.tasks.some((t) => t.waiting !== null)) return 'SDLC ⏸ reply in chat'
+    return `SDLC ▶ batch ${view.tasks.length}`
+  }
+  if (view.kind === 'batchDone') return 'SDLC ✓ batch done'
+  if (view.kind === 'finished') return view.abortedAt === null ? 'SDLC ✓ done' : 'SDLC ✗ stopped'
+  if (starting) return working ? 'SDLC ▶ starting' : 'SDLC ⏸ reply in chat'
+  return 'SDLC ▸'
+}

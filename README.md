@@ -334,7 +334,7 @@ a raw idea of a **new service**, the earlier question is whether to build it at 
 | `/sdlc:list-stacks` | Show detected stack profiles and their priorities |
 | `/sdlc:doctor` | Preflight check: dependencies, stack detection, git branching model, cost baseline |
 | `/sdlc:status` | Active run at a glance: task, branch, one line per phase, cost so far. Works without the band mod |
-| `/sdlc:band on\|off` | Show or hide the SDLC band above the prompt. Typed only — Claude does not start it on its own |
+| `/sdlc:band on\|min\|off` | Show, collapse or hide the SDLC band above the prompt. Typed only — Claude does not start it on its own |
 | `/sdlc:security-init` | Materialize security-patterns.yaml for the security-guidance plugin. Typed only — Claude does not start it on its own |
 
 ### `/sdlc:start` flags

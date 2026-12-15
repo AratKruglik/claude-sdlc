@@ -430,3 +430,37 @@ describe('interrupted start', () => {
     expect(await ui.find({ key: 'start' })).toBeDefined()
   })
 })
+
+describe('collapse', () => {
+  const FLAG = '/h/.claude/.sdlc-band'
+
+  test('[–] collapses to one line and saves min; [+] restores the launcher and clears the flag', async ($, on) => {
+    const { w } = setup(on)
+    const ui = await start($)
+    await ui.press({ key: 'collapse' })
+    expect(w.files[FLAG]).toBe('min')
+    expect(await ui.find(text('SDLC ▸'))).toBeDefined()
+    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    await ui.press({ key: 'expand' })
+    expect(w.files[FLAG]).toBe('')
+    expect(await ui.find({ key: 'start' })).toBeDefined()
+  })
+
+  test('collapsed, a running run shows progress and cost; one waiting on you says so', async ($, on) => {
+    const { w, clock } = setup(on, { files: { [RUN]: runJson({}, { business_analysis: 'completed', 'development/backend': 'running' }), [FLAG]: 'min' } })
+    const ui = await start($)
+    expect(await ui.find(text(/^SDLC ▶ 1\/\d+ /))).toBeDefined()
+    expect(await ui.find({ key: 'expand' })).toBeDefined()
+    w.files[RUN] = runJson()
+    await clock.advance(2000)
+    expect(await ui.find(text('SDLC ⏸ reply in chat'))).toBeDefined()
+  })
+
+  test('switching the band off from a shown band toasts how to bring it back', async ($, on) => {
+    const { w, clock } = setup(on)
+    await start($)
+    w.files[FLAG] = 'off'
+    await clock.advance(2000)
+    expect(w.toasts).toEqual(['SDLC band hidden — /sdlc:band on to show'])
+  })
+})
