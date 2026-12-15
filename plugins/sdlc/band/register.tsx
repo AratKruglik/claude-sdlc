@@ -35,6 +35,7 @@ import {
   markerText,
   moreText,
   resumeText,
+  startingText,
   snapshots,
   toTask,
   usd,
@@ -131,6 +132,7 @@ async function readDeliverable($: Engine, root: string, slug: string, key: strin
 type OpenPhase = { root: string; slug: string; row: PhaseRow }
 
 const PANE = 'sdlc-phase'
+const STARTING_TTL_MS = 6 * 60 * 60 * 1000
 const BATCH_PANE = 'sdlc-batch'
 const TICK_MS = 2000
 const IDLE_DISCOVERY_EVERY = 5
@@ -148,6 +150,8 @@ const state = {
   openPhase: null as OpenPhase | null,
   batchTasks: [] as Task[],
   hidden: null as boolean | null,
+  draft: '',
+  starting: null as { task: string; at: number } | null,
   ticks: 0,
   batchRoots: [] as string[],
   latestBatch: null as BatchSummary | null,
@@ -173,6 +177,7 @@ async function computeView($: Engine): Promise<View | null> {
   const run = await readRun($, root)
   if (run === null) return null
   if (run !== 'absent') {
+    state.starting = null
     const task = toTask(root, run, await readUsage($, plugin, root, run.slug))
     if (run.slug !== '' && run.slug !== (await storedString($, 'lastSlug'))) await $.store.set('lastSlug', run.slug).catch(() => undefined)
     if (isActive(task)) {
@@ -277,6 +282,16 @@ function startTicking($: Engine): void {
 
 function runCommand($: Engine, command: string, args = ''): Promise<unknown> {
   return $.command.run({ command, args }).catch(() => undefined)
+}
+
+function markStarting($: Engine, task: string): void {
+  state.starting = { task, at: Date.now() }
+  void $.ui.invalidate('ui.render')
+}
+
+function clearStarting($: Engine): Promise<void> {
+  state.starting = null
+  return Promise.resolve($.ui.invalidate('ui.render')).then(() => undefined, () => undefined)
 }
 
 // Batch and Discover need text, so the button drafts the command in the prompt box; a surface with no box gets the bare command, which prints its usage.
@@ -387,6 +402,8 @@ export const register: Register = (on) => {
   on('classic.UserPromptSubmit', async ($, e, next) => {
     state.sessionId = e.session_id
     state.transcript = e.transcript_path
+    const typed = /^\/sdlc:start\s+(?!--resume\b)(\S[\s\S]*)$/.exec(e.prompt.trim())
+    if (typed !== null) markStarting($, typed[1] ?? '')
     return next(e)
   }).catch(($, e, next) => next(e))
 
@@ -459,16 +476,21 @@ export const register: Register = (on) => {
         mine = closeRow(batchDoneText(view.summary), () => dismiss($, 'dismissedBatch', view.summary.id))
       } else if (view.kind === 'finished') {
         mine = closeRow(finishedText(view.slug, view.costUsd, view.prUrl, view.abortedAt), () => dismiss($, 'dismissed', view.slug), viewTasks(view)[0])
+      } else if (state.starting !== null && Date.now() - state.starting.at < STARTING_TTL_MS) {
+        mine = closeRow(startingText(state.starting.task, e.props.isWorking), () => clearStarting($))
       } else {
         const start = async (text: string) => {
           const task = text.trim()
-          if (task !== '') await runCommand($, 'sdlc:start', task)
+          state.draft = ''
+          if (task === '') return void $.ui.invalidate('ui.render')
+          markStarting($, task)
+          await runCommand($, 'sdlc:start', task)
         }
         mine = (
           <Box flexDirection="column">
             <Box flexDirection="row" alignItems="center" gap={2}>
               <Text bold>SDLC</Text>
-              <Input key="start" label="▶ Start" placeholder="describe the task" onSubmit={start} />
+              <Input key="start" label="▶ Start" placeholder="describe the task" value={state.draft} onInput={(text) => (state.draft = text)} onSubmit={start} />
               <Button key="batch" plain label="⚡ Batch" onPress={() => draftCommand($, 'sdlc:batch')} />
               <Button key="discover" plain label="💡 Discover" onPress={() => draftCommand($, 'sdlc:discover')} />
               {view.missing && <Button key="doctor" plain label="⚠ missing dependencies" onPress={() => runCommand($, 'sdlc:doctor')} />}
