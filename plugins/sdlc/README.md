@@ -77,7 +77,7 @@ It writes no code and no pipeline state. Typed only.
 
 ## Band
 
-A mod that keeps the pipeline visible above the prompt, in the terminal and the desktop app. It needs Claude Code 2.1.290 or later and starts by itself when the plugin is installed. On older clients it is simply absent and every hook keeps working. The band only reads files the pipeline already writes (`.claude/.sdlc-run-active.json`, `docs/plans/{slug}/_usage.jsonl`, `_telemetry.json`) and never blocks or alters a tool call; any error in the mod makes the band draw less, nothing more.
+A mod that keeps the pipeline visible above the prompt, in the terminal and the desktop app. It needs Claude Code 2.1.290 or later and starts by itself when the plugin is installed. It is registered from its own `hooks/band.json`, separate from `hooks/hooks.json`, so a client that does not know mods should lose only the band; this has not been verified on an older client yet. The band only reads files the pipeline already writes (`.claude/.sdlc-run-active.json`, `docs/plans/{slug}/_usage.jsonl`, `_telemetry.json`) and never blocks or alters a tool call; any error in the mod makes the band draw less, nothing more.
 
 **What it shows**
 
@@ -87,7 +87,7 @@ A mod that keeps the pipeline visible above the prompt, in the terminal and the 
 - **A finished run:** `✓ done · PR` row that stays until the next run starts or you dismiss it with `×`.
 - **A batch:** a header `SDLC batch · {n} tasks · ${total}`, one row per task (up to 4, then `+N more`, which opens a pane listing all of them).
 
-**Phase pane.** Click a phase for a pane titled `SDLC · <phase>`; Esc closes it. For the running phase it shows the agent, its model, elapsed time and the agent's latest steps, one line per tool call, refreshed while the pane is open. For a finished phase it shows status, cost, duration and the path of its `docs/plans/{slug}/0X-*.md` deliverable.
+**Phase pane.** Click a phase for a pane titled `SDLC · <phase>`; Esc closes it. For the running phase it shows the agent type, elapsed time, cost so far and the agent's latest steps, one line per tool call, refreshed while the pane is open. For a finished phase it shows status, cost, duration and the path of its `docs/plans/{slug}/0X-*.md` deliverable.
 
 **Hide it.** `/sdlc:band off` writes `off` to `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.sdlc-band`; `/sdlc:band on` removes the file.
 
