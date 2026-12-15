@@ -120,6 +120,25 @@ export const startingText = (task: string, working: boolean): string => {
   return `SDLC · starting "${shown}" · ${working ? '▶ preparing the run' : '⏸ reply in chat'}`
 }
 
+const current = (t: Task): PhaseRow | undefined =>
+  t.rows.find((r) => r.status === 'running' || r.status === 'waiting') ?? t.rows.find((r) => !settled(r))
+
+// The band's one line while the run panel carries the phases.
+export function progressText(t: Task): string {
+  const at = current(t)
+  return `${t.rows.filter(settled).length}/${t.rows.length}${at === undefined ? '' : ` · ${markerText(at)}`}`
+}
+
+// One phase in the run panel: marker and name, then how long it ran and what it cost once known.
+export function phaseLine(r: PhaseRow, now: number): string {
+  const start = r.startedAt === null ? NaN : Date.parse(r.startedAt)
+  const end = r.completedAt === null ? now : Date.parse(r.completedAt)
+  const parts = [markerText(r)]
+  if (!Number.isNaN(start) && !Number.isNaN(end)) parts.push(duration(end - start))
+  if (r.costUsd !== null) parts.push(usd(r.costUsd))
+  return parts.join(' · ')
+}
+
 // Collapsed, the band keeps one short line, and still says when the run needs you or has ended.
 export function collapsedText(view: View, starting: boolean, working: boolean): string {
   if (view.kind === 'running') {
