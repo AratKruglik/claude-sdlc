@@ -49,6 +49,8 @@ export type World = {
   argv: string[][]
   reads: string[]
   commands: { command: string; args: string }[]
+  drafts: string[]
+  fillAnswers: boolean
   toasts: string[]
   opened: unknown[]
   panes: string[]
@@ -66,6 +68,8 @@ export function setup(on: Parameters<Parameters<typeof test>[1]>[1], init: Parti
     argv: [],
     reads: [],
     commands: [],
+    drafts: [],
+    fillAnswers: true,
     toasts: [],
     opened: [],
     panes: [],
@@ -100,6 +104,11 @@ export function setup(on: Parameters<Parameters<typeof test>[1]>[1], init: Parti
   on('command.run', ($, e) => {
     w.commands.push({ command: e.command, args: e.args })
     return { text: '' }
+  })
+  on('prompt.fill', ($, e) => {
+    if (!w.fillAnswers) return { isFilled: false } as never
+    w.drafts.push(e.text)
+    return { isFilled: true } as never
   })
   on('ui.toast', ($, e) => {
     w.toasts.push(String(e.text))
