@@ -79,6 +79,33 @@ describe('phase pane', () => {
     expect(w.argv.filter((a) => a[0] === 'tail')).toEqual([])
   })
 
+  test('when the run ends without telemetry, the pane says run ended and stops tailing', async ($, on) => {
+    const { w, clock } = setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
+    stubClassic(on)
+    w.tails[DEV_TAIL] = toolUse('Read', { file_path: '/work/a.ts' })
+    const pane = await openPhase($, 'phase-add-billing-development/backend')
+    expect(await pane.find(text(/running/))).toBeDefined()
+    delete w.files[RUN]
+    await clock.advance(2000)
+    w.argv = []
+    await clock.advance(2000)
+    expect(w.argv.filter((a) => a[0] === 'tail')).toEqual([])
+    expect(await pane.find(text(/running/))).toBeUndefined()
+    expect(await pane.find(text('run ended'))).toBeDefined()
+  })
+
+  test('picking another phase while the pane is open redraws its body', async ($, on) => {
+    setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
+    stubClassic(on)
+    const band = await start($)
+    await prompt($)
+    await band.press({ key: 'phase-add-billing-development/backend' })
+    const pane = await $.ui.mount(PANE as never)
+    expect(await pane.find(text(/running/))).toBeDefined()
+    await band.press({ key: 'phase-add-billing-qa' })
+    expect(await pane.find(text('not started'))).toBeDefined()
+  })
+
   test('finished phase: status, duration, cost, the deliverable path and Copy path', async ($, on) => {
     const done = devDispatch({ status: 'completed', cost_usd: 1.25, started_at: '2026-12-15T10:05:00Z', completed_at: '2026-12-15T10:20:00Z' })
     const { w } = setup(on, {
@@ -144,6 +171,23 @@ describe('batch task pane', () => {
     const pane = await openPhase($, 'phase-task-1-development/backend')
     expect(await pane.find(text('sdlc:developer · running · 3m 12s'))).toBeDefined()
     expect(await pane.find(text('Edit /wt/t1/app.ts'))).toBeDefined()
+  })
+
+  test('a batch task whose run file goes: its open pane says run ended and stops tailing', async ($, on) => {
+    const files: Record<string, string> = {}
+    for (let i = 1; i <= 2; i++) files[`/wt/t${i}/.claude/.sdlc-run-active.json`] = runJson({ task_slug: `task-${i}` }, { 'development/backend': 'running' })
+    const { w, clock } = setup(on, { files, git: ok(porcelain(2)), usage: usage([devDispatch()]) })
+    stubClassic(on)
+    w.tails[DEV_TAIL] = toolUse('Read', { file_path: '/wt/t1/a.ts' })
+    const pane = await openPhase($, 'phase-task-1-development/backend')
+    expect(await pane.find(text(/running/))).toBeDefined()
+    delete w.files['/wt/t1/.claude/.sdlc-run-active.json']
+    await clock.advance(2000)
+    w.argv = []
+    await clock.advance(2000)
+    expect(w.argv.filter((a) => a[0] === 'tail')).toEqual([])
+    expect(await pane.find(text(/running/))).toBeUndefined()
+    expect(await pane.find(text('run ended'))).toBeDefined()
   })
 
   test('+N more opens a pane listing every task with its phases', async ($, on) => {

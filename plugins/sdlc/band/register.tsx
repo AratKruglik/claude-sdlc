@@ -122,7 +122,7 @@ async function recompute($: Engine): Promise<void> {
   state.view = next
   const drawn = JSON.stringify(next)
   // A running phase's steps live in its transcript, not in the view: an open pane on it redraws every tick.
-  const live = state.openPhase !== null && currentRow(state.openPhase).status === 'running' && (await phasePaneShown($))
+  const live = state.openPhase !== null && currentRow(state.openPhase)?.status === 'running' && (await phasePaneShown($))
   if (drawn !== state.drawn || live) {
     state.drawn = drawn
     $.ui.invalidate('ui.render')
@@ -158,7 +158,10 @@ function runCommand($: Engine, command: string, args = ''): Promise<unknown> {
 
 function openPhase($: Engine, t: Task, row: PhaseRow): Promise<unknown> {
   state.openPhase = { root: t.root, slug: t.slug, row }
-  return $.ui.open({ id: PANE, title: `SDLC · ${row.label}`, focus: true, closeOnEscape: true }).catch(() => undefined)
+  return $.ui
+    .open({ id: PANE, title: `SDLC · ${row.label}`, focus: true, closeOnEscape: true })
+    .then(() => $.ui.invalidate('ui.render'))
+    .catch(() => undefined)
 }
 
 async function phasePaneShown($: Engine): Promise<boolean> {
@@ -175,10 +178,10 @@ async function dismiss($: Engine, key: 'dismissed' | 'dismissedBatch', value: st
   await refresh($)
 }
 
-// The row as the latest view has it; the one it was opened with once the view no longer holds that task.
-function currentRow(open: OpenPhase): PhaseRow {
+// The row as the latest view has it; null once the view no longer holds that task (its run ended).
+function currentRow(open: OpenPhase): PhaseRow | null {
   const task = state.view === null ? undefined : viewTasks(state.view).find((t) => t.root === open.root && t.slug === open.slug)
-  return task?.rows.find((r) => r.key === open.row.key) ?? open.row
+  return task === undefined ? null : (task.rows.find((r) => r.key === open.row.key) ?? open.row)
 }
 
 // Batch phase agents are nested (session → task agent → phase agent), yet their transcripts sit flat in the main session's subagents dir.
@@ -196,6 +199,7 @@ const span = (from: string | null, to: number | null): string =>
 async function phaseBody($: Engine, ui: Kit, open: OpenPhase) {
   const { Box, Text, Button } = ui
   const row = currentRow(open)
+  if (row === null) return <Text dimColor>run ended</Text>
   if (row.status === 'pending') return <Text dimColor>not started</Text>
 
   if (row.status === 'running') {
