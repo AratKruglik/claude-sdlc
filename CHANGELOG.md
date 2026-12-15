@@ -3,6 +3,65 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [2.8.0] — 2026-12-15 — marketplace v2.8.0 / sdlc v2.8.0
+
+The pipeline becomes visible. `sdlc` ships a mod, the SDLC band: a row above the prompt that
+shows the run, its phases and cost, tells you when it is waiting for you, and starts
+`/sdlc:start`, `/sdlc:batch` and `/sdlc:discover` from buttons. `/sdlc:status` gives the same
+snapshot as text. Only `sdlc` changes; every other plugin keeps its version.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.7.0 | 2.8.0 |
+
+### Added
+
+- **`sdlc`: the SDLC band mod (`plugins/sdlc/band/`).** A TypeScript mod registered from its own
+  `hooks/band.json`, listed in the plugin's `hooks` next to `hooks/hooks.json`. Idle, it offers
+  `Start` (inline task field), `Batch` and `Discover`; `[⚠ missing dependencies]` (running
+  `/sdlc:doctor`) appears only when the preflight cache reports a missing dependency; a
+  resumable run adds a `Resume` row. During a run it draws the task, branch, every resolved
+  phase with a marker (`·` pending, `▶` running, `⏸` waiting, `✓` completed, `✗` failed, `–`
+  skipped) and the cost against the cap (warning from 80 %, error above it). A `⏸` phase and a
+  toast mark the moments the run waits for you; a finished run leaves a `✓ done · PR` row
+  until dismissed with `×`. A `/sdlc:batch` run gets a header and one row per task (four, then
+  `+N more`). Clicking a phase opens a pane with the running agent's latest steps, read from
+  the tail of its transcript, or the status, cost and deliverable of a finished phase. The band
+  only reads files the pipeline already writes, stacks with other mods in the same slot and
+  swallows its own errors. Tests: `claude plugin test plugins/sdlc/band`, run by the new `mod`
+  CI job.
+- **`sdlc`: `/sdlc:status`.** A read-only snapshot of the active run — task, branch, one line
+  per phase with the band's markers, and the cost so far (`scripts/run-status.sh`). It works
+  on surfaces where the mod does not run.
+- **`sdlc`: `/sdlc:band on|off`.** Writes or removes the hide flag
+  `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.sdlc-band`.
+- **CI: a `mod` job** installs Claude Code 2.1.346 (`MOD_CLAUDE_CODE_VERSION`, separate from the
+  `CLAUDE_CODE_VERSION` pin used by the other jobs) and runs `claude plugin test
+  plugins/sdlc/band` and `claude plugin validate plugins/sdlc`.
+
+### Changed
+
+- **`sdlc`: the orchestrator marks the cost-cap wait.** While it asks whether to continue past
+  `max_total_cost_usd` it writes `"awaiting": "cost_cap"` into `.claude/.sdlc-run-active.json`
+  and clears it when the run resumes. The field is additive: schema version and every existing
+  reader are unchanged.
+
+### Upgrade notes
+
+- **The band needs Claude Code 2.1.290 or later.** It starts by itself after the plugin is
+  installed or updated; there is nothing to configure. `/sdlc:band off` hides it.
+- **Where there is no live band.** Mods do not run in the VS Code chat panel, in cloud sessions
+  or under `claude -p`; use `/sdlc:status` there.
+- **Older Claude Code.** The mod is registered from `hooks/band.json`, separate from
+  `hooks/hooks.json`, so a client that does not know mods should lose only the band. This has
+  not been verified on an older client yet. Manual check before relying on it: install the
+  plugin on Claude Code 2.1.276 (the pin used by the other CI jobs), start a session and
+  confirm the `hooks/hooks.json` hooks still fire. If the plugin does not load there, raise
+  the minimum Claude Code version here and in the plugin README.
+- **Known limit: batch live view.** Batch tasks are found from the on-disk layout of their
+  worktrees and their phase transcripts are located by inference; this is to be confirmed on a
+  real `/sdlc:batch` run.
+
 ## [2.7.0] — 2026-12-14 — marketplace v2.7.0 / sdlc v2.7.0
 
 Two floors of planning. `/sdlc:discover` adds the one above the pipeline — should a new service
