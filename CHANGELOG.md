@@ -3,6 +3,27 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [2.9.0] — 2026-12-15 — marketplace v2.9.0 / sdlc v2.9.0
+
+The band can collapse to one line. Only `sdlc` changes.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.8.3 | 2.9.0 |
+
+### Added
+
+- **`sdlc`: a collapsed band.** `[–]` at the end of the band, or `/sdlc:band min`, collapses
+  it to one line that still says what matters: `SDLC ▶ 2/5 $0.62` while a run works,
+  `SDLC ⏸ reply in chat` when it waits for you, `SDLC ✓ done` when it ends, `SDLC ▸` with no
+  run. `[+]` or `/sdlc:band on` shows it in full. The mode is kept in the `.sdlc-band` flag
+  file, so it holds across sessions.
+
+### Changed
+
+- **`sdlc`: hiding the band says how to bring it back.** Switching a shown band off, by
+  `/sdlc:band off` or by editing the flag file, toasts `SDLC band hidden — /sdlc:band on to show`.
+
 ## [2.8.3] — 2026-12-15 — marketplace v2.8.3 / sdlc v2.8.3
 
 Only `sdlc` changes.
