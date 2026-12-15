@@ -4,13 +4,14 @@ import { BAND, HOUR, NOW, ROOT, RUN, ok, runJson, setup, start, text, usageJson 
 
 
 describe('idle', () => {
-  test('launcher: Start input, Batch and Discover buttons, no Doctor', async ($, on) => {
+  test('launcher: Start, Batch and Discover modes over one task field, no Doctor', async ($, on) => {
     setup(on)
     const ui = await start($)
-    expect((await ui.find({ key: 'start' }))?.props).toMatchObject({ label: '▶ Start' })
-    expect((await ui.find({ key: 'start' }))?.type).toBe('Input')
-    expect((await ui.find({ key: 'batch' }))?.props).toMatchObject({ label: '⚡ Batch' })
-    expect((await ui.find({ key: 'discover' }))?.props).toMatchObject({ label: '💡 Discover' })
+    expect((await ui.find({ key: 'task' }))?.props).toMatchObject({ label: '▶ Start', placeholder: 'describe the task', rows: 1 })
+    expect((await ui.find({ key: 'task' }))?.type).toBe('Input')
+    expect((await ui.find({ key: 'mode-start' }))?.props?.plain).toBeUndefined()
+    expect((await ui.find({ key: 'mode-batch' }))?.props).toMatchObject({ label: '⚡ Batch', plain: true })
+    expect((await ui.find({ key: 'mode-discover' }))?.props).toMatchObject({ label: '💡 Discover', plain: true })
     expect(await ui.find({ key: 'doctor' })).toBeUndefined()
     expect(await ui.find({ key: 'resume' })).toBeUndefined()
   })
@@ -33,28 +34,38 @@ describe('idle', () => {
     expect(await ui.find({ key: 'doctor' })).toBeUndefined()
   })
 
-  test('buttons run or draft the plugin commands; an empty Start sends nothing', async ($, on) => {
+  test('an empty field sends nothing; Doctor runs its command', async ($, on) => {
     const { w } = setup(on, { files: { '/h/.claude/.sdlc-deps-preflight.json': JSON.stringify({ dependencies: [{ status: 'missing' }] }) } })
     const ui = await start($)
-    await ui.input({ key: 'start', text: '   ' })
+    await ui.input({ key: 'task', text: '   ' })
     expect(w.commands).toEqual([])
-    await ui.press({ key: 'batch' })
-    await ui.press({ key: 'discover' })
     await ui.press({ key: 'doctor' })
     expect(w.commands).toEqual([{ command: 'sdlc:doctor', args: '' }])
-    expect(w.drafts).toEqual(['/sdlc:batch ', '/sdlc:discover '])
   })
 
-  test('without a prompt box, Batch and Discover run bare and print their usage', async ($, on) => {
-    const { w } = setup(on, {})
-    w.fillAnswers = false
+  test('Batch mode sends one quoted task per line; Discover sends the idea; the field empties', async ($, on) => {
+    const { w } = setup(on)
     const ui = await start($)
-    await ui.press({ key: 'batch' })
-    await ui.press({ key: 'discover' })
+    await ui.press({ key: 'mode-batch' })
+    expect((await ui.find({ key: 'task' }))?.props).toMatchObject({ label: '⚡ Batch', placeholder: 'one task per line' })
+    await ui.input({ key: 'task', text: 'add billing\n\n  fix the "login" redirect \n' })
+    await ui.press({ key: 'mode-discover' })
+    await ui.input({ key: 'task', text: '  shared grocery lists  ' })
     expect(w.commands).toEqual([
-      { command: 'sdlc:batch', args: '' },
-      { command: 'sdlc:discover', args: '' },
+      { command: 'sdlc:batch', args: '"add billing" "fix the \\"login\\" redirect"' },
+      { command: 'sdlc:discover', args: 'shared grocery lists' },
     ])
+    expect((await ui.find({ key: 'task' }))?.props).toMatchObject({ value: '', rows: 1 })
+    expect(await ui.find(text(/starting/))).toBeUndefined()
+  })
+
+  test('the field grows with its text up to six rows', async ($, on) => {
+    setup(on)
+    const ui = await start($)
+    await ui.input({ key: 'task', text: 'a\nb\nc', kind: 'change' })
+    expect((await ui.find({ key: 'task' }))?.props).toMatchObject({ rows: 3, value: 'a\nb\nc' })
+    await ui.input({ key: 'task', text: 'x'.repeat(2000), kind: 'change' })
+    expect((await ui.find({ key: 'task' }))?.props?.rows).toBe(6)
   })
 })
 
@@ -63,7 +74,7 @@ describe('resume', () => {
     const { w } = setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'pending' }) } })
     const ui = await start($)
     expect((await ui.find({ key: 'resume' }))?.props).toMatchObject({ label: '↻ Resume "add-billing" — 1/4, stopped at Dev/backend, $0.31' })
-    expect(await ui.find({ key: 'start' })).toBeDefined()
+    expect(await ui.find({ key: 'task' })).toBeDefined()
     await ui.press({ key: 'resume' })
     expect(w.commands).toEqual([{ command: 'sdlc:start', args: '--resume' }])
   })
@@ -86,7 +97,7 @@ describe('running', () => {
     expect(labels).toEqual(['✓BA', '⏸Dev/backend', '·Dev/frontend', '·QA'])
     expect(await ui.find(text('$0.31 / $5.00'))).toBeDefined()
     expect(await ui.find(text('⏸ plan ready — reply in chat'))).toBeDefined()
-    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    expect(await ui.find({ key: 'task' })).toBeUndefined()
   })
 
   test('cost turns warning at 80 % of the cap and error above it', async ($, on) => {
@@ -117,7 +128,7 @@ describe('running', () => {
     w.files[RUN] = runJson().slice(0, 40)
     await clock.advance(2000)
     expect(await ui.find(text('SDLC · add-billing · feat/add-billing'))).toBeDefined()
-    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    expect(await ui.find({ key: 'task' })).toBeUndefined()
   })
 
   test('turn end and subagent stop redraw without waiting for the tick', async ($, on) => {
@@ -138,6 +149,29 @@ describe('running', () => {
     const ui = await start($)
     await ui.press({ key: 'phase-add-billing-development/backend' })
     expect(w.opened).toEqual([{ id: 'sdlc-phase', title: 'SDLC · Dev/backend', focus: true, closeOnEscape: true }])
+  })
+
+  test('a running phase shows its subagent in the main view; a refused view falls back to the pane', async ($, on) => {
+    const usage = JSON.stringify({
+      dispatches: [{ agent_id: 'a7', agent_type: 'developer', phase: 'development', aspect: 'backend', status: 'running', cost_usd: null }],
+      total_cost_usd: 0,
+    })
+    const { w } = setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: ok(usage) })
+    const ui = await start($)
+    await ui.press({ key: 'phase-add-billing-development/backend' })
+    expect(w.views).toEqual([{ agentId: 'a7' }])
+    expect(w.opened).toEqual([])
+    w.viewDeny = 'no such agent'
+    await ui.press({ key: 'phase-add-billing-development/backend' })
+    expect(w.opened).toHaveLength(1)
+  })
+
+  test('while a subagent is in view, ← main brings the main conversation back', async ($, on) => {
+    const { w } = setup(on, { files: { [RUN]: runJson() } })
+    await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
+    const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, view: { agentId: 'a7' } } } as never)
+    await ui.press({ key: 'main' })
+    expect(w.views).toEqual([{}])
   })
 
   test('each transition toasts once, never on an unchanged redraw', async ($, on) => {
@@ -161,7 +195,7 @@ describe('finished', () => {
     expect(await ui.find(text('SDLC · add-billing ✓ done · $3.40 · PR #57'))).toBeDefined()
     expect(w.toasts).toEqual(['add-billing: finished · PR https://github.com/o/r/pull/57'])
     await ui.press({ key: 'dismiss' })
-    expect(await ui.find({ key: 'start' })).toBeDefined()
+    expect(await ui.find({ key: 'task' })).toBeDefined()
     expect(await ui.find(text(/✓ done/))).toBeUndefined()
   })
 
@@ -197,6 +231,16 @@ describe('aborted', () => {
   })
 })
 
+describe('brief interview', () => {
+  test('a run file written before the interview shows every phase and the wait, from the first second', async ($, on) => {
+    setup(on, { files: { [RUN]: runJson({ awaiting: 'brief' }, { business_analysis: 'pending' }) } })
+    const ui = await start($)
+    expect(await ui.find(text('SDLC · add-billing · feat/add-billing'))).toBeDefined()
+    expect(await ui.find(text('⏸ brief interview — reply in chat'))).toBeDefined()
+    expect(await ui.find({ key: 'resume' })).toBeUndefined()
+  })
+})
+
 describe('cost cap', () => {
   test('the cost-cap prompt shows the running row with ⏸ on the next phase and its reason, never Resume; one toast', async ($, on) => {
     const capped = { 'development/backend': 'completed', 'development/frontend': 'pending' }
@@ -211,7 +255,7 @@ describe('cost cap', () => {
     expect(labels).toEqual(['✓BA', '✓Dev/backend', '⏸Dev/frontend', '·QA'])
     expect(await ui.find(text('⏸ cost cap reached — reply in chat'))).toBeDefined()
     expect(await ui.find({ key: 'resume' })).toBeUndefined()
-    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    expect(await ui.find({ key: 'task' })).toBeUndefined()
     await clock.advance(2000)
     expect(w.toasts).toEqual(['add-billing: Dev/backend done', 'add-billing: cost cap reached — reply in chat'])
   })
@@ -223,7 +267,7 @@ describe('between phases', () => {
     await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
     const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, isWorking: true } } as never)
     expect(await ui.find(text('SDLC · add-billing · feat/add-billing'))).toBeDefined()
-    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    expect(await ui.find({ key: 'task' })).toBeUndefined()
     expect(await ui.find({ key: 'resume' })).toBeUndefined()
   })
 })
@@ -295,7 +339,7 @@ describe('batch', () => {
     setup(on, { git: { exitCode: 128, stdout: '', stderr: 'fatal' } })
     const ui = await start($)
     expect(await ui.find(text(/SDLC batch/))).toBeUndefined()
-    expect(await ui.find({ key: 'start' })).toBeDefined()
+    expect(await ui.find({ key: 'task' })).toBeDefined()
   })
 
   test('a finished batch shows the newest summary totals until ×', async ($, on) => {
@@ -313,7 +357,7 @@ describe('batch', () => {
     expect(await ui.find(text('SDLC batch ✓ done · 3 tasks · $6.10'))).toBeDefined()
     await ui.press({ key: 'dismiss' })
     expect(await ui.find(text(/SDLC batch/))).toBeUndefined()
-    expect(await ui.find({ key: 'start' })).toBeDefined()
+    expect(await ui.find({ key: 'task' })).toBeDefined()
   })
 })
 
@@ -327,7 +371,7 @@ describe('hide flag and stacking', () => {
     })
     const ui = await start($)
     expect(await ui.find(text('prompt only'))).toBeDefined()
-    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    expect(await ui.find({ key: 'task' })).toBeUndefined()
     expect(w.reads.some((p) => p.endsWith('/h/.claude/.sdlc-band'))).toBe(true)
   })
 
@@ -351,10 +395,10 @@ describe('hide flag and stacking', () => {
   test('hiding a drawn band takes it off at the next tick', async ($, on) => {
     const { w, clock } = setup(on)
     const ui = await start($)
-    expect(await ui.find({ key: 'start' })).toBeDefined()
+    expect(await ui.find({ key: 'task' })).toBeDefined()
     w.files['/h/.claude/.sdlc-band'] = 'off'
     await clock.advance(2000)
-    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    expect(await ui.find({ key: 'task' })).toBeUndefined()
   })
 
   test('another mod in the slot is stacked under ours', async ($, on) => {
@@ -364,7 +408,7 @@ describe('hide flag and stacking', () => {
       return <Text>other band</Text>
     })
     const ui = await start($)
-    expect(await ui.find({ key: 'start' })).toBeDefined()
+    expect(await ui.find({ key: 'task' })).toBeDefined()
     expect(await ui.find(text('other band'))).toBeDefined()
     const tree = JSON.stringify(await ui.drawn())
     expect(tree.indexOf('"start"')).toBeLessThan(tree.indexOf('other band'))
@@ -379,10 +423,10 @@ describe('starting', () => {
     const { w } = setup(on)
     on('turn.complete', () => ({ text: '' }))
     const ui = await start($)
-    await ui.input({ key: 'start', text: '  add billing  ' })
+    await ui.input({ key: 'task', text: '  add billing  ' })
     expect(w.commands).toEqual([{ command: 'sdlc:start', args: 'add billing' }])
     expect(await ui.find(text('SDLC · starting "add billing" · ⏸ reply in chat'))).toBeDefined()
-    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    expect(await ui.find({ key: 'task' })).toBeUndefined()
 
     w.files[RUN] = runJson({}, { business_analysis: 'running' })
     await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 0, isAborted: false } as never)
@@ -391,17 +435,17 @@ describe('starting', () => {
 
     delete w.files[RUN]
     await $.turn.complete({ turnId: 't2', reason: 'answer', answer: '', durationMs: 0, isAborted: false } as never)
-    expect((await ui.find({ key: 'start' }))?.props).toMatchObject({ value: '' })
+    expect((await ui.find({ key: 'task' }))?.props).toMatchObject({ value: '' })
   })
 
   test('while the session works before the run file, the band says it is preparing; × returns the launcher', async ($, on) => {
     setup(on)
     await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
     const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, isWorking: true } } as never)
-    await ui.input({ key: 'start', text: 'add billing' })
+    await ui.input({ key: 'task', text: 'add billing' })
     expect(await ui.find(text('SDLC · starting "add billing" · ▶ preparing the run'))).toBeDefined()
     await ui.press({ key: 'dismiss' })
-    expect(await ui.find({ key: 'start' })).toBeDefined()
+    expect(await ui.find({ key: 'task' })).toBeDefined()
   })
 
   test('a typed /sdlc:start shows the task too; --resume does not', async ($, on) => {
@@ -411,7 +455,7 @@ describe('starting', () => {
     const prompt = (p: string) =>
       $.classic.UserPromptSubmit({ session_id: 's', transcript_path: '/t/s.jsonl', cwd: ROOT, prompt: p, hook_event_name: 'UserPromptSubmit' } as never)
     await prompt('/sdlc:start --resume')
-    expect(await ui.find({ key: 'start' })).toBeDefined()
+    expect(await ui.find({ key: 'task' })).toBeDefined()
     await prompt('/sdlc:start fix the login redirect')
     expect(await ui.find(text('SDLC · starting "fix the login redirect" · ⏸ reply in chat'))).toBeDefined()
   })
@@ -422,12 +466,12 @@ describe('interrupted start', () => {
     on('turn.complete', () => ({ text: '' }))
     setup(on)
     const ui = await start($)
-    await ui.input({ key: 'start', text: 'add billing' })
+    await ui.input({ key: 'task', text: 'add billing' })
     await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 0, isAborted: false } as never)
     expect(await ui.find(text(/SDLC · starting "add billing"/))).toBeDefined()
     await $.turn.complete({ turnId: 't2', reason: 'aborted', answer: '', durationMs: 0, isAborted: true } as never)
     expect(await ui.find(text(/starting/))).toBeUndefined()
-    expect(await ui.find({ key: 'start' })).toBeDefined()
+    expect(await ui.find({ key: 'task' })).toBeDefined()
   })
 })
 
@@ -440,10 +484,10 @@ describe('collapse', () => {
     await ui.press({ key: 'collapse' })
     expect(w.files[FLAG]).toBe('min')
     expect(await ui.find(text('SDLC ▸'))).toBeDefined()
-    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    expect(await ui.find({ key: 'task' })).toBeUndefined()
     await ui.press({ key: 'expand' })
     expect(w.files[FLAG]).toBe('')
-    expect(await ui.find({ key: 'start' })).toBeDefined()
+    expect(await ui.find({ key: 'task' })).toBeDefined()
   })
 
   test('collapsed, a running run shows progress and cost; one waiting on you says so', async ($, on) => {

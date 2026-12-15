@@ -393,19 +393,6 @@ skips, persist the cost cap) is in `${CLAUDE_SKILL_DIR}/references/fallback-step
 1. Generate `task_slug` from `$ARGUMENTS`: lowercase, alphanumerics + dashes, max 40 chars.
 2. Create directory `docs/plans/{task_slug}/` if it does not exist.
 3. Create `docs/plans/{task_slug}/_brief.md` with the original `$ARGUMENTS`.
-   - **Grill the brief** — only when `business_analysis` is in this run, `CONTEXT.headless_mode`
-     is false, `mattpocock-skills_unavailable` is not set, and you are not a batch-dispatched
-     run. Do it here, in this session: the BA runs as a subagent, which cannot hold a
-     conversation with the user. Invoke `mattpocock-skills:grilling` via the Skill tool (not
-     `grill-me` — that is a `/grill-me` wrapper with `disable-model-invocation: true`, so the
-     Skill tool refuses it) on `$ARGUMENTS`, and run its rounds with the user until they confirm
-     a shared understanding. Ask every round through the `AskUserQuestion` tool, never as a
-     numbered text list: one question per frontier decision (at most 4 per call — split a larger
-     frontier across consecutive calls), 2-4 mutually exclusive options each, your recommended
-     answer first with ` (Recommended)` appended to its label, and the trade-off in each
-     option's `description`. The tool adds a free-text "Other" choice itself. Then append to `_brief.md` a `## Decisions from grilling` section,
-     one `- {question} → {answer}` line per settled decision. If the user declines the
-     interview, skip it and write nothing.
 4. **Write the run state file** `.claude/.sdlc-run-active.json` (schema v2). It serves three
    consumers at once: the `enforce-agent-model.sh` PreToolUse hook (roster: a legitimate
    phase-agent dispatch vs. an off-roster project-local agent such as `.claude/agents/tester.md`),
@@ -451,7 +438,7 @@ skips, persist the cost cap) is in `${CLAUDE_SKILL_DIR}/references/fallback-step
         "resume_count": 0
       }
       ```
-      `awaiting` names the question the run is blocked on (`"cost_cap"`) and is `null` otherwise; readers treat a missing field as `null`.
+      `awaiting` names the question the run is blocked on (`"brief"` during the interview in item 5, `"cost_cap"` at 3d-3) and is `null` otherwise; readers treat a missing field as `null`. Write it as `"brief"` here when item 5 will run, so the band shows the run and what it waits on from the interview on.
       `resolved_phases` is a list of **groups** (each a list of phase names); today every group has
       one member — the shape is chosen so parallel groups can be expressed without a schema change.
       `roster`, `phase_agents`, `task_slug`, `started_at` keep their v1 meaning: `enforce-agent-model.sh`
@@ -461,6 +448,21 @@ skips, persist the cost cap) is in `${CLAUDE_SKILL_DIR}/references/fallback-step
    6. Any later update to this file (3b-special, 3d-0, Step 5) is a targeted `Edit` of the
       changed keys plus `updated_at` — never a full rewrite, and never from a hook: hooks only
       *read* it. The orchestrator is the single writer.
+   7. The file is written before the interview, not after it: the band (`band/`) and `/sdlc:status` read it, so writing it first shows the run's phases while the user answers. It holds no grilling decisions; those live in `_brief.md`.
+5. **Grill the brief** — only when `business_analysis` is in this run, `CONTEXT.headless_mode`
+   is false, `mattpocock-skills_unavailable` is not set, and you are not a batch-dispatched
+   run. Do it here, in this session: the BA runs as a subagent, which cannot hold a
+   conversation with the user. Invoke `mattpocock-skills:grilling` via the Skill tool (not
+   `grill-me` — that is a `/grill-me` wrapper with `disable-model-invocation: true`, so the
+   Skill tool refuses it) on `$ARGUMENTS`, and run its rounds with the user until they confirm
+   a shared understanding. Ask every round through the `AskUserQuestion` tool, never as a
+   numbered text list: one question per frontier decision (at most 4 per call — split a larger
+   frontier across consecutive calls), 2-4 mutually exclusive options each, your recommended
+   answer first with ` (Recommended)` appended to its label, and the trade-off in each
+   option's `description`. The tool adds a free-text "Other" choice itself. Then append to `_brief.md` a `## Decisions from grilling` section,
+   one `- {question} → {answer}` line per settled decision. If the user declines the
+   interview, skip it and write nothing. Either way, finish by setting `awaiting` back to `null`
+   (+ `updated_at`) in the state file.
 
 This directory is the **single source of truth** for inter-phase communication. Agents read prior phase outputs from here, not from your context window.
 

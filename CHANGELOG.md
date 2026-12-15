@@ -3,6 +3,29 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [2.10.0] — 2026-12-15 — marketplace v2.10.0 / sdlc v2.10.0
+
+The band takes Batch and Discover text, and follows a run into its subagents. Only `sdlc` changes.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.9.0 | 2.10.0 |
+
+### Added
+
+- **`sdlc`: one task field with modes.** `▶ Start`, `⚡ Batch` and `💡 Discover` now switch the
+  mode of one task field instead of drafting into the prompt box. Batch takes one task per line.
+  The field grows with its text up to six lines.
+- **`sdlc`: jump to the working subagent.** Clicking the running phase shows its subagent's live
+  transcript in the main view; `← main` switches back. A refused switch opens the phase pane.
+
+### Changed
+
+- **`sdlc`: the run shows from the branch gate on.** The orchestrator writes
+  `.claude/.sdlc-run-active.json` right after the branch gate, with `awaiting: "brief"` during
+  the brief interview, instead of after it. The band and `/sdlc:status` show every phase and
+  `⏸ brief interview — reply in chat` while you answer.
+
 ## [2.9.0] — 2026-12-15 — marketplace v2.9.0 / sdlc v2.9.0
 
 The band can collapse to one line. Only `sdlc` changes.

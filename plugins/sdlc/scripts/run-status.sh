@@ -82,6 +82,7 @@ def phase_label:
   ($rows[] | "  \(.st | marker) \(.key | phase_label)" + (if (.costs | length) > 0 then "  \(.costs | add | usd)" else "" end)),
   (if $total == null then "—" elif $cap == null then ($total | usd) else "\($total | usd) / \($cap | usd)" end),
   (if $run.awaiting == "cost_cap" then "⏸ cost cap reached — reply in chat"
+   elif $run.awaiting == "brief" then "⏸ brief interview — reply in chat"
    elif ($status | [.[]] | index("planned")) != null then "⏸ plan ready — reply in chat"
    else empty end),
   (if $stale then "stale — last update \($run.updated_at // $run.started_at)" else empty end)'
