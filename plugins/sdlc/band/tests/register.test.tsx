@@ -44,9 +44,20 @@ describe('idle', () => {
     await ui.press({ key: 'doctor' })
     expect(w.commands).toEqual([
       { command: 'sdlc:start', args: 'add billing' },
+      { command: 'sdlc:doctor', args: '' },
+    ])
+    expect(w.drafts).toEqual(['/sdlc:batch ', '/sdlc:discover '])
+  })
+
+  test('without a prompt box, Batch and Discover run bare and print their usage', async ($, on) => {
+    const { w } = setup(on, {})
+    w.fillAnswers = false
+    const ui = await start($)
+    await ui.press({ key: 'batch' })
+    await ui.press({ key: 'discover' })
+    expect(w.commands).toEqual([
       { command: 'sdlc:batch', args: '' },
       { command: 'sdlc:discover', args: '' },
-      { command: 'sdlc:doctor', args: '' },
     ])
   })
 })

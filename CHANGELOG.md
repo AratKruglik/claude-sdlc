@@ -3,6 +3,21 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [2.8.1] — 2026-12-15 — marketplace v2.8.1 / sdlc v2.8.1
+
+The band's `Batch` and `Discover` buttons now take your text. Only `sdlc` changes.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.8.0 | 2.8.1 |
+
+### Fixed
+
+- **`sdlc`: band `Batch` and `Discover` buttons ran their command with no text**, so they only
+  printed the usage line. They now put `/sdlc:batch ` or `/sdlc:discover ` in the prompt box for
+  you to finish with the tasks or the idea and send. Where there is no prompt box the command
+  still runs bare and prints its usage.
+
 ## [2.8.0] — 2026-12-15 — marketplace v2.8.0 / sdlc v2.8.0
 
 The pipeline becomes visible. `sdlc` ships a mod, the SDLC band: a row above the prompt that

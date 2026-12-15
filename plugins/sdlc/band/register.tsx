@@ -279,6 +279,12 @@ function runCommand($: Engine, command: string, args = ''): Promise<unknown> {
   return $.command.run({ command, args }).catch(() => undefined)
 }
 
+// Batch and Discover need text, so the button drafts the command in the prompt box; a surface with no box gets the bare command, which prints its usage.
+async function draftCommand($: Engine, command: string): Promise<unknown> {
+  const filled = await $.prompt.fill({ text: `/${command} ` }).catch(() => null)
+  return filled?.isFilled ? undefined : runCommand($, command)
+}
+
 function openPhase($: Engine, t: Task, row: PhaseRow): Promise<unknown> {
   state.openPhase = { root: t.root, slug: t.slug, row }
   return $.ui
@@ -463,8 +469,8 @@ export const register: Register = (on) => {
             <Box flexDirection="row" alignItems="center" gap={2}>
               <Text bold>SDLC</Text>
               <Input key="start" label="▶ Start" placeholder="describe the task" onSubmit={start} />
-              <Button key="batch" plain label="⚡ Batch" onPress={() => runCommand($, 'sdlc:batch')} />
-              <Button key="discover" plain label="💡 Discover" onPress={() => runCommand($, 'sdlc:discover')} />
+              <Button key="batch" plain label="⚡ Batch" onPress={() => draftCommand($, 'sdlc:batch')} />
+              <Button key="discover" plain label="💡 Discover" onPress={() => draftCommand($, 'sdlc:discover')} />
               {view.missing && <Button key="doctor" plain label="⚠ missing dependencies" onPress={() => runCommand($, 'sdlc:doctor')} />}
             </Box>
             {view.resume !== null && (
