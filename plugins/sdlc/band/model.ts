@@ -101,6 +101,7 @@ export function parseRunState(text: string, nowMs: number): RunState | null {
     status,
     capUsd: num(raw.max_total_cost_usd),
     awaiting: raw.awaiting === 'cost_cap' ? 'cost_cap' : null,
+    // shortcut: an unparsable updated_at gives NaN and the run never goes stale; the orchestrator always writes ISO times, so treat NaN as stale if hand-edited files show up.
     stale: nowMs - Date.parse(updatedAt) > STALE_AFTER_MS,
   }
 }
@@ -133,6 +134,7 @@ const label = (key: string): string => {
   return aspect === undefined ? name : `${name}/${aspect}`
 }
 
+// shortcut: a settled status wins over a running dispatch, so a fix pass on a completed phase still shows ✓; pin running first if fix passes need to be visible.
 const rowStatus = (raw: string | undefined, dispatches: Dispatch[]): PhaseStatus => {
   if (raw === 'completed' || raw === 'failed' || raw === 'skipped') return raw
   if (dispatches.some((d) => d.status === 'running')) return 'running'
@@ -143,8 +145,10 @@ const rowStatus = (raw: string | undefined, dispatches: Dispatch[]): PhaseStatus
 const earliest = (values: (string | null)[]): string | null => values.reduce<string | null>((a, v) => (v !== null && (a === null || v < a) ? v : a), null)
 const latest = (values: (string | null)[]): string | null => values.reduce<string | null>((a, v) => (v !== null && (a === null || v > a) ? v : a), null)
 
-export function phaseRows(run: Pick<RunState, 'phases' | 'status'>, usage: Usage | null): PhaseRow[] {
-  return run.phases.map((key) => {
+export function phaseRows(run: Pick<RunState, 'phases' | 'status'> & { awaiting?: RunState['awaiting'] }, usage: Usage | null): PhaseRow[] {
+  // shortcut: a dispatch logged with a null aspect on an aspect-split phase matches no row, so per-row costs can fall short of the total; key it to the phase's first aspect if that shows up.
+  // shortcut: fix and verify passes share their phase key, so the row shows the latest pass's agent; split the key by pass if the pane must show each.
+  const rows = run.phases.map((key): PhaseRow => {
     const own = (usage?.dispatches ?? []).filter((d) => phaseKey(d.phase, d.aspect) === key)
     const agent = own.find((d) => d.status === 'running') ?? own.filter((d) => d.agentId !== null).pop()
     const measured = own.filter((d) => d.costUsd !== null)
@@ -155,10 +159,15 @@ export function phaseRows(run: Pick<RunState, 'phases' | 'status'>, usage: Usage
       costUsd: measured.length > 0 ? measured.reduce((sum, d) => sum + (d.costUsd ?? 0), 0) : null,
       agentId: agent?.agentId ?? null,
       agentType: agent?.agentType ?? null,
+      // shortcut: the span runs from the first start to the last stop, so the gap before a fix pass counts as duration; sum per-dispatch spans if that misleads.
       startedAt: earliest(own.map((d) => d.startedAt)),
       completedAt: latest(own.map((d) => d.completedAt)),
     }
   })
+  // The cost-cap prompt sits between two phases: the next one to run is what waits on the reply.
+  if (run.awaiting !== 'cost_cap') return rows
+  const next = rows.findIndex((r) => r.status === 'pending')
+  return rows.map((r, i) => (i === next ? { ...r, status: 'waiting' } : r))
 }
 
 // `_telemetry.json` phases[] entries are usage dispatches with `agent` for `agent_type` and the run's phase_status as `status`.

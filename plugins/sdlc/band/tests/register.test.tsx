@@ -190,6 +190,26 @@ describe('aborted', () => {
   })
 })
 
+describe('cost cap', () => {
+  test('the cost-cap prompt shows the running row with ⏸ on the next phase and its reason, never Resume; one toast', async ($, on) => {
+    const capped = { 'development/backend': 'completed', 'development/frontend': 'pending' }
+    const { w, clock } = setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'running' }) } })
+    const ui = await start($)
+    w.files[RUN] = runJson({ awaiting: 'cost_cap' }, capped)
+    await clock.advance(2000)
+    expect(await ui.find(text('SDLC · add-billing · feat/add-billing'))).toBeDefined()
+    const labels = await Promise.all(
+      ['business_analysis', 'development/backend', 'development/frontend', 'qa'].map(async (k) => (await ui.find({ key: `phase-add-billing-${k}` }))?.props?.label),
+    )
+    expect(labels).toEqual(['✓BA', '✓Dev/backend', '⏸Dev/frontend', '·QA'])
+    expect(await ui.find(text('⏸ cost cap reached — reply in chat'))).toBeDefined()
+    expect(await ui.find({ key: 'resume' })).toBeUndefined()
+    expect(await ui.find({ key: 'start' })).toBeUndefined()
+    await clock.advance(2000)
+    expect(w.toasts).toEqual(['add-billing: Dev/backend done', 'add-billing: cost cap reached — reply in chat'])
+  })
+})
+
 describe('between phases', () => {
   test('while the session works, a run with nothing dispatched yet shows as running, not Resume', async ($, on) => {
     setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'pending' }) } })
@@ -242,7 +262,7 @@ describe('batch', () => {
     expect(await ui.find(text(/add-billing ✓ done/))).toBeDefined()
     w.git = ok(porcelain(1))
     w.files['/wt/t1/.claude/.sdlc-run-active.json'] = runJson({ task_slug: 'task-1' }, { 'development/backend': 'running' })
-    await clock.advance(2000)
+    await clock.advance(5 * 2000)
     expect(await ui.find(text(/SDLC batch · 1 tasks/))).toBeDefined()
     delete w.files['/wt/t1/.claude/.sdlc-run-active.json']
     w.dirs[`${ROOT}/docs/plans/_batch`] = ['b1']
@@ -250,6 +270,18 @@ describe('batch', () => {
     await clock.advance(2000)
     expect(await ui.find(text('SDLC batch ✓ done · 1 tasks · $2.00'))).toBeDefined()
     expect(await ui.find(text(/add-billing ✓ done/))).toBeUndefined()
+  })
+
+  test('with no run, batch discovery (git spawn, summary scan) runs on every 5th tick only', async ($, on) => {
+    const { w, clock } = setup(on, { git: ok(porcelain(0)) })
+    await start($)
+    const gitCalls = () => w.argv.filter((a) => a[0] === 'git').length
+    const atStart = gitCalls()
+    expect(atStart).toBeGreaterThan(0)
+    for (let i = 0; i < 4; i++) await clock.advance(2000)
+    expect(gitCalls()).toBe(atStart)
+    await clock.advance(2000)
+    expect(gitCalls()).toBe(atStart + 1)
   })
 
   test('git exits 128 (not a repo): no batch rows, the idle launcher', async ($, on) => {
@@ -292,17 +324,30 @@ describe('hide flag and stacking', () => {
     expect(w.reads.some((p) => p.endsWith('/h/.claude/.sdlc-band'))).toBe(true)
   })
 
-  test('a hidden band fires no toasts, and toasts again once shown', async ($, on) => {
+  test('a hidden band does no work and fires no toasts; shown again, it toasts what changes after', async ($, on) => {
     const { w, clock } = setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'running' }), '/h/.claude/.sdlc-band': 'off' } })
     await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
     await clock.advance(2000)
     w.files[RUN] = runJson({}, { 'development/backend': 'completed', 'development/frontend': 'running' })
     await clock.advance(2000)
     expect(w.toasts).toEqual([])
+    expect(w.argv).toEqual([])
+    expect(w.reads.filter((p) => p !== '/h/.claude/.sdlc-band')).toEqual([])
     delete w.files['/h/.claude/.sdlc-band']
+    await clock.advance(2000)
+    expect(w.toasts).toEqual([])
     w.files[RUN] = runJson({}, { 'development/backend': 'completed', 'development/frontend': 'completed', qa: 'running' })
     await clock.advance(2000)
     expect(w.toasts).toEqual(['add-billing: Dev/frontend done'])
+  })
+
+  test('hiding a drawn band takes it off at the next tick', async ($, on) => {
+    const { w, clock } = setup(on)
+    const ui = await start($)
+    expect(await ui.find({ key: 'start' })).toBeDefined()
+    w.files['/h/.claude/.sdlc-band'] = 'off'
+    await clock.advance(2000)
+    expect(await ui.find({ key: 'start' })).toBeUndefined()
   })
 
   test('another mod in the slot is stacked under ours', async ($, on) => {

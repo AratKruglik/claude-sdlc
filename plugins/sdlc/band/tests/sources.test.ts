@@ -6,6 +6,7 @@ import {
   flagHidden,
   parseBatchSummary,
   parseTelemetry,
+  plansDir,
   preflightFiles,
   preflightMissing,
   tailArgv,
@@ -27,6 +28,16 @@ describe('argv builders', () => {
       '/h/.claude/projects/p/sess-1/subagents/agent-ag9.jsonl',
     ])
     expect(tailArgv('/t/s.jsonl', 's', 'a', 10)[2]).toBe('10')
+  })
+
+  test('ids and slugs outside [A-Za-z0-9_-] build no argv and no path', () => {
+    expect(tailArgv('/t/s.jsonl', 's', '../../etc/passwd')).toEqual([])
+    expect(tailArgv('/t/s.jsonl', 's/x', 'a1')).toEqual([])
+    expect(tailArgv('/t/6f1c-uuid.jsonl', '6f1c-uuid', 'a07707eb6c8ed4e97')).toHaveLength(4)
+    expect(usageArgv('/plug', '/repo', '../x')).toEqual([])
+    expect(telemetryFile('/repo', '../../x')).toBeNull()
+    expect(plansDir('/repo', 'a b')).toBeNull()
+    expect(plansDir('/repo', 'add-billing')).toBe('/repo/docs/plans/add-billing')
   })
 })
 

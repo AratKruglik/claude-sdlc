@@ -35,7 +35,7 @@ export const toTask = (root: string, run: RunState, usage: Usage | null): Task =
   stale: run.stale,
 })
 
-export const isActive = (t: Task): boolean => !t.stale && t.rows.some((r) => r.status === 'running' || r.status === 'waiting')
+export const isActive = (t: Task): boolean => !t.stale && (t.waiting !== null || t.rows.some((r) => r.status === 'running' || r.status === 'waiting'))
 
 export const usd = (v: number | null): string => (v === null ? '—' : `$${v.toFixed(2)}`)
 

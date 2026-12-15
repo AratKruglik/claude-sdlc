@@ -7,8 +7,10 @@ type Json = Record<string, unknown>
 export type Finished = { prUrl: string | null; totalCostUsd: number | null; abortedAt: string | null; rows: PhaseRow[] }
 
 const RUN_FILE = '.claude/.sdlc-run-active.json'
+// shortcut: a single JSONL line longer than 64 KiB yields no step from the tail; read more, or seek back to a line start, if long tool results hide steps.
 const TAIL_BYTES = 65536
 const WORKTREE_PREFIX = 'worktree '
+const SAFE_ID = /^[A-Za-z0-9_-]+$/
 
 const parseObject = (text: string): Json | null => {
   try {
@@ -21,15 +23,15 @@ const parseObject = (text: string): Json | null => {
 
 export const runFile = (root: string): string => `${root}/${RUN_FILE}`
 
-export const usageArgv = (pluginRoot: string, root: string, slug: string): string[] => [
-  'bash',
-  `${pluginRoot}/scripts/usage-report.sh`,
-  slug,
-  '--project-root',
-  root,
-]
+// Ids and slugs come from files in the project, which a cloned repo can fill with anything: none reaches a path or argv unchecked.
+export const safeId = (id: string): boolean => SAFE_ID.test(id)
 
+export const usageArgv = (pluginRoot: string, root: string, slug: string): string[] =>
+  safeId(slug) ? ['bash', `${pluginRoot}/scripts/usage-report.sh`, slug, '--project-root', root] : []
+
+// shortcut: the subagent transcript path is derived from the session transcript's; take the hook's agent_transcript_path instead if that layout ever differs.
 export const tailArgv = (sessionTranscript: string, sessionId: string, agentId: string, bytes = TAIL_BYTES): string[] => {
+  if (!safeId(sessionId) || !safeId(agentId)) return []
   const dir = sessionTranscript.slice(0, sessionTranscript.lastIndexOf('/'))
   return ['tail', '-c', String(bytes), `${dir}/${sessionId}/subagents/agent-${agentId}.jsonl`]
 }
@@ -57,7 +59,7 @@ export const preflightFiles = (pluginData: string | undefined, home: string | un
   `${home}/.claude/.sdlc-deps-preflight.json`,
 ]
 
-export const telemetryFile = (root: string, slug: string): string => `${root}/docs/plans/${slug}/_telemetry.json`
+export const telemetryFile = (root: string, slug: string): string | null => (safeId(slug) ? `${root}/docs/plans/${slug}/_telemetry.json` : null)
 
 export function parseTelemetry(text: string): Finished | null {
   const telemetry = parseObject(text)
@@ -71,9 +73,10 @@ export function parseTelemetry(text: string): Finished | null {
   }
 }
 
-export const plansDir = (root: string, slug: string): string => `${root}/docs/plans/${slug}`
+export const plansDir = (root: string, slug: string): string | null => (safeId(slug) ? `${root}/docs/plans/${slug}` : null)
 
 // The phase's own file (`02-development-backend.md`) wins; else the first one of that phase and aspect, e.g. its plan.
+// shortcut: database, documentation and aspect-keyed QA (`qa/backend` against `03-qa.md`) find no deliverable; map their file names here once the pane must link them.
 export function deliverable(names: string[], key: string): string | null {
   const [phase = key, aspect] = key.split('/')
   const name = phase.replaceAll('_', '-')
@@ -119,15 +122,19 @@ export async function readRun($: Engine, root: string): Promise<RunState | null 
 }
 
 export async function readUsage($: Engine, pluginDir: string, root: string, slug: string): Promise<Usage | null> {
-  const report = await $.process.run(usageArgv(pluginDir, root, slug)).catch(() => null)
+  const argv = usageArgv(pluginDir, root, slug)
+  if (argv.length === 0) return null
+  const report = await $.process.run(argv).catch(() => null)
   return report === null || report.exitCode !== 0 ? null : parseUsage(report.stdout)
 }
 
 export async function readFinished($: Engine, root: string, slug: string): Promise<Finished | null> {
-  const text = await readOrNull(telemetryFile(root, slug), $)
+  const file = telemetryFile(root, slug)
+  const text = file === null ? null : await readOrNull(file, $)
   return text === null ? null : parseTelemetry(text)
 }
 
+// shortcut: only /sdlc:start writes the preflight cache, so a fresh install shows no hint until its first run and a fixed one keeps it until the next; whether CLAUDE_PLUGIN_DATA is set in the mod process is unverified, so check both in a real session.
 export async function missingDeps($: Engine): Promise<boolean> {
   const files = preflightFiles(await $.env.get('CLAUDE_PLUGIN_DATA').catch(() => undefined), await home($))
   for (const file of files) {
@@ -165,12 +172,16 @@ export async function latestBatch($: Engine, root: string): Promise<BatchSummary
 }
 
 export async function transcriptTail($: Engine, sessionTranscript: string, sessionId: string, agentId: string, bytes = TAIL_BYTES): Promise<string> {
-  const tail = await $.process.run(tailArgv(sessionTranscript, sessionId, agentId, bytes)).catch(() => null)
+  const argv = tailArgv(sessionTranscript, sessionId, agentId, bytes)
+  if (argv.length === 0) return ''
+  const tail = await $.process.run(argv).catch(() => null)
   return tail === null || tail.exitCode !== 0 ? '' : tail.stdout
 }
 
 export async function readDeliverable($: Engine, root: string, slug: string, key: string): Promise<string | null> {
-  const entries = await $.fs.list(plansDir(root, slug)).catch(() => [])
+  const dir = plansDir(root, slug)
+  if (dir === null) return null
+  const entries = await $.fs.list(dir).catch(() => [])
   const name = deliverable(entries.map((e) => e.name), key)
-  return name === null ? null : `${plansDir(root, slug)}/${name}`
+  return name === null ? null : `${dir}/${name}`
 }

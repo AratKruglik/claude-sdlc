@@ -43,8 +43,8 @@ snapshot as text. Only `sdlc` changes; every other plugin keeps its version.
 
 - **`sdlc`: the orchestrator marks the cost-cap wait.** While it asks whether to continue past
   `max_total_cost_usd` it writes `"awaiting": "cost_cap"` into `.claude/.sdlc-run-active.json`
-  and clears it when the run resumes. The field is additive: schema version and every existing
-  reader are unchanged.
+  and clears it once you answer, or when the run resumes. The field is additive: schema version
+  and every existing reader are unchanged.
 
 ### Upgrade notes
 

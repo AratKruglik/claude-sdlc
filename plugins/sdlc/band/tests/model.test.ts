@@ -72,6 +72,12 @@ describe('parseRunState', () => {
 })
 
 describe('phaseRows', () => {
+  test('a cost-cap wait marks the first pending phase waiting, and only that one', () => {
+    const r = run({ awaiting: 'cost_cap', phase_status: { business_analysis: 'completed', 'development/backend': 'completed', 'development/frontend': 'pending', qa: 'pending' } })
+    expect(phaseRows(r, null).map((x) => x.status)).toEqual(['completed', 'completed', 'waiting', 'pending'])
+    expect(phaseRows({ ...r, awaiting: null }, null).map((x) => x.status)).toEqual(['completed', 'completed', 'pending', 'pending'])
+  })
+
   test('phaseRows marks planned as waiting, a running dispatch as running, completed/failed/skipped as-is', () => {
     const r = run({
       phase_status: {

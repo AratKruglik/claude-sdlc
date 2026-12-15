@@ -99,6 +99,16 @@ OUT=$(bash "$STATUS" --project-root "$PROJ")
 assert_contains "case3 cost cap reason" "cost cap reached — reply in chat" "$OUT"
 assert_contains "case3 stale note" "stale" "$OUT"
 
+# ── Case 3b: the cost cap wait marks the next phase ⏸, like the band ──
+fresh capmarker
+write_run "$PROJ" "$(iso_ago_hours 0)" '{"awaiting": "cost_cap", "resolved_phases": [["business_analysis"], ["development"], ["qa"]], "phase_status": {"business_analysis": "completed", "development": "pending", "qa": "pending"}}'
+write_usage "$PROJ"
+OUT=$(bash "$STATUS" --project-root "$PROJ")
+assert_contains "case3b next phase waits on the cap" "⏸ Dev" "$OUT"
+assert_contains "case3b later phase stays pending" "· QA" "$OUT"
+assert_contains "case3b cost cap reason" "cost cap reached — reply in chat" "$OUT"
+assert_absent "case3b not stale" "stale" "$OUT"
+
 # ── Case 4: no usage log prints $0.00; a failing usage-report prints a lone dash ──
 fresh nolog
 write_run "$PROJ" "$(iso_ago_hours 0)"

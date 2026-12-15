@@ -89,7 +89,7 @@ A mod that keeps the pipeline visible above the prompt, in the terminal and the 
 
 **Phase pane.** Click a phase for a pane titled `SDLC · <phase>`; Esc closes it. For the running phase it shows the agent type, elapsed time, cost so far and the agent's latest steps, one line per tool call, refreshed while the pane is open. For a finished phase it shows status, cost, duration and the path of its `docs/plans/{slug}/0X-*.md` deliverable.
 
-**Hide it.** `/sdlc:band off` writes `off` to `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.sdlc-band`; `/sdlc:band on` removes the file.
+**Hide it.** `/sdlc:band off` writes `off` to `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.sdlc-band`; `/sdlc:band on` removes the file. While hidden, the band reads only that flag on each tick: no git, no usage report, no toasts.
 
 **Where it does not run.** Mods do not load in the VS Code chat panel, in cloud sessions or under `claude -p`. There, `/sdlc:status` prints the same snapshot as text: task, branch, one line per phase with the same markers, and the cost so far. It works anywhere, with or without the band.
 

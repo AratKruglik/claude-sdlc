@@ -45,6 +45,8 @@ describe('view texts', () => {
     expect(isActive(task({ rows: [row('Dev', 'running')] }))).toBe(true)
     expect(isActive(task({ rows: [row('Dev', 'waiting')], stale: true }))).toBe(false)
     expect(isActive(task())).toBe(false)
+    expect(isActive(task({ waiting: 'cost cap reached — reply in chat' }))).toBe(true)
+    expect(isActive(task({ waiting: 'cost cap reached — reply in chat', stale: true }))).toBe(false)
   })
 })
 
