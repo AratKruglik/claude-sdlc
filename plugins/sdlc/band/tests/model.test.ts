@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'claude-code/testing'
 
-import { MARKER, costLevel, parseRunState, parseUsage, phaseRows, waitingReason } from '../model'
+import { MARKER, costLevel, finishedRows, parseRunState, parseUsage, phaseRows, waitingReason } from '../model'
 
 const NOW = Date.parse('2026-12-15T12:00:00Z')
 
@@ -140,6 +140,31 @@ describe('phaseRows', () => {
     expect(row?.agentType).toBe('laravel-plugin:laravel-architect')
     expect(phaseRows(run(), null)[0]?.agentId).toBe(null)
   })
+
+  test('a not_started retry with no agent_id keeps the agent of the latest started dispatch', () => {
+    const u = parseUsage(
+      usage([
+        dispatch({ agent_id: 'done', agent_type: 'sdlc:developer', status: 'completed' }),
+        dispatch({ agent_id: null, agent_type: 'sdlc:qa-engineer', status: 'not_started', cost_usd: null }),
+      ]),
+    )
+    const row = phaseRows(run(), u)[1]
+    expect(row?.agentId).toBe('done')
+    expect(row?.agentType).toBe('sdlc:developer')
+  })
+
+  test('phaseRows spans the phase from its first start to its last completion', () => {
+    const u = parseUsage(
+      usage([
+        dispatch({ started_at: '2026-12-15T10:05:00Z', completed_at: '2026-12-15T10:20:00Z' }),
+        dispatch({ agent_id: 'a2', started_at: '2026-12-15T10:30:00Z', completed_at: '2026-12-15T10:42:00Z' }),
+      ]),
+    )
+    const row = phaseRows(run(), u)[1]
+    expect(row?.startedAt).toBe('2026-12-15T10:05:00Z')
+    expect(row?.completedAt).toBe('2026-12-15T10:42:00Z')
+    expect(phaseRows(run(), null)[1]?.startedAt).toBe(null)
+  })
 })
 
 describe('parseUsage', () => {
@@ -160,6 +185,7 @@ describe('parseUsage', () => {
         status: 'completed',
         costUsd: 1,
         startedAt: '2026-12-15T10:05:00Z',
+        completedAt: null,
       },
     ])
   })
@@ -204,4 +230,25 @@ describe('waitingReason', () => {
 
 test('MARKER maps every status', () => {
   expect(MARKER).toEqual({ pending: '·', running: '▶', waiting: '⏸', completed: '✓', failed: '✗', skipped: '–' })
+})
+
+describe('finishedRows', () => {
+  test('groups _telemetry.json phases[] by phase key, in order, with status, cost, agent and times', () => {
+    const rows = finishedRows([
+      { phase: 'business_analysis', aspect: null, agent: 'sdlc:business-analyst', agent_id: 'b1', status: 'completed', cost_usd: 0.3, started_at: '2026-12-15T10:00:00Z', completed_at: '2026-12-15T10:04:00Z' },
+      { phase: 'development', aspect: 'backend', agent: 'sdlc:developer', agent_id: 'd1', status: 'completed', cost_usd: 1, started_at: '2026-12-15T10:05:00Z', completed_at: '2026-12-15T10:20:00Z' },
+      { phase: 'development', aspect: 'backend', agent: 'sdlc:developer', agent_id: 'd2', status: 'failed', cost_usd: 0.5, started_at: '2026-12-15T10:21:00Z', completed_at: '2026-12-15T10:30:00Z' },
+      'junk',
+    ])
+    expect(rows.map((r) => [r.key, r.label, r.status, r.costUsd, r.agentId, r.agentType])).toEqual([
+      ['business_analysis', 'BA', 'completed', 0.3, 'b1', 'sdlc:business-analyst'],
+      ['development/backend', 'Dev/backend', 'failed', 1.5, 'd2', 'sdlc:developer'],
+    ])
+    expect(rows[1]?.startedAt).toBe('2026-12-15T10:05:00Z')
+    expect(rows[1]?.completedAt).toBe('2026-12-15T10:30:00Z')
+  })
+
+  test('no phases array gives no rows', () => {
+    expect(finishedRows(undefined)).toEqual([])
+  })
 })

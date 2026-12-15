@@ -10,6 +10,8 @@ const row = (key: string, label: string, status: PhaseRow['status']): PhaseRow =
   costUsd: null,
   agentId: null,
   agentType: null,
+  startedAt: null,
+  completedAt: null,
 })
 
 const snap = (over: Partial<Snapshot> = {}): Snapshot => ({

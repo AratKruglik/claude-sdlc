@@ -1,10 +1,10 @@
 import type { EngineInterface } from 'claude-code'
 
-import { parseRunState, parseUsage, type RunState, type Usage } from './model'
+import { finishedRows, parseRunState, parseUsage, type PhaseRow, type RunState, type Usage } from './model'
 
 type Engine = EngineInterface
 type Json = Record<string, unknown>
-export type Finished = { prUrl: string | null; totalCostUsd: number | null; abortedAt: string | null }
+export type Finished = { prUrl: string | null; totalCostUsd: number | null; abortedAt: string | null; rows: PhaseRow[] }
 
 const RUN_FILE = '.claude/.sdlc-run-active.json'
 const TAIL_BYTES = 65536
@@ -67,7 +67,21 @@ export function parseTelemetry(text: string): Finished | null {
     prUrl: typeof prUrl === 'string' ? prUrl : null,
     totalCostUsd: typeof cost === 'number' && Number.isFinite(cost) ? cost : null,
     abortedAt: typeof abortedAt === 'string' ? abortedAt : null,
+    rows: finishedRows(telemetry.phases),
   }
+}
+
+export const plansDir = (root: string, slug: string): string => `${root}/docs/plans/${slug}`
+
+// The phase's own file (`02-development-backend.md`) wins; else the first one of that phase and aspect, e.g. its plan.
+export function deliverable(names: string[], key: string): string | null {
+  const [phase = key, aspect] = key.split('/')
+  const name = phase.replaceAll('_', '-')
+  const suffix = aspect === undefined ? '' : `-${aspect}`
+  const own = new RegExp(`^0\\d-${name}${suffix}\\.md$`)
+  const any = new RegExp(`^0\\d-${name}(-[a-z]+)*${suffix}\\.md$`)
+  const sorted = [...names].sort()
+  return sorted.find((n) => own.test(n)) ?? sorted.find((n) => any.test(n)) ?? null
 }
 
 export const batchDir = (root: string): string => `${root}/docs/plans/_batch`
@@ -153,4 +167,10 @@ export async function latestBatch($: Engine, root: string): Promise<BatchSummary
 export async function transcriptTail($: Engine, sessionTranscript: string, sessionId: string, agentId: string, bytes = TAIL_BYTES): Promise<string> {
   const tail = await $.process.run(tailArgv(sessionTranscript, sessionId, agentId, bytes)).catch(() => null)
   return tail === null || tail.exitCode !== 0 ? '' : tail.stdout
+}
+
+export async function readDeliverable($: Engine, root: string, slug: string, key: string): Promise<string | null> {
+  const entries = await $.fs.list(plansDir(root, slug)).catch(() => [])
+  const name = deliverable(entries.map((e) => e.name), key)
+  return name === null ? null : `${plansDir(root, slug)}/${name}`
 }

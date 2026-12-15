@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import type { PhaseRow } from '../model'
-import { batchHeader, costText, finishedText, isActive, moreText, resumeText, type Task } from '../view'
+import { batchHeader, costText, duration, finishedText, isActive, moreText, resumeText, type Task } from '../view'
 
-const row = (key: string, status: PhaseRow['status']): PhaseRow => ({ key, label: key, status, costUsd: null, agentId: null, agentType: null })
+const row = (key: string, status: PhaseRow['status']): PhaseRow => ({ key, label: key, status, costUsd: null, agentId: null, agentType: null, startedAt: null, completedAt: null })
 
 const task = (over: Partial<Task> = {}): Task => ({
   root: '/r',
@@ -45,5 +45,15 @@ describe('view texts', () => {
     expect(isActive(task({ rows: [row('Dev', 'running')] }))).toBe(true)
     expect(isActive(task({ rows: [row('Dev', 'waiting')], stale: true }))).toBe(false)
     expect(isActive(task())).toBe(false)
+  })
+})
+
+describe('duration', () => {
+  test('seconds, then minutes and seconds, then hours and minutes', () => {
+    expect(duration(45_000)).toBe('45s')
+    expect(duration(192_000)).toBe('3m 12s')
+    expect(duration(15 * 60_000)).toBe('15m 00s')
+    expect(duration(62 * 60_000)).toBe('1h 02m')
+    expect(duration(-5)).toBe('0s')
   })
 })

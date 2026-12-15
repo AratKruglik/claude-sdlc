@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'claude-code/testing'
 
 import {
+  deliverable,
   flagFile,
   flagHidden,
   parseBatchSummary,
@@ -82,11 +83,12 @@ describe('parseTelemetry', () => {
       prUrl: 'https://github.com/o/r/pull/7',
       totalCostUsd: 2.25,
       abortedAt: null,
+      rows: [],
     })
   })
 
   test('absent fields become null; unparseable text is null', () => {
-    expect(parseTelemetry('{"phases":[]}')).toEqual({ prUrl: null, totalCostUsd: null, abortedAt: null })
+    expect(parseTelemetry('{"phases":[]}')).toEqual({ prUrl: null, totalCostUsd: null, abortedAt: null, rows: [] })
     expect(parseTelemetry('{"aborted_at_phase":"qa"}')?.abortedAt).toBe('qa')
     expect(parseTelemetry('{"pr_url":')).toBeNull()
   })
@@ -106,5 +108,25 @@ describe('parseBatchSummary', () => {
     expect(parseBatchSummary('{"tasks":[]}')).toBeNull()
     expect(parseBatchSummary('{"batch_run_id":')).toBeNull()
     expect(parseBatchSummary('{"batch_run_id":"b"}')).toEqual({ id: 'b', completedAt: '', tasks: 0, totalCostUsd: null })
+  })
+})
+
+describe('deliverable', () => {
+  const names = ['01-business-analysis.md', '02-development-plan-backend.md', '02-development-backend.md', '02-development-plan-frontend.md', '03-qa.md', '_usage.jsonl']
+
+  test('the exact phase file wins over its plan', () => {
+    expect(deliverable(names, 'development/backend')).toBe('02-development-backend.md')
+    expect(deliverable(names, 'business_analysis')).toBe('01-business-analysis.md')
+    expect(deliverable(names, 'qa')).toBe('03-qa.md')
+  })
+
+  test('else the first file of that phase and aspect, e.g. the plan of a planned phase', () => {
+    expect(deliverable(names, 'development/frontend')).toBe('02-development-plan-frontend.md')
+    expect(deliverable(['02-development.md', '02-development-plan.md'], 'development')).toBe('02-development.md')
+  })
+
+  test('none for a phase without a file', () => {
+    expect(deliverable(names, 'documentation')).toBeNull()
+    expect(deliverable(names, 'development/mobile')).toBeNull()
   })
 })

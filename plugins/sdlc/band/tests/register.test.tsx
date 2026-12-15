@@ -1,114 +1,7 @@
-import { describe, expect, mock, test } from 'claude-code/testing'
+import { describe, expect, test } from 'claude-code/testing'
 
-const NOW = Date.parse('2026-12-15T12:00:00Z')
-const HOUR = 60 * 60 * 1000
-const ROOT = '/work'
-const RUN = `${ROOT}/.claude/.sdlc-run-active.json`
+import { BAND, HOUR, NOW, ROOT, RUN, ok, runJson, setup, start, text, usageJson } from './world'
 
-const BAND = {
-  plugin: 'band',
-  surface: 'terminal',
-  component: 'AbovePrompt',
-  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 12, bodyColumns: 120, scroll: { offset: 0, bodyRows: 12 }, view: {} },
-} as const
-
-type Result = { exitCode: number; stdout: string; stderr: string }
-
-const ok = (stdout: string): Result => ({ exitCode: 0, stdout, stderr: '' })
-
-const runJson = (over: Record<string, unknown> = {}, status: Record<string, string> = {}) =>
-  JSON.stringify({
-    schema_version: 2,
-    task_slug: 'add-billing',
-    started_at: new Date(NOW - HOUR).toISOString(),
-    updated_at: new Date(NOW - 60_000).toISOString(),
-    git_flow: { branch_name: 'feat/add-billing' },
-    resolved_phases: [['business_analysis'], ['development'], ['qa']],
-    phase_status: {
-      business_analysis: 'completed',
-      'development/backend': 'planned',
-      'development/frontend': 'pending',
-      ...status,
-    },
-    max_total_cost_usd: 5,
-    ...over,
-  })
-
-const usageJson = (total = 0.31) =>
-  JSON.stringify({
-    dispatches: [{ agent_id: 'a1', agent_type: 'business-analyst', phase: 'business_analysis', aspect: null, status: 'completed', cost_usd: total }],
-    total_cost_usd: total,
-  })
-
-type World = {
-  files: Record<string, string>
-  dirs: Record<string, string[]>
-  env: Record<string, string>
-  usage: Result
-  git: Result
-  argv: string[][]
-  reads: string[]
-  commands: { command: string; args: string }[]
-  toasts: string[]
-  opened: unknown[]
-}
-
-function setup(on: Parameters<Parameters<typeof test>[1]>[1], init: Partial<World> = {}) {
-  const w: World = {
-    files: {},
-    dirs: {},
-    env: { CLAUDE_PLUGIN_ROOT: '/plug', HOME: '/h' },
-    usage: ok(usageJson()),
-    git: { exitCode: 128, stdout: '', stderr: 'not a git repository' },
-    argv: [],
-    reads: [],
-    commands: [],
-    toasts: [],
-    opened: [],
-    ...init,
-  }
-  const clock = mock.clock(on, { now: NOW })
-  mock.store(on)
-  on('env.get', ($, e) => ({ value: w.env[e.name] }))
-  on('fs.read', ($, e) => {
-    w.reads.push(e.path)
-    const hit = Object.keys(w.files).find((p) => e.path.endsWith(p))
-    return hit === undefined ? ({ deny: 'ENOENT' } as never) : { value: w.files[hit] as string }
-  })
-  on('fs.list', ($, e) => {
-    const hit = Object.keys(w.dirs).find((p) => e.path.endsWith(p))
-    return hit === undefined
-      ? ({ deny: 'ENOENT' } as never)
-      : ({ value: (w.dirs[hit] ?? []).map((name) => ({ name, kind: 'dir', size: 0, isLink: false, mtimeMs: 0 })) } as never)
-  })
-  on('process.run', ($, e) => {
-    w.argv.push(e.argv)
-    if (e.argv[0] === 'git') return { value: w.git } as never
-    if (e.argv[1]?.endsWith('/scripts/usage-report.sh')) return { value: w.usage } as never
-    return { value: { exitCode: 1, stdout: '', stderr: '' } } as never
-  })
-  on('command.run', ($, e) => {
-    w.commands.push({ command: e.command, args: e.args })
-    return { text: '' }
-  })
-  on('ui.toast', ($, e) => {
-    w.toasts.push(String(e.text))
-    return { value: undefined }
-  })
-  on('ui.open', ($, e) => {
-    w.opened.push(e)
-    return { value: { isPlaced: true } } as never
-  })
-  on('session.start', ($, e) => ({ cwd: e.cwd }))
-  return { w, clock }
-}
-
-async function start($: Parameters<Parameters<typeof test>[1]>[0]) {
-  await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
-  return $.ui.mount(BAND as never)
-}
-
-const text = (pattern: RegExp | string) => ({ type: 'Text', text: pattern }) as const
 
 describe('idle', () => {
   test('launcher: Start input, Batch and Discover buttons, no Doctor', async ($, on) => {
@@ -264,6 +157,24 @@ describe('finished', () => {
     expect(await ui.find({ key: 'start' })).toBeDefined()
     expect(await ui.find(text(/✓ done/))).toBeUndefined()
   })
+
+  test('a re-run with the same slug after × shows its done row again', async ($, on) => {
+    const telemetry = `${ROOT}/docs/plans/add-billing/_telemetry.json`
+    const { w, clock } = setup(on, { files: { [RUN]: runJson() } })
+    const ui = await start($)
+    delete w.files[RUN]
+    w.files[telemetry] = JSON.stringify({ total_cost_usd: 3.4 })
+    await clock.advance(2000)
+    await ui.press({ key: 'dismiss' })
+    expect(await ui.find(text(/✓ done/))).toBeUndefined()
+    delete w.files[telemetry]
+    w.files[RUN] = runJson({}, { 'development/backend': 'running' })
+    await clock.advance(2000)
+    delete w.files[RUN]
+    w.files[telemetry] = JSON.stringify({ total_cost_usd: 4.1 })
+    await clock.advance(2000)
+    expect(await ui.find(text('SDLC · add-billing ✓ done · $4.10'))).toBeDefined()
+  })
 })
 
 describe('aborted', () => {
@@ -303,7 +214,7 @@ describe('batch', () => {
     expect(await ui.find(text('SDLC batch · 5 tasks · $2.50'))).toBeDefined()
     for (let i = 1; i <= 4; i++) expect(await ui.find(text(`task-${i}`))).toBeDefined()
     expect(await ui.find(text('task-5'))).toBeUndefined()
-    expect(await ui.find(text('+1 more'))).toBeDefined()
+    expect((await ui.find({ key: 'more' }))?.props).toMatchObject({ label: '+1 more' })
     expect((await ui.find({ key: 'phase-task-1-development/backend' }))?.props?.label).toBe('▶Dev/backend')
   })
 

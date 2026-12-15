@@ -20,7 +20,7 @@ export type View =
   | { kind: 'running'; task: Task }
   | { kind: 'batch'; tasks: Task[] }
   | { kind: 'batchDone'; summary: BatchSummary }
-  | { kind: 'finished'; slug: string; costUsd: number | null; prUrl: string | null; abortedAt: string | null }
+  | { kind: 'finished'; root: string; slug: string; costUsd: number | null; prUrl: string | null; abortedAt: string | null; rows: PhaseRow[] }
 
 export const IDLE: View = { kind: 'idle', missing: false, resume: null }
 
@@ -44,6 +44,14 @@ export const costText = (t: Task): string => (t.capUsd === null ? usd(t.totalUsd
 export const costColor = (t: Task): 'warning' | 'error' | undefined => {
   const level = costLevel(t.totalUsd, t.capUsd)
   return level === 'over' ? 'error' : level === 'warn' ? 'warning' : undefined
+}
+
+export function duration(ms: number): string {
+  const s = Math.max(0, Math.floor(ms / 1000))
+  const pad = (n: number) => String(n).padStart(2, '0')
+  if (s < 60) return `${s}s`
+  if (s < 3600) return `${Math.floor(s / 60)}m ${pad(s % 60)}s`
+  return `${Math.floor(s / 3600)}h ${pad(Math.floor(s / 60) % 60)}m`
 }
 
 export const markerText = (r: PhaseRow): string => `${MARKER[r.status]}${r.label}`
@@ -72,6 +80,21 @@ export const batchDoneText = (s: BatchSummary): string => `SDLC batch âœ“ done Â
 
 export const moreText = (tasks: Task[]): string | null =>
   tasks.length > MAX_BATCH_ROWS ? `+${tasks.length - MAX_BATCH_ROWS} more` : null
+
+export function viewTasks(view: View): Task[] {
+  switch (view.kind) {
+    case 'running':
+      return [view.task]
+    case 'idle':
+      return view.resume ? [view.resume] : []
+    case 'batch':
+      return view.tasks
+    case 'finished':
+      return [{ root: view.root, slug: view.slug, branch: '', rows: view.rows, totalUsd: view.costUsd, capUsd: null, waiting: null, stale: false }]
+    case 'batchDone':
+      return []
+  }
+}
 
 const snapshot = (t: Task): Snapshot => ({ slug: t.slug, rows: t.rows, waiting: t.waiting, finished: false, prUrl: null })
 

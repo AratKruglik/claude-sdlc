@@ -20,6 +20,7 @@ export type Dispatch = {
   status: string
   costUsd: number | null
   startedAt: string | null
+  completedAt: string | null
 }
 
 export type Usage = { dispatches: Dispatch[]; totalCostUsd: number | null }
@@ -31,6 +32,8 @@ export type PhaseRow = {
   costUsd: number | null
   agentId: string | null
   agentType: string | null
+  startedAt: string | null
+  completedAt: string | null
 }
 
 export const MARKER: Record<PhaseStatus, string> = {
@@ -102,24 +105,24 @@ export function parseRunState(text: string, nowMs: number): RunState | null {
   }
 }
 
+const toDispatch = (d: Json, agentType: string | null): Dispatch => ({
+  agentId: str(d.agent_id),
+  agentType: agentType ?? '',
+  phase: str(d.phase),
+  aspect: str(d.aspect),
+  status: str(d.status) ?? '',
+  costUsd: num(d.cost_usd),
+  startedAt: str(d.started_at),
+  completedAt: str(d.completed_at),
+})
+
 export function parseUsage(text: string): Usage | null {
   const raw = parseJson(text)
   if (!raw || !Array.isArray(raw.dispatches)) return null
 
   const dispatches = raw.dispatches.flatMap((item): Dispatch[] => {
     const d = object(item)
-    if (!d || d.nested === true) return []
-    return [
-      {
-        agentId: str(d.agent_id),
-        agentType: str(d.agent_type) ?? '',
-        phase: str(d.phase),
-        aspect: str(d.aspect),
-        status: str(d.status) ?? '',
-        costUsd: num(d.cost_usd),
-        startedAt: str(d.started_at),
-      },
-    ]
+    return !d || d.nested === true ? [] : [toDispatch(d, str(d.agent_type))]
   })
   return { dispatches, totalCostUsd: num(raw.total_cost_usd) }
 }
@@ -137,10 +140,13 @@ const rowStatus = (raw: string | undefined, dispatches: Dispatch[]): PhaseStatus
   return raw === 'running' ? 'running' : 'pending'
 }
 
-export function phaseRows(run: RunState, usage: Usage | null): PhaseRow[] {
+const earliest = (values: (string | null)[]): string | null => values.reduce<string | null>((a, v) => (v !== null && (a === null || v < a) ? v : a), null)
+const latest = (values: (string | null)[]): string | null => values.reduce<string | null>((a, v) => (v !== null && (a === null || v > a) ? v : a), null)
+
+export function phaseRows(run: Pick<RunState, 'phases' | 'status'>, usage: Usage | null): PhaseRow[] {
   return run.phases.map((key) => {
     const own = (usage?.dispatches ?? []).filter((d) => phaseKey(d.phase, d.aspect) === key)
-    const agent = own.find((d) => d.status === 'running') ?? own[own.length - 1]
+    const agent = own.find((d) => d.status === 'running') ?? own.filter((d) => d.agentId !== null).pop()
     const measured = own.filter((d) => d.costUsd !== null)
     return {
       key,
@@ -149,8 +155,24 @@ export function phaseRows(run: RunState, usage: Usage | null): PhaseRow[] {
       costUsd: measured.length > 0 ? measured.reduce((sum, d) => sum + (d.costUsd ?? 0), 0) : null,
       agentId: agent?.agentId ?? null,
       agentType: agent?.agentType ?? null,
+      startedAt: earliest(own.map((d) => d.startedAt)),
+      completedAt: latest(own.map((d) => d.completedAt)),
     }
   })
+}
+
+// `_telemetry.json` phases[] entries are usage dispatches with `agent` for `agent_type` and the run's phase_status as `status`.
+export function finishedRows(entries: unknown): PhaseRow[] {
+  const dispatches = (Array.isArray(entries) ? entries : []).flatMap((item): Dispatch[] => {
+    const d = object(item)
+    return d ? [toDispatch(d, str(d.agent))] : []
+  })
+  const status: Record<string, string> = {}
+  for (const d of dispatches) {
+    const key = phaseKey(d.phase, d.aspect)
+    if (key !== null) status[key] = d.status
+  }
+  return phaseRows({ phases: Object.keys(status), status }, { dispatches, totalCostUsd: null })
 }
 
 export function costLevel(totalUsd: number | null, capUsd: number | null): 'ok' | 'warn' | 'over' {
