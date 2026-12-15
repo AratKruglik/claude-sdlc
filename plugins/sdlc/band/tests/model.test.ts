@@ -1,0 +1,203 @@
+import { describe, expect, test } from 'claude-code/testing'
+
+import { MARKER, costLevel, parseRunState, parseUsage, phaseRows, waitingReason } from '../model'
+
+const NOW = Date.parse('2026-12-15T12:00:00Z')
+
+const state = (over: Record<string, unknown> = {}) =>
+  JSON.stringify({
+    schema_version: 2,
+    task_slug: 'add-billing',
+    started_at: '2026-12-15T10:00:00Z',
+    updated_at: '2026-12-15T11:30:00Z',
+    git_flow: { branch_name: 'feature/add-billing' },
+    max_total_cost_usd: 5,
+    resolved_phases: [['business_analysis'], ['development'], ['qa']],
+    phase_status: {
+      business_analysis: 'completed',
+      'development/backend': 'planned',
+      'development/frontend': 'pending',
+      qa: 'pending',
+    },
+    ...over,
+  })
+
+const dispatch = (over: Record<string, unknown>) => ({
+  agent_type: 'sdlc:developer',
+  agent_id: 'a1',
+  phase: 'development',
+  aspect: 'backend',
+  status: 'completed',
+  nested: false,
+  cost_usd: 1,
+  started_at: '2026-12-15T10:05:00Z',
+  ...over,
+})
+
+const usage = (dispatches: unknown[], total: number | null = null) =>
+  JSON.stringify({ dispatches, total_cost_usd: total })
+
+const run = (over: Record<string, unknown> = {}) => {
+  const parsed = parseRunState(state(over), NOW)
+  if (!parsed) throw new Error('fixture state did not parse')
+  return parsed
+}
+
+describe('parseRunState', () => {
+  test('parseRunState returns null on truncated JSON', () => {
+    expect(parseRunState('{"schema_version":2,"task', NOW)).toBe(null)
+  })
+
+  test('parseRunState returns null when schema_version is not 2', () => {
+    expect(parseRunState(state({ schema_version: 1 }), NOW)).toBe(null)
+    expect(parseRunState('[]', NOW)).toBe(null)
+  })
+
+  test('maps the schema-v2 fields', () => {
+    const r = run()
+    expect(r.slug).toBe('add-billing')
+    expect(r.branch).toBe('feature/add-billing')
+    expect(r.capUsd).toBe(5)
+    expect(r.awaiting).toBe(null)
+    expect(r.phases).toEqual(['business_analysis', 'development/backend', 'development/frontend', 'qa'])
+  })
+
+  test('stale is true when updated_at is 6h01m before now', () => {
+    expect(run({ updated_at: new Date(NOW - (6 * 60 + 1) * 60_000).toISOString() }).stale).toBe(true)
+  })
+
+  test('stale is false when updated_at is 5h59m before now', () => {
+    expect(run({ updated_at: new Date(NOW - (5 * 60 + 59) * 60_000).toISOString() }).stale).toBe(false)
+  })
+})
+
+describe('phaseRows', () => {
+  test('phaseRows marks planned as waiting, a running dispatch as running, completed/failed/skipped as-is', () => {
+    const r = run({
+      phase_status: {
+        business_analysis: 'completed',
+        'development/backend': 'planned',
+        'development/frontend': 'pending',
+        qa: 'failed',
+        security: 'skipped',
+      },
+      resolved_phases: [['business_analysis'], ['development'], ['qa'], ['security']],
+    })
+    const u = parseUsage(usage([dispatch({ aspect: 'frontend', status: 'running', cost_usd: null })]))
+    const rows = phaseRows(r, u)
+    expect(rows.map((x) => x.key)).toEqual([
+      'business_analysis',
+      'development/backend',
+      'development/frontend',
+      'qa',
+      'security',
+    ])
+    expect(rows.map((x) => x.status)).toEqual(['completed', 'waiting', 'running', 'failed', 'skipped'])
+  })
+
+  test('phaseRows labels phases', () => {
+    const rows = phaseRows(run(), null)
+    expect(rows.map((x) => x.label)).toEqual(['BA', 'Dev/backend', 'Dev/frontend', 'QA'])
+  })
+
+  test('phaseRows labels database, security, documentation and unknown phases', () => {
+    const r = run({
+      resolved_phases: [['database'], ['security'], ['documentation'], ['custom_phase']],
+      phase_status: { database: 'pending', security: 'pending', documentation: 'pending', custom_phase: 'pending' },
+    })
+    expect(phaseRows(r, null).map((x) => x.label)).toEqual(['DB', 'Sec', 'Docs', 'custom_phase'])
+  })
+
+  test('phaseRows sums costUsd per phase+aspect over non-nested dispatches', () => {
+    const u = parseUsage(
+      usage([
+        dispatch({ agent_id: 'a1', cost_usd: 1.25 }),
+        dispatch({ agent_id: 'a2', cost_usd: 0.75, status: 'completed' }),
+        dispatch({ agent_id: 'n1', cost_usd: 9, nested: true }),
+        dispatch({ agent_id: 'a3', phase: 'business_analysis', aspect: null, cost_usd: 0.5 }),
+        dispatch({ agent_id: 'a4', aspect: 'frontend', cost_usd: null, status: 'unmeasured' }),
+      ]),
+    )
+    const rows = phaseRows(run(), u)
+    const cost = Object.fromEntries(rows.map((x) => [x.key, x.costUsd]))
+    expect(cost).toEqual({
+      business_analysis: 0.5,
+      'development/backend': 2,
+      'development/frontend': null,
+      qa: null,
+    })
+  })
+
+  test('phaseRows carries the agent of the running dispatch, else the latest', () => {
+    const u = parseUsage(
+      usage([
+        dispatch({ agent_id: 'old', agent_type: 'sdlc:developer', status: 'completed' }),
+        dispatch({ agent_id: 'live', agent_type: 'laravel-plugin:laravel-architect', status: 'running', cost_usd: null }),
+      ]),
+    )
+    const row = phaseRows(run(), u)[1]
+    expect(row?.agentId).toBe('live')
+    expect(row?.agentType).toBe('laravel-plugin:laravel-architect')
+    expect(phaseRows(run(), null)[0]?.agentId).toBe(null)
+  })
+})
+
+describe('parseUsage', () => {
+  test('returns null on invalid JSON', () => {
+    expect(parseUsage('')).toBe(null)
+    expect(parseUsage('{"dispatches":[')).toBe(null)
+  })
+
+  test('maps snake_case, skips nested dispatches, keeps total', () => {
+    const u = parseUsage(usage([dispatch({}), dispatch({ nested: true })], 3.5))
+    expect(u?.totalCostUsd).toBe(3.5)
+    expect(u?.dispatches).toEqual([
+      {
+        agentId: 'a1',
+        agentType: 'sdlc:developer',
+        phase: 'development',
+        aspect: 'backend',
+        status: 'completed',
+        costUsd: 1,
+        startedAt: '2026-12-15T10:05:00Z',
+      },
+    ])
+  })
+})
+
+describe('costLevel', () => {
+  test('warns from 80% of the cap', () => {
+    expect(costLevel(3.99, 5)).toBe('warn')
+    expect(costLevel(4.0, 5)).toBe('warn')
+    expect(costLevel(3.9, 5)).toBe('ok')
+  })
+
+  test('is over above the cap', () => {
+    expect(costLevel(5.01, 5)).toBe('over')
+  })
+
+  test('is ok without a cap or without a cost', () => {
+    expect(costLevel(100, null)).toBe('ok')
+    expect(costLevel(null, 5)).toBe('ok')
+  })
+})
+
+describe('waitingReason', () => {
+  test('planned phase waits for the plan reply', () => {
+    expect(waitingReason(run())).toBe('plan ready — reply in chat')
+  })
+
+  test('awaiting cost_cap waits for the cap reply', () => {
+    expect(waitingReason(run({ phase_status: { qa: 'pending' }, awaiting: 'cost_cap' }))).toBe(
+      'cost cap reached — reply in chat',
+    )
+  })
+
+  test('otherwise null', () => {
+    expect(waitingReason(run({ phase_status: { qa: 'running' } }))).toBe(null)
+  })
+})
+
+test('MARKER maps every status', () => {
+  expect(MARKER).toEqual({ pending: '·', running: '▶', waiting: '⏸', completed: '✓', failed: '✗', skipped: '–' })
+})
