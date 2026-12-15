@@ -3,6 +3,7 @@ import { describe, expect, test } from 'claude-code/testing'
 import {
   flagFile,
   flagHidden,
+  parseBatchSummary,
   parseTelemetry,
   preflightFiles,
   preflightMissing,
@@ -71,6 +72,7 @@ describe('hide flag', () => {
   test('file lives in CLAUDE_CONFIG_DIR, else HOME/.claude', () => {
     expect(flagFile('/cfg', '/h')).toBe('/cfg/.sdlc-band')
     expect(flagFile(undefined, '/h')).toBe('/h/.claude/.sdlc-band')
+    expect(flagFile('', '/h')).toBe('/h/.claude/.sdlc-band')
   })
 })
 
@@ -89,5 +91,18 @@ describe('parseTelemetry', () => {
 
   test('file path', () => {
     expect(telemetryFile('/repo', 'add-billing')).toBe('/repo/docs/plans/add-billing/_telemetry.json')
+  })
+})
+
+describe('parseBatchSummary', () => {
+  test('reads id, completion time, task count and total cost', () => {
+    const text = JSON.stringify({ batch_run_id: 'b1', completed_at: '2026-12-15T10:00:00Z', tasks: [{}, {}], total_cost_usd: 6.1 })
+    expect(parseBatchSummary(text)).toEqual({ id: 'b1', completedAt: '2026-12-15T10:00:00Z', tasks: 2, totalCostUsd: 6.1 })
+  })
+
+  test('no batch_run_id or invalid JSON is null; missing fields default', () => {
+    expect(parseBatchSummary('{"tasks":[]}')).toBeNull()
+    expect(parseBatchSummary('{"batch_run_id":')).toBeNull()
+    expect(parseBatchSummary('{"batch_run_id":"b"}')).toEqual({ id: 'b', completedAt: '', tasks: 0, totalCostUsd: null })
   })
 })

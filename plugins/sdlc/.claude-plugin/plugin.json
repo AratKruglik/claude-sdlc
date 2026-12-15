@@ -46,6 +46,7 @@
       "max": 1
     }
   },
+  "hooks": ["./hooks/hooks.json", "./hooks/band.json"],
   "experimental": {
     "evals": "evals"
   }
