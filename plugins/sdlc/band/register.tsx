@@ -1,7 +1,25 @@
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { PhaseRow } from './model'
-import { bandHidden, batchRoots, latestBatch, type BatchSummary, missingDeps, pluginRoot, readDeliverable, readFinished, readRun, readUsage, transcriptTail } from './sources'
+import { parseRunState, parseUsage, type PhaseRow, type RunState, type Usage } from './model'
+import {
+  type BatchSummary,
+  deliverable,
+  flagFile,
+  flagHidden,
+  type Finished,
+  parseBatchSummary,
+  parseTelemetry,
+  plansDir,
+  preflightFiles,
+  preflightMissing,
+  runFile,
+  TAIL_BYTES,
+  tailArgv,
+  telemetryFile,
+  usageArgv,
+  worktreeRoots,
+  batchDir,
+} from './sources'
 import { transcriptSteps } from './steps'
 import { toasts, type Snapshot } from './transitions'
 import {
@@ -27,6 +45,89 @@ import {
 
 type Engine = EngineInterface
 type Kit = ReturnType<Engine['ui']['resolve']>
+function readOrNull(path: string, $: Engine): Promise<string | null> {
+  return $.fs.read(path).catch(() => null)
+}
+
+async function home($: Engine): Promise<string | undefined> {
+  return (await $.env.get('HOME').catch(() => undefined)) || (await $.env.get('USERPROFILE').catch(() => undefined))
+}
+
+async function pluginRoot($: Engine): Promise<string> {
+  return (await $.env.get('CLAUDE_PLUGIN_ROOT').catch(() => undefined)) || $.plugin.root
+}
+
+// 'absent' means no run; null means the file is there but unreadable, e.g. read mid-write.
+async function readRun($: Engine, root: string): Promise<RunState | null | 'absent'> {
+  const text = await readOrNull(runFile(root), $)
+  return text === null ? 'absent' : parseRunState(text, await $.clock.now().catch(() => Date.now()))
+}
+
+async function readUsage($: Engine, pluginDir: string, root: string, slug: string): Promise<Usage | null> {
+  const argv = usageArgv(pluginDir, root, slug)
+  if (argv.length === 0) return null
+  const report = await $.process.run(argv).catch(() => null)
+  return report === null || report.exitCode !== 0 ? null : parseUsage(report.stdout)
+}
+
+async function readFinished($: Engine, root: string, slug: string): Promise<Finished | null> {
+  const file = telemetryFile(root, slug)
+  const text = file === null ? null : await readOrNull(file, $)
+  return text === null ? null : parseTelemetry(text)
+}
+
+// shortcut: only /sdlc:start writes the preflight cache, so a fresh install shows no hint until its first run and a fixed one keeps it until the next; whether CLAUDE_PLUGIN_DATA is set in the mod process is unverified, so check both in a real session.
+async function missingDeps($: Engine): Promise<boolean> {
+  const files = preflightFiles(await $.env.get('CLAUDE_PLUGIN_DATA').catch(() => undefined), await home($))
+  for (const file of files) {
+    const text = await readOrNull(file, $)
+    if (text !== null) return preflightMissing(text)
+  }
+  return false
+}
+
+async function bandHidden($: Engine): Promise<boolean> {
+  const text = await readOrNull(flagFile(await $.env.get('CLAUDE_CONFIG_DIR').catch(() => undefined), await home($)), $)
+  return text !== null && flagHidden(text)
+}
+
+async function batchRoots($: Engine, root: string): Promise<string[]> {
+  const listing = await $.process.run(['git', '-C', root, 'worktree', 'list', '--porcelain']).catch(() => null)
+  if (listing === null || listing.exitCode !== 0) return []
+  const paths = worktreeRoots(listing.stdout, root)
+  const runs = await Promise.all(paths.map((path) => readRun($, path)))
+  return paths.filter((_, i) => {
+    const run = runs[i]
+    return typeof run === 'object' && run !== null && !run.stale
+  })
+}
+
+async function latestBatch($: Engine, root: string): Promise<BatchSummary | null> {
+  const dir = batchDir(root)
+  const entries = await $.fs.list(dir).catch(() => [])
+  const texts = await Promise.all(entries.filter((e) => e.kind === 'dir').map((e) => readOrNull(`${dir}/${e.name}/summary.json`, $)))
+  const summaries = texts.flatMap((t) => {
+    const s = t === null ? null : parseBatchSummary(t)
+    return s === null ? [] : [s]
+  })
+  return summaries.reduce<BatchSummary | null>((best, s) => (best === null || s.completedAt > best.completedAt ? s : best), null)
+}
+
+async function transcriptTail($: Engine, sessionTranscript: string, sessionId: string, agentId: string, bytes = TAIL_BYTES): Promise<string> {
+  const argv = tailArgv(sessionTranscript, sessionId, agentId, bytes)
+  if (argv.length === 0) return ''
+  const tail = await $.process.run(argv).catch(() => null)
+  return tail === null || tail.exitCode !== 0 ? '' : tail.stdout
+}
+
+async function readDeliverable($: Engine, root: string, slug: string, key: string): Promise<string | null> {
+  const dir = plansDir(root, slug)
+  if (dir === null) return null
+  const entries = await $.fs.list(dir).catch(() => [])
+  const name = deliverable(entries.map((e) => e.name), key)
+  return name === null ? null : `${dir}/${name}`
+}
+
 type OpenPhase = { root: string; slug: string; row: PhaseRow }
 
 const PANE = 'sdlc-phase'

@@ -1,6 +1,6 @@
 import type { EngineInterface } from 'claude-code'
 
-import { finishedRows, parseRunState, parseUsage, type PhaseRow, type RunState, type Usage } from './model'
+import { finishedRows, type PhaseRow } from './model'
 
 type Engine = EngineInterface
 type Json = Record<string, unknown>
@@ -8,7 +8,7 @@ export type Finished = { prUrl: string | null; totalCostUsd: number | null; abor
 
 const RUN_FILE = '.claude/.sdlc-run-active.json'
 // shortcut: a single JSONL line longer than 64 KiB yields no step from the tail; read more, or seek back to a line start, if long tool results hide steps.
-const TAIL_BYTES = 65536
+export const TAIL_BYTES = 65536
 const WORKTREE_PREFIX = 'worktree '
 const SAFE_ID = /^[A-Za-z0-9_-]+$/
 
@@ -101,87 +101,4 @@ export function parseBatchSummary(text: string): BatchSummary | null {
     tasks: Array.isArray(s.tasks) ? s.tasks.length : 0,
     totalCostUsd: typeof cost === 'number' && Number.isFinite(cost) ? cost : null,
   }
-}
-
-function readOrNull(path: string, $: Engine): Promise<string | null> {
-  return $.fs.read(path).catch(() => null)
-}
-
-async function home($: Engine): Promise<string | undefined> {
-  return (await $.env.get('HOME').catch(() => undefined)) || (await $.env.get('USERPROFILE').catch(() => undefined))
-}
-
-export async function pluginRoot($: Engine): Promise<string> {
-  return (await $.env.get('CLAUDE_PLUGIN_ROOT').catch(() => undefined)) || $.plugin.root
-}
-
-// 'absent' means no run; null means the file is there but unreadable, e.g. read mid-write.
-export async function readRun($: Engine, root: string): Promise<RunState | null | 'absent'> {
-  const text = await readOrNull(runFile(root), $)
-  return text === null ? 'absent' : parseRunState(text, await $.clock.now().catch(() => Date.now()))
-}
-
-export async function readUsage($: Engine, pluginDir: string, root: string, slug: string): Promise<Usage | null> {
-  const argv = usageArgv(pluginDir, root, slug)
-  if (argv.length === 0) return null
-  const report = await $.process.run(argv).catch(() => null)
-  return report === null || report.exitCode !== 0 ? null : parseUsage(report.stdout)
-}
-
-export async function readFinished($: Engine, root: string, slug: string): Promise<Finished | null> {
-  const file = telemetryFile(root, slug)
-  const text = file === null ? null : await readOrNull(file, $)
-  return text === null ? null : parseTelemetry(text)
-}
-
-// shortcut: only /sdlc:start writes the preflight cache, so a fresh install shows no hint until its first run and a fixed one keeps it until the next; whether CLAUDE_PLUGIN_DATA is set in the mod process is unverified, so check both in a real session.
-export async function missingDeps($: Engine): Promise<boolean> {
-  const files = preflightFiles(await $.env.get('CLAUDE_PLUGIN_DATA').catch(() => undefined), await home($))
-  for (const file of files) {
-    const text = await readOrNull(file, $)
-    if (text !== null) return preflightMissing(text)
-  }
-  return false
-}
-
-export async function bandHidden($: Engine): Promise<boolean> {
-  const text = await readOrNull(flagFile(await $.env.get('CLAUDE_CONFIG_DIR').catch(() => undefined), await home($)), $)
-  return text !== null && flagHidden(text)
-}
-
-export async function batchRoots($: Engine, root: string): Promise<string[]> {
-  const listing = await $.process.run(['git', '-C', root, 'worktree', 'list', '--porcelain']).catch(() => null)
-  if (listing === null || listing.exitCode !== 0) return []
-  const paths = worktreeRoots(listing.stdout, root)
-  const runs = await Promise.all(paths.map((path) => readRun($, path)))
-  return paths.filter((_, i) => {
-    const run = runs[i]
-    return typeof run === 'object' && run !== null && !run.stale
-  })
-}
-
-export async function latestBatch($: Engine, root: string): Promise<BatchSummary | null> {
-  const dir = batchDir(root)
-  const entries = await $.fs.list(dir).catch(() => [])
-  const texts = await Promise.all(entries.filter((e) => e.kind === 'dir').map((e) => readOrNull(`${dir}/${e.name}/summary.json`, $)))
-  const summaries = texts.flatMap((t) => {
-    const s = t === null ? null : parseBatchSummary(t)
-    return s === null ? [] : [s]
-  })
-  return summaries.reduce<BatchSummary | null>((best, s) => (best === null || s.completedAt > best.completedAt ? s : best), null)
-}
-
-export async function transcriptTail($: Engine, sessionTranscript: string, sessionId: string, agentId: string, bytes = TAIL_BYTES): Promise<string> {
-  const argv = tailArgv(sessionTranscript, sessionId, agentId, bytes)
-  if (argv.length === 0) return ''
-  const tail = await $.process.run(argv).catch(() => null)
-  return tail === null || tail.exitCode !== 0 ? '' : tail.stdout
-}
-
-export async function readDeliverable($: Engine, root: string, slug: string, key: string): Promise<string | null> {
-  const dir = plansDir(root, slug)
-  if (dir === null) return null
-  const entries = await $.fs.list(dir).catch(() => [])
-  const name = deliverable(entries.map((e) => e.name), key)
-  return name === null ? null : `${dir}/${name}`
 }
