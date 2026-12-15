@@ -6,7 +6,7 @@ const PANE = {
   plugin: 'band',
   surface: 'terminal',
   component: 'Pane',
-  requestId: 'sdlc-phase',
+  requestId: 'sdlc-run',
   props: { title: 'SDLC', isFocused: true, bodyColumns: 80, placement: 'dock', scroll: { offset: 0, bodyRows: 20 }, view: {} },
 } as const
 
@@ -52,7 +52,7 @@ async function openPhase($: Kit, key: string) {
 
 describe('phase pane', () => {
   test('running phase: agent, elapsed, the tail steps newest last, read with tail -c and never fs.read', async ($, on) => {
-    const { w } = setup(on, { viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
+    const { w } = setup(on, { panel: false, viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
     stubClassic(on)
     w.tails[DEV_TAIL] = ['ial line cut by tail', toolUse('Read', { file_path: '/work/a.ts' }), toolUse('Bash', { command: 'ls -la' })].join('\n')
     const pane = await openPhase($, 'phase-add-billing-development/backend')
@@ -65,7 +65,7 @@ describe('phase pane', () => {
   })
 
   test('while open and running, the tick refreshes the tail; once closed it stops tailing', async ($, on) => {
-    const { w, clock } = setup(on, { viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
+    const { w, clock } = setup(on, { panel: false, viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
     stubClassic(on)
     w.tails[DEV_TAIL] = toolUse('Read', { file_path: '/work/a.ts' })
     const pane = await openPhase($, 'phase-add-billing-development/backend')
@@ -80,7 +80,7 @@ describe('phase pane', () => {
   })
 
   test('when the run ends without telemetry, the pane says run ended and stops tailing', async ($, on) => {
-    const { w, clock } = setup(on, { viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
+    const { w, clock } = setup(on, { panel: false, viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
     stubClassic(on)
     w.tails[DEV_TAIL] = toolUse('Read', { file_path: '/work/a.ts' })
     const pane = await openPhase($, 'phase-add-billing-development/backend')
@@ -95,7 +95,7 @@ describe('phase pane', () => {
   })
 
   test('picking another phase while the pane is open redraws its body', async ($, on) => {
-    setup(on, { viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
+    setup(on, { panel: false, viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
     stubClassic(on)
     const band = await start($)
     await prompt($)
@@ -108,7 +108,7 @@ describe('phase pane', () => {
 
   test('finished phase: status, duration, cost, the deliverable path and Copy path', async ($, on) => {
     const done = devDispatch({ status: 'completed', cost_usd: 1.25, started_at: '2026-12-15T10:05:00Z', completed_at: '2026-12-15T10:20:00Z' })
-    const { w } = setup(on, { viewDeny: 'not in the tasks list',
+    const { w } = setup(on, { panel: false, viewDeny: 'not in the tasks list',
       files: { [RUN]: runJson({}, { 'development/backend': 'completed', 'development/frontend': 'running' }) },
       usage: usage([done]),
       dirs: { [PLANS]: ['01-business-analysis.md', '02-development-plan-frontend.md', '02-development-plan-backend.md', '_usage.jsonl'] },
@@ -123,14 +123,14 @@ describe('phase pane', () => {
   })
 
   test('pending phase: not started', async ($, on) => {
-    setup(on, { viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
+    setup(on, { panel: false, viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
     stubClassic(on)
     const pane = await openPhase($, 'phase-add-billing-qa')
     expect(await pane.find(text('not started'))).toBeDefined()
   })
 
   test('another requestId goes to next(e)', async ($, on) => {
-    setup(on, { viewDeny: 'not in the tasks list' })
+    setup(on, { panel: false, viewDeny: 'not in the tasks list' })
     on('ui.render', ($, e) => {
       const { Text } = $.ui.resolve(e)
       return <Text>engine</Text>
@@ -146,7 +146,7 @@ describe('batch task pane', () => {
 
   test('a finished phase of a batch task uses that worktree root for the deliverable', async ($, on) => {
     const done = devDispatch({ status: 'completed', cost_usd: 2, started_at: '2026-12-15T10:00:00Z', completed_at: '2026-12-15T11:02:00Z' })
-    const { w } = setup(on, { viewDeny: 'not in the tasks list',
+    const { w } = setup(on, { panel: false, viewDeny: 'not in the tasks list',
       git: ok(porcelain(1)),
       files: { '/wt/t1/.claude/.sdlc-run-active.json': runJson({ task_slug: 'task-1' }, { 'development/backend': 'completed', 'development/frontend': 'running' }) },
       usage: usage([done]),
@@ -161,7 +161,7 @@ describe('batch task pane', () => {
   })
 
   test("a running phase of a batch task tails the nested agent's transcript under the main session", async ($, on) => {
-    const { w } = setup(on, { viewDeny: 'not in the tasks list',
+    const { w } = setup(on, { panel: false, viewDeny: 'not in the tasks list',
       git: ok(porcelain(1)),
       files: { '/wt/t1/.claude/.sdlc-run-active.json': runJson({ task_slug: 'task-1' }, { 'development/backend': 'running' }) },
       usage: usage([devDispatch()]),
@@ -176,7 +176,7 @@ describe('batch task pane', () => {
   test('a batch task whose run file goes: its open pane says run ended and stops tailing', async ($, on) => {
     const files: Record<string, string> = {}
     for (let i = 1; i <= 2; i++) files[`/wt/t${i}/.claude/.sdlc-run-active.json`] = runJson({ task_slug: `task-${i}` }, { 'development/backend': 'running' })
-    const { w, clock } = setup(on, { viewDeny: 'not in the tasks list', files, git: ok(porcelain(2)), usage: usage([devDispatch()]) })
+    const { w, clock } = setup(on, { panel: false, viewDeny: 'not in the tasks list', files, git: ok(porcelain(2)), usage: usage([devDispatch()]) })
     stubClassic(on)
     w.tails[DEV_TAIL] = toolUse('Read', { file_path: '/wt/t1/a.ts' })
     const pane = await openPhase($, 'phase-task-1-development/backend')
@@ -190,23 +190,26 @@ describe('batch task pane', () => {
     expect(await pane.find(text('run ended'))).toBeDefined()
   })
 
-  test('+N more opens a pane listing every task with its phases', async ($, on) => {
+  test('+N more opens the run panel listing every task; a phase there drills in and ← run comes back', async ($, on) => {
     const files: Record<string, string> = {}
     for (let i = 1; i <= 5; i++) files[`/wt/t${i}/.claude/.sdlc-run-active.json`] = runJson({ task_slug: `task-${i}` }, { 'development/backend': 'running' })
-    const { w } = setup(on, { viewDeny: 'not in the tasks list', files, git: ok(porcelain(5)), usage: usage([devDispatch()]) })
+    const { w } = setup(on, { panel: false, viewDeny: 'not in the tasks list', files, git: ok(porcelain(5)), usage: usage([devDispatch()]) })
     const band = await start($)
     await band.press({ key: 'more' })
-    expect(w.opened).toEqual([{ id: 'sdlc-batch', title: 'SDLC batch', focus: true, closeOnEscape: true }])
-    const pane = await $.ui.mount({ ...PANE, requestId: 'sdlc-batch' } as never)
+    expect(w.opened).toEqual([{ id: 'sdlc-run', title: 'SDLC run', columns: 44 }])
+    const pane = await $.ui.mount(PANE as never)
     for (let i = 1; i <= 5; i++) expect(await pane.find(text(`task-${i}`))).toBeDefined()
     await pane.press({ key: 'phase-task-5-development/backend' })
-    expect(w.opened).toContainEqual({ id: 'sdlc-phase', title: 'SDLC · Dev/backend', focus: true, closeOnEscape: true })
+    expect(w.opened).toHaveLength(1)
+    expect(await pane.find(text(/running/))).toBeDefined()
+    await pane.press({ key: 'back' })
+    expect(await pane.find(text('task-1'))).toBeDefined()
   })
 })
 
 describe('done row', () => {
   test('keeps phase buttons from _telemetry.json; one opens the finished view', async ($, on) => {
-    const { w, clock } = setup(on, { viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
+    const { w, clock } = setup(on, { panel: false, viewDeny: 'not in the tasks list', files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: usage([devDispatch()]) })
     stubClassic(on)
     const band = await start($)
     delete w.files[RUN]

@@ -88,7 +88,7 @@ describe('resume', () => {
 
 describe('running', () => {
   test('one row with slug, branch, phase markers, cost and cap, then the waiting reason', async ($, on) => {
-    setup(on, { files: { [RUN]: runJson() } })
+    setup(on, { panel: false, files: { [RUN]: runJson() } })
     const ui = await start($)
     expect(await ui.find(text('SDLC · add-billing · feat/add-billing'))).toBeDefined()
     const labels = await Promise.all(
@@ -114,7 +114,7 @@ describe('running', () => {
     ['prints no JSON', ok('not json')],
   ] as const) {
     test(`usage-report.sh ${name}: phases are still drawn, cost is —`, async ($, on) => {
-      const { w } = setup(on, { files: { [RUN]: runJson() }, usage })
+      const { w } = setup(on, { panel: false, files: { [RUN]: runJson() }, usage })
       const ui = await start($)
       expect(w.argv).toContainEqual(['bash', '/plug/scripts/usage-report.sh', 'add-billing', '--project-root', ROOT])
       expect((await ui.find({ key: 'phase-add-billing-business_analysis' }))?.props?.label).toBe('✓BA')
@@ -123,7 +123,7 @@ describe('running', () => {
   }
 
   test('a truncated state file after a good render draws the previous view, without throwing', async ($, on) => {
-    const { w, clock } = setup(on, { files: { [RUN]: runJson() } })
+    const { w, clock } = setup(on, { panel: false, files: { [RUN]: runJson() } })
     const ui = await start($)
     w.files[RUN] = runJson().slice(0, 40)
     await clock.advance(2000)
@@ -132,7 +132,7 @@ describe('running', () => {
   })
 
   test('turn end and subagent stop redraw without waiting for the tick', async ($, on) => {
-    const { w } = setup(on, { files: { [RUN]: runJson() } })
+    const { w } = setup(on, { panel: false, files: { [RUN]: runJson() } })
     on('turn.complete', () => ({ text: '' }))
     on('classic.SubagentStop', () => ({}) as never)
     const ui = await start($)
@@ -145,10 +145,10 @@ describe('running', () => {
   })
 
   test('a phase marker opens the phase pane', async ($, on) => {
-    const { w } = setup(on, { files: { [RUN]: runJson() } })
+    const { w } = setup(on, { panel: false, files: { [RUN]: runJson() } })
     const ui = await start($)
     await ui.press({ key: 'phase-add-billing-development/backend' })
-    expect(w.opened).toEqual([{ id: 'sdlc-phase', title: 'SDLC · Dev/backend', focus: true, closeOnEscape: true }])
+    expect(w.opened).toEqual([{ id: 'sdlc-run', title: 'SDLC run', columns: 44 }])
   })
 
   test('a running phase shows its subagent in the main view; a refused view falls back to the pane', async ($, on) => {
@@ -156,7 +156,7 @@ describe('running', () => {
       dispatches: [{ agent_id: 'a7', agent_type: 'developer', phase: 'development', aspect: 'backend', status: 'running', cost_usd: null }],
       total_cost_usd: 0,
     })
-    const { w } = setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: ok(usage) })
+    const { w } = setup(on, { panel: false, files: { [RUN]: runJson({}, { 'development/backend': 'running' }) }, usage: ok(usage) })
     const ui = await start($)
     await ui.press({ key: 'phase-add-billing-development/backend' })
     expect(w.views).toEqual([{ agentId: 'a7' }])
@@ -233,7 +233,7 @@ describe('aborted', () => {
 
 describe('brief interview', () => {
   test('a run file written before the interview shows every phase and the wait, from the first second', async ($, on) => {
-    setup(on, { files: { [RUN]: runJson({ awaiting: 'brief' }, { business_analysis: 'pending' }) } })
+    setup(on, { panel: false, files: { [RUN]: runJson({ awaiting: 'brief' }, { business_analysis: 'pending' }) } })
     const ui = await start($)
     expect(await ui.find(text('SDLC · add-billing · feat/add-billing'))).toBeDefined()
     expect(await ui.find(text('⏸ brief interview — reply in chat'))).toBeDefined()
@@ -244,7 +244,7 @@ describe('brief interview', () => {
 describe('cost cap', () => {
   test('the cost-cap prompt shows the running row with ⏸ on the next phase and its reason, never Resume; one toast', async ($, on) => {
     const capped = { 'development/backend': 'completed', 'development/frontend': 'pending' }
-    const { w, clock } = setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'running' }) } })
+    const { w, clock } = setup(on, { panel: false, files: { [RUN]: runJson({}, { 'development/backend': 'running' }) } })
     const ui = await start($)
     w.files[RUN] = runJson({ awaiting: 'cost_cap' }, capped)
     await clock.advance(2000)
@@ -263,7 +263,7 @@ describe('cost cap', () => {
 
 describe('between phases', () => {
   test('while the session works, a run with nothing dispatched yet shows as running, not Resume', async ($, on) => {
-    setup(on, { files: { [RUN]: runJson({}, { 'development/backend': 'pending' }) } })
+    setup(on, { panel: false, files: { [RUN]: runJson({}, { 'development/backend': 'pending' }) } })
     await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
     const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, isWorking: true } } as never)
     expect(await ui.find(text('SDLC · add-billing · feat/add-billing'))).toBeDefined()
@@ -279,7 +279,7 @@ describe('batch', () => {
   test('five fresh worktree runs: header, four task rows, +1 more', async ($, on) => {
     const files: Record<string, string> = {}
     for (let i = 1; i <= 5; i++) files[`/wt/t${i}/.claude/.sdlc-run-active.json`] = runJson({ task_slug: `task-${i}` }, { 'development/backend': 'running' })
-    const { w } = setup(on, { files, git: ok(porcelain(5)), usage: ok(usageJson(0.5)) })
+    const { w } = setup(on, { panel: false, files, git: ok(porcelain(5)), usage: ok(usageJson(0.5)) })
     const ui = await start($)
     expect(w.argv).toContainEqual(['git', '-C', ROOT, 'worktree', 'list', '--porcelain'])
     expect(await ui.find(text('SDLC batch · 5 tasks · $2.50'))).toBeDefined()
@@ -420,7 +420,7 @@ describe('hide flag and stacking', () => {
 
 describe('starting', () => {
   test('Start sends the trimmed task, clears the field and shows the task until the run file appears', async ($, on) => {
-    const { w } = setup(on)
+    const { w } = setup(on, { panel: false })
     on('turn.complete', () => ({ text: '' }))
     const ui = await start($)
     await ui.input({ key: 'task', text: '  add billing  ' })

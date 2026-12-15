@@ -6,6 +6,8 @@ import {
   deliverable,
   flagFile,
   flagMode,
+  panelFile,
+  panelOn,
   type BandMode,
   type Finished,
   parseBatchSummary,
@@ -35,6 +37,8 @@ import {
   isActive,
   markerText,
   moreText,
+  phaseLine,
+  progressText,
   resumeText,
   startingText,
   collapsedText,
@@ -97,6 +101,10 @@ async function bandFlag($: Engine): Promise<string> {
   return flagFile(await $.env.get('CLAUDE_CONFIG_DIR').catch(() => undefined), await home($))
 }
 
+async function panelEnabled($: Engine): Promise<boolean> {
+  return panelOn(await readOrNull(panelFile(await $.env.get('CLAUDE_CONFIG_DIR').catch(() => undefined), await home($)), $))
+}
+
 async function bandMode($: Engine): Promise<BandMode> {
   return flagMode(await readOrNull(await bandFlag($), $))
 }
@@ -152,9 +160,10 @@ async function readDeliverable($: Engine, root: string, slug: string, key: strin
 
 type OpenPhase = { root: string; slug: string; row: PhaseRow }
 
-const PANE = 'sdlc-phase'
+const PANE = 'sdlc-run'
+const PANE_COLUMNS = 44
 const STARTING_TTL_MS = 6 * 60 * 60 * 1000
-const BATCH_PANE = 'sdlc-batch'
+const STEPS_SHOWN = 3
 const TICK_MS = 2000
 const IDLE_DISCOVERY_EVERY = 5
 
@@ -169,6 +178,8 @@ const state = {
   inFlight: null as Promise<void> | null,
   again: false,
   openPhase: null as OpenPhase | null,
+  panel: true,
+  panelFor: null as string | null,
   batchTasks: [] as Task[],
   mode: null as BandMode | null,
   draft: '',
@@ -261,6 +272,7 @@ async function recompute($: Engine): Promise<void> {
     state.batchTasks = []
     return
   }
+  state.panel = await panelEnabled($)
   const next = await computeView($).catch(() => null)
   if (next === null) return
   for (const snap of [...snapshots(next), ...(await endedBatchTasks($, next))]) {
@@ -270,8 +282,8 @@ async function recompute($: Engine): Promise<void> {
   }
   state.view = next
   const drawn = JSON.stringify(next)
-  // A running phase's steps live in its transcript, not in the view: an open pane on it redraws every tick.
-  const live = state.openPhase !== null && currentRow(state.openPhase)?.status === 'running' && (await phasePaneShown($))
+  // A running phase's steps live in its transcript, not in the view: a shown panel redraws every tick while one runs.
+  const live = viewTasks(next).some((t) => t.rows.some((r) => r.status === 'running')) && (await paneShown($))
   if (drawn !== state.drawn || live) {
     state.drawn = drawn
     $.ui.invalidate('ui.render')
@@ -318,30 +330,54 @@ function clearStarting($: Engine): Promise<void> {
   return Promise.resolve($.ui.invalidate('ui.render')).then(() => undefined, () => undefined)
 }
 
-function openPhase($: Engine, t: Task, row: PhaseRow): Promise<unknown> {
-  state.openPhase = { root: t.root, slug: t.slug, row }
+function openPanel($: Engine): Promise<unknown> {
   return $.ui
-    .open({ id: PANE, title: `SDLC · ${row.label}`, focus: true, closeOnEscape: true })
+    .open({ id: PANE, title: 'SDLC run', columns: PANE_COLUMNS })
     .then(() => $.ui.invalidate('ui.render'))
     .catch(() => undefined)
 }
 
-// A running phase opens its subagent's live transcript in the main view; any other phase, or a view the host refuses, the phase pane.
+function closePanel($: Engine): Promise<unknown> {
+  state.openPhase = null
+  return $.ui.close({ id: PANE }).catch(() => undefined)
+}
+
+function showPhase($: Engine, open: OpenPhase | null): Promise<unknown> {
+  state.openPhase = open
+  return Promise.resolve($.ui.invalidate('ui.render')).catch(() => undefined)
+}
+
+const phaseOf = (t: Task, row: PhaseRow): OpenPhase => ({ root: t.root, slug: t.slug, row })
+
+function showAgent($: Engine, agentId: string): Promise<unknown> {
+  return $.ui.view({ agentId }).catch(() => undefined)
+}
+
+// With the panel off, the band's phase markers keep the old way in: a running phase opens its subagent, any other phase (or a refused view) the panel on that phase.
 async function pressPhase($: Engine, t: Task, row: PhaseRow): Promise<unknown> {
   if (row.status === 'running' && row.agentId !== null) {
     const shown = await $.ui.view({ agentId: row.agentId }).catch(() => ({ deny: 'failed' }))
     if (shown.deny === undefined) return
   }
-  return openPhase($, t, row)
+  await showPhase($, phaseOf(t, row))
+  return openPanel($)
 }
 
-async function phasePaneShown($: Engine): Promise<boolean> {
+async function paneShown($: Engine): Promise<boolean> {
   const panes = await $.ui.panes().catch(() => [])
   return panes.some((p) => p.id === PANE && p.isShown)
 }
 
-function openBatch($: Engine): Promise<unknown> {
-  return $.ui.open({ id: BATCH_PANE, title: 'SDLC batch', focus: true, closeOnEscape: true }).catch(() => undefined)
+const panelKey = (view: View): string | null => (view.kind === 'running' ? `run:${view.task.slug}` : view.kind === 'batch' ? 'batch' : null)
+
+// A run opens the panel once on its own, and only where it docks beside the transcript: closed, it stays closed until the run ends.
+function autoOpen($: Engine, view: View, docks: boolean): void {
+  const key = panelKey(view)
+  // Between two phases a run reads as idle with a resume: only a run that is over lets the next one open the panel again.
+  if (key === null && !(view.kind === 'idle' && view.resume !== null)) state.panelFor = null
+  if (!state.panel || !docks || key === null || key === state.panelFor) return
+  state.panelFor = key
+  void openPanel($)
 }
 
 async function dismiss($: Engine, key: 'dismissed' | 'dismissedBatch', value: string): Promise<void> {
@@ -401,17 +437,53 @@ async function phaseBody($: Engine, ui: Kit, open: OpenPhase) {
   )
 }
 
-function phaseButtons($: Engine, ui: Kit, t: Task) {
+function phaseButtons($: Engine, ui: Kit, t: Task, inPanel = false) {
   const { Button } = ui
-  return t.rows.map((r) => <Button key={`phase-${t.slug}-${r.key}`} plain label={markerText(r)} onPress={() => pressPhase($, t, r)} />)
+  return t.rows.map((r) => (
+    <Button key={`phase-${t.slug}-${r.key}`} plain label={markerText(r)} onPress={() => (inPanel ? showPhase($, phaseOf(t, r)) : pressPhase($, t, r))} />
+  ))
 }
 
-function taskRow($: Engine, ui: Kit, t: Task, title: string) {
+// The panel's view of one run: header, what waits on you, then one line per phase; the running one with its agent and latest steps.
+async function taskPanel($: Engine, ui: Kit, t: Task, title: string) {
+  const { Box, Text, Button } = ui
+  const now = await $.clock.now().catch(() => Date.now())
+  const phases = await Promise.all(
+    t.rows.map(async (r) => {
+      const line = <Button key={`phase-${t.slug}-${r.key}`} plain label={phaseLine(r, now)} onPress={() => showPhase($, phaseOf(t, r))} />
+      if (r.status !== 'running') return line
+      const steps = (await liveSteps($, r.agentId)).slice(-STEPS_SHOWN)
+      return (
+        <Box key={`live-${t.slug}-${r.key}`} flexDirection="column">
+          {line}
+          <Box flexDirection="column" paddingLeft={2}>
+            <Text dimColor>{r.agentType ?? 'agent'}</Text>
+            {steps.map((s) => (
+              <Text dimColor wrap="truncate-end">{`› ${s}`}</Text>
+            ))}
+            {r.agentId !== null && <Button key={`agent-${t.slug}-${r.key}`} plain label="◉ subagent" onPress={() => showAgent($, r.agentId ?? '')} />}
+          </Box>
+        </Box>
+      )
+    }),
+  )
+  return (
+    <Box key={`panel-${t.slug}`} flexDirection="column">
+      <Text bold wrap="truncate-end">{title}</Text>
+      {t.branch !== '' && <Text dimColor wrap="truncate-end">{t.branch}</Text>}
+      <Text color={costColor(t)}>{costText(t)}</Text>
+      {t.waiting !== null && <Text color="warning">{`⏸ ${t.waiting}`}</Text>}
+      {phases}
+    </Box>
+  )
+}
+
+function taskRow($: Engine, ui: Kit, t: Task, title: string, inPanel = false) {
   const { Box, Text } = ui
   return (
     <Box key={`task-${t.slug}`} flexDirection="row" gap={1} flexWrap="wrap">
       <Text bold>{title}</Text>
-      {phaseButtons($, ui, t)}
+      {phaseButtons($, ui, t, inPanel)}
       <Text color={costColor(t)}>{costText(t)}</Text>
       {t.waiting !== null && <Text color="warning">{`⏸ ${t.waiting}`}</Text>}
     </Box>
@@ -480,17 +552,38 @@ export const register: Register = (on) => {
       const ui = $.ui.resolve(e)
       const { Box, Text, Button, Input } = ui
 
+      autoOpen($, view, e.viewport?.isFullscreen === true)
+      const panelButton = <Button key="panel" plain label="⇥ panel" onPress={() => openPanel($)} />
       const closeRow = (label: string, onPress: () => Promise<void>, phases?: Task) => (
         <Box flexDirection="row" gap={2}>
           <Text>{label}</Text>
-          {phases !== undefined && phaseButtons($, ui, phases)}
+          {phases !== undefined && (state.panel ? panelButton : phaseButtons($, ui, phases))}
           <Button key="dismiss" plain label="×" onPress={onPress} />
         </Box>
       )
 
       const starting = state.starting !== null && Date.now() - state.starting.at < STARTING_TTL_MS
       let mine
-      if (view.kind === 'running') {
+      if (view.kind === 'running' && state.panel) {
+        const t = view.task
+        mine = (
+          <Box flexDirection="row" gap={2} flexWrap="wrap">
+            <Text bold>{`SDLC · ${t.slug}`}</Text>
+            <Text>{progressText(t)}</Text>
+            <Text color={costColor(t)}>{costText(t)}</Text>
+            {t.waiting !== null && <Text color="warning">{`⏸ ${t.waiting}`}</Text>}
+            {panelButton}
+          </Box>
+        )
+      } else if (view.kind === 'batch' && state.panel) {
+        mine = (
+          <Box flexDirection="row" gap={2}>
+            <Text bold>{batchHeader(view.tasks)}</Text>
+            {view.tasks.some((t) => t.waiting !== null) && <Text color="warning">⏸ reply in chat</Text>}
+            {panelButton}
+          </Box>
+        )
+      } else if (view.kind === 'running') {
         const t = view.task
         mine = taskRow($, ui, t, `SDLC · ${t.slug} · ${t.branch}`)
       } else if (view.kind === 'batch') {
@@ -499,7 +592,7 @@ export const register: Register = (on) => {
           <Box flexDirection="column">
             <Text bold>{batchHeader(view.tasks)}</Text>
             {view.tasks.slice(0, MAX_BATCH_ROWS).map((t) => taskRow($, ui, t, t.slug))}
-            {more !== null && <Button key="more" plain label={more} onPress={() => openBatch($)} />}
+            {more !== null && <Button key="more" plain label={more} onPress={() => openPanel($)} />}
           </Box>
         )
       } else if (view.kind === 'batchDone') {
@@ -590,19 +683,48 @@ export const register: Register = (on) => {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const ui = $.ui.resolve(e)
-    const { Text } = ui
-    return state.openPhase === null ? <Text dimColor>Pick a phase in the SDLC band.</Text> : phaseBody($, ui, state.openPhase)
-  }).catch(($, e, next) => next(e))
-
-  on('ui.render', { component: 'Pane', requestId: BATCH_PANE }, async ($, e) => {
-    const ui = $.ui.resolve(e)
-    const { Box, Text } = ui
-    const tasks = state.view?.kind === 'batch' ? state.view.tasks : []
-    if (tasks.length === 0) return <Text dimColor>No batch running.</Text>
+    const { Box, Text, Button } = ui
+    const view = state.view ?? IDLE
+    // Minimized on the desktop app, the panel is a glance that clicks may not reach.
+    if (e.props.placement === 'widget') return <Text bold>{collapsedText(view, state.starting !== null, false)}</Text>
+    const close = <Button key="close-panel" plain label="– collapse" onPress={() => closePanel($)} />
+    const open = state.openPhase
+    if (open !== null) {
+      return (
+        <Box flexDirection="column">
+          <Box flexDirection="row" gap={2}>
+            <Button key="back" plain label="← run" onPress={() => showPhase($, null)} />
+            <Text bold>{open.row.label}</Text>
+          </Box>
+          {await phaseBody($, ui, open)}
+          {close}
+        </Box>
+      )
+    }
+    let body
+    if (view.kind === 'batch') {
+      body = (
+        <Box flexDirection="column">
+          <Text bold>{batchHeader(view.tasks)}</Text>
+          {view.tasks.map((t) => taskRow($, ui, t, t.slug, true))}
+        </Box>
+      )
+    } else if (view.kind === 'finished') {
+      const t = viewTasks(view)[0]
+      body = t === undefined ? null : await taskPanel($, ui, t, finishedText(view.slug, view.costUsd, view.prUrl, view.abortedAt))
+    } else if (view.kind === 'running') {
+      body = await taskPanel($, ui, view.task, view.task.slug)
+    } else if (view.kind === 'idle' && view.resume !== null) {
+      body = await taskPanel($, ui, view.resume, `${view.resume.slug} · paused`)
+    } else if (view.kind === 'batchDone') {
+      body = <Text>{batchDoneText(view.summary)}</Text>
+    } else {
+      body = <Text dimColor>No SDLC run. Start one from the band.</Text>
+    }
     return (
       <Box flexDirection="column">
-        <Text bold>{batchHeader(tasks)}</Text>
-        {tasks.map((t) => taskRow($, ui, t, t.slug))}
+        {body}
+        {close}
       </Box>
     )
   }).catch(($, e, next) => next(e))

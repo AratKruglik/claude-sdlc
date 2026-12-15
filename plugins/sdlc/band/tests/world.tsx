@@ -56,6 +56,8 @@ export type World = {
   panes: string[]
   tails: Record<string, string>
   copies: unknown[]
+  panel: boolean
+  closed: string[]
 }
 
 export function setup(on: Parameters<Parameters<typeof test>[1]>[1], init: Partial<World> = {}) {
@@ -75,6 +77,8 @@ export function setup(on: Parameters<Parameters<typeof test>[1]>[1], init: Parti
     panes: [],
     tails: {},
     copies: [],
+    panel: true,
+    closed: [],
     ...init,
   }
   const clock = mock.clock(on, { now: NOW })
@@ -82,6 +86,7 @@ export function setup(on: Parameters<Parameters<typeof test>[1]>[1], init: Parti
   on('env.get', ($, e) => ({ value: w.env[e.name] }))
   on('fs.read', ($, e) => {
     w.reads.push(e.path)
+    if (e.path.endsWith('/.sdlc-band-panel')) return w.panel ? ({ deny: 'ENOENT' } as never) : { value: 'off\n' }
     const hit = Object.keys(w.files).find((p) => e.path.endsWith(p))
     return hit === undefined ? ({ deny: 'ENOENT' } as never) : { value: w.files[hit] as string }
   })
@@ -122,6 +127,11 @@ export function setup(on: Parameters<Parameters<typeof test>[1]>[1], init: Parti
     if (!w.panes.includes(e.id)) w.panes.push(e.id)
     return { value: { isPlaced: true } } as never
   })
+  on('ui.close', ($, e) => {
+    w.closed.push(e.id)
+    w.panes = w.panes.filter((id) => id !== e.id)
+    return { value: undefined } as never
+  })
   on('ui.panes', () => ({ value: w.panes.map((id) => ({ id, title: id, isShown: true, isFocused: false, isPlaced: true })) }) as never)
   on('ui.copy', ($, e) => {
     w.copies.push(e)
@@ -137,3 +147,11 @@ export async function start($: Parameters<Parameters<typeof test>[1]>[0]) {
 }
 
 export const text = (pattern: RegExp | string) => ({ type: 'Text', text: pattern }) as const
+
+export const PANEL = {
+  plugin: 'band',
+  surface: 'terminal',
+  component: 'Pane',
+  requestId: 'sdlc-run',
+  props: { title: 'SDLC run', isFocused: false, bodyColumns: 44, placement: 'dock', scroll: { offset: 0, bodyRows: 30 }, view: {} },
+} as const

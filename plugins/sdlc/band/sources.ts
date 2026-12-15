@@ -59,6 +59,10 @@ export const flagMode = (text: string | null): BandMode => {
 export const flagFile = (configDir: string | undefined, home: string | undefined): string =>
   `${configDir || `${home}/.claude`}/.sdlc-band`
 
+export const panelFile = (configDir: string | undefined, home: string | undefined): string => `${flagFile(configDir, home)}-panel`
+
+export const panelOn = (text: string | null): boolean => text?.trim() !== 'off'
+
 export const preflightFiles = (pluginData: string | undefined, home: string | undefined): string[] => [
   ...(pluginData ? [`${pluginData}/deps-preflight.json`] : []),
   `${home}/.claude/.sdlc-deps-preflight.json`,
