@@ -13,7 +13,7 @@ STALE_AFTER_SECONDS=21600
 root="."
 while [ $# -gt 0 ]; do
     case "$1" in
-        --project-root) root="${2:-}"; shift 2 ;;
+        --project-root) [ $# -ge 2 ] || { echo "usage: run-status.sh [--project-root DIR]" >&2; exit 2; }; root="$2"; shift 2 ;;
         -h|--help)      echo "usage: run-status.sh [--project-root DIR]"; exit 0 ;;
         *)              echo "usage: run-status.sh [--project-root DIR]" >&2; exit 2 ;;
     esac
@@ -55,7 +55,7 @@ def phase_label:
     | ({business_analysis: "BA", development: "Dev", database: "DB", qa: "QA", security: "Sec", documentation: "Docs"}[$p[0]] // $p[0]) as $n
     | if ($p | length) > 1 then $n + "/" + $p[1] else $n end;
 
-($run.phase_status // {}) as $status
+($run.phase_status | if type == "object" then . else {} end) as $status
 | ([$usage.dispatches[]? | select(.nested != true)]) as $dispatches
 | ([$run.resolved_phases[]? | if type == "array" then .[] else . end | select(type == "string")]) as $names
 | ([$names[] as $n | ([$status | keys[] | select(startswith($n + "/"))]) as $aspects

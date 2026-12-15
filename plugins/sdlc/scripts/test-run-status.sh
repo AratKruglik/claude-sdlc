@@ -99,12 +99,31 @@ OUT=$(bash "$STATUS" --project-root "$PROJ")
 assert_contains "case3 cost cap reason" "cost cap reached — reply in chat" "$OUT"
 assert_contains "case3 stale note" "stale" "$OUT"
 
-# ── Case 4: usage-report cannot run (no usage log is fine; broken report prints a dash) ──
+# ── Case 4: no usage log prints $0.00; a failing usage-report prints a lone dash ──
 fresh nolog
 write_run "$PROJ" "$(iso_ago_hours 0)"
 OUT=$(bash "$STATUS" --project-root "$PROJ")
 assert_contains "case4 header without usage" "SDLC · add-billing" "$OUT"
 assert_contains "case4 phases without usage" "✓ BA" "$OUT"
+assert_contains "case4 empty log costs zero" '$0.00' "$OUT"
+
+SHIM_DIR="${TMP_ROOT}/shim"; mkdir -p "$SHIM_DIR"
+cp "$STATUS" "$SHIM_DIR/run-status.sh"
+printf '#!/usr/bin/env bash\nexit 3\n' > "$SHIM_DIR/usage-report.sh"
+OUT=$(bash "$SHIM_DIR/run-status.sh" --project-root "$PROJ")
+assert_eq "case4 failing usage-report prints a dash line" "1" "$(printf '%s\n' "$OUT" | grep -cx '—')"
+assert_contains "case4 phases survive usage failure" "✓ BA" "$OUT"
+
+# ── Case 4b: a running dispatch over a pending phase shows the running marker ──
+fresh running
+write_run "$PROJ" "$(iso_ago_hours 0)" '{"phase_status": {"qa": "pending"}, "resolved_phases": [["qa"]]}'
+mkdir -p "$PROJ/docs/plans/add-billing"
+cat > "$PROJ/docs/plans/add-billing/_usage.jsonl" <<'LOG'
+{"event":"pending","ts":"2026-01-01T00:00:00Z","agent_type":"qa-engineer","description":"Phase 3/4: qa","phase":"qa","aspect":null,"pass":null}
+{"event":"start","ts":"2026-01-01T00:00:01Z","agent_id":"q1","agent_type":"qa-engineer"}
+LOG
+assert_contains "case4b running dispatch marker" "▶ QA" "$(bash "$STATUS" --project-root "$PROJ")"
+
 
 # ── Case 5: no run / unreadable state ──
 fresh norun
@@ -115,6 +134,17 @@ printf '{"schema_version": 2, "task_sl' > "$PROJ/.claude/.sdlc-run-active.json"
 assert_eq "case5 truncated JSON" "SDLC: no active run" "$(bash "$STATUS" --project-root "$PROJ")"
 printf '{"schema_version": 1, "task_slug": "old"}\n' > "$PROJ/.claude/.sdlc-run-active.json"
 assert_eq "case5 pre-2.0 state" "SDLC: no active run" "$(bash "$STATUS" --project-root "$PROJ")"
+printf '{"schema_version": 2, "task_slug": "odd", "resolved_phases": [["qa"]], "phase_status": [1]}\n' > "$PROJ/.claude/.sdlc-run-active.json"
+OUT=$(bash "$STATUS" --project-root "$PROJ" 2>&1); rc=$?
+assert_eq "case5 non-object phase_status exit 0" "0" "$rc"
+assert_contains "case5 non-object phase_status still renders" "· QA" "$OUT"
+
+# ── Case 6: a trailing --project-root without a value fails fast instead of looping ──
+if command -v timeout >/dev/null 2>&1; then
+    timeout 5 bash "$STATUS" --project-root >/dev/null 2>&1; rc=$?
+    assert_eq "case6 dangling --project-root exits 2" "2" "$rc"
+fi
+
 
 echo
 printf 'passed: %d  failed: %d\n' "$pass_count" "$fail_count"
