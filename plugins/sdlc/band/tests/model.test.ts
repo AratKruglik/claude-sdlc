@@ -167,7 +167,7 @@ describe('parseUsage', () => {
 
 describe('costLevel', () => {
   test('warns from 80% of the cap', () => {
-    expect(costLevel(3.99, 5)).toBe('warn')
+    expect(costLevel(3.99, 5)).toBe('ok')
     expect(costLevel(4.0, 5)).toBe('warn')
     expect(costLevel(3.9, 5)).toBe('ok')
   })
@@ -191,6 +191,10 @@ describe('waitingReason', () => {
     expect(waitingReason(run({ phase_status: { qa: 'pending' }, awaiting: 'cost_cap' }))).toBe(
       'cost cap reached — reply in chat',
     )
+  })
+
+  test('cost cap wins over a planned phase', () => {
+    expect(waitingReason(run({ awaiting: 'cost_cap' }))).toBe('cost cap reached — reply in chat')
   })
 
   test('otherwise null', () => {

@@ -43,7 +43,7 @@ export const MARKER: Record<PhaseStatus, string> = {
 }
 
 const STALE_AFTER_MS = 6 * 60 * 60 * 1000
-const WARN_PERCENT = 80
+const WARN_RATIO = 0.8
 
 const LABEL: Record<string, string> = {
   business_analysis: 'BA',
@@ -156,8 +156,7 @@ export function phaseRows(run: RunState, usage: Usage | null): PhaseRow[] {
 export function costLevel(totalUsd: number | null, capUsd: number | null): 'ok' | 'warn' | 'over' {
   if (totalUsd === null || capUsd === null || capUsd <= 0) return 'ok'
   if (totalUsd > capUsd) return 'over'
-  // whole percent, so the colour agrees with the percentage the band prints
-  return Math.round((totalUsd / capUsd) * 100) >= WARN_PERCENT ? 'warn' : 'ok'
+  return totalUsd >= capUsd * WARN_RATIO ? 'warn' : 'ok'
 }
 
 export function waitingReason(run: RunState): string | null {
