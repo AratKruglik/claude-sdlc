@@ -38,6 +38,10 @@ import {
   resumeText,
   startingText,
   collapsedText,
+  COMPOSER,
+  type Composer,
+  composerRows,
+  batchArgs,
   snapshots,
   toTask,
   usd,
@@ -168,6 +172,8 @@ const state = {
   batchTasks: [] as Task[],
   mode: null as BandMode | null,
   draft: '',
+  draftRows: 1,
+  composer: 'start' as Composer,
   starting: null as { task: string; at: number } | null,
   ticks: 0,
   batchRoots: [] as string[],
@@ -312,18 +318,21 @@ function clearStarting($: Engine): Promise<void> {
   return Promise.resolve($.ui.invalidate('ui.render')).then(() => undefined, () => undefined)
 }
 
-// Batch and Discover need text, so the button drafts the command in the prompt box; a surface with no box gets the bare command, which prints its usage.
-async function draftCommand($: Engine, command: string): Promise<unknown> {
-  const filled = await $.prompt.fill({ text: `/${command} ` }).catch(() => null)
-  return filled?.isFilled ? undefined : runCommand($, command)
-}
-
 function openPhase($: Engine, t: Task, row: PhaseRow): Promise<unknown> {
   state.openPhase = { root: t.root, slug: t.slug, row }
   return $.ui
     .open({ id: PANE, title: `SDLC · ${row.label}`, focus: true, closeOnEscape: true })
     .then(() => $.ui.invalidate('ui.render'))
     .catch(() => undefined)
+}
+
+// A running phase opens its subagent's live transcript in the main view; any other phase, or a view the host refuses, the phase pane.
+async function pressPhase($: Engine, t: Task, row: PhaseRow): Promise<unknown> {
+  if (row.status === 'running' && row.agentId !== null) {
+    const shown = await $.ui.view({ agentId: row.agentId }).catch(() => ({ deny: 'failed' }))
+    if (shown.deny === undefined) return
+  }
+  return openPhase($, t, row)
 }
 
 async function phasePaneShown($: Engine): Promise<boolean> {
@@ -394,7 +403,7 @@ async function phaseBody($: Engine, ui: Kit, open: OpenPhase) {
 
 function phaseButtons($: Engine, ui: Kit, t: Task) {
   const { Button } = ui
-  return t.rows.map((r) => <Button key={`phase-${t.slug}-${r.key}`} plain label={markerText(r)} onPress={() => openPhase($, t, r)} />)
+  return t.rows.map((r) => <Button key={`phase-${t.slug}-${r.key}`} plain label={markerText(r)} onPress={() => pressPhase($, t, r)} />)
 }
 
 function taskRow($: Engine, ui: Kit, t: Task, title: string) {
@@ -500,22 +509,48 @@ export const register: Register = (on) => {
       } else if (starting && state.starting !== null) {
         mine = closeRow(startingText(state.starting.task, e.props.isWorking), () => clearStarting($))
       } else {
-        const start = async (text: string) => {
-          const task = text.trim()
+        const columns = e.props.bodyColumns
+        const mode = COMPOSER[state.composer]
+        const type = (text: string) => {
+          state.draft = text
+          const rows = composerRows(text, columns)
+          if (rows !== state.draftRows) {
+            state.draftRows = rows
+            void $.ui.invalidate('ui.render')
+          }
+        }
+        const submit = async (text: string) => {
+          const composer = state.composer
+          const args = composer === 'batch' ? batchArgs(text) : text.trim()
           state.draft = ''
-          if (task === '') return void $.ui.invalidate('ui.render')
-          markStarting($, task)
-          await runCommand($, 'sdlc:start', task)
+          state.draftRows = 1
+          if (args === '') return void $.ui.invalidate('ui.render')
+          if (composer === 'start') markStarting($, args)
+          else void $.ui.invalidate('ui.render')
+          await runCommand($, COMPOSER[composer].command, args)
+        }
+        const pick = (composer: Composer) => {
+          state.composer = composer
+          return $.ui.invalidate('ui.render')
         }
         mine = (
           <Box flexDirection="column">
             <Box flexDirection="row" alignItems="center" gap={2}>
               <Text bold>SDLC</Text>
-              <Input key="start" label="▶ Start" placeholder="describe the task" value={state.draft} onInput={(text) => (state.draft = text)} onSubmit={start} />
-              <Button key="batch" plain label="⚡ Batch" onPress={() => draftCommand($, 'sdlc:batch')} />
-              <Button key="discover" plain label="💡 Discover" onPress={() => draftCommand($, 'sdlc:discover')} />
+              {(Object.keys(COMPOSER) as Composer[]).map((c) => (
+                <Button key={`mode-${c}`} plain={c === state.composer ? undefined : true} label={COMPOSER[c].label} onPress={() => pick(c)} />
+              ))}
               {view.missing && <Button key="doctor" plain label="⚠ missing dependencies" onPress={() => runCommand($, 'sdlc:doctor')} />}
             </Box>
+            <Input
+              key="task"
+              label={mode.label}
+              placeholder={mode.placeholder}
+              rows={state.draftRows}
+              value={state.draft}
+              onInput={type}
+              onSubmit={submit}
+            />
             {view.resume !== null && (
               <Button key="resume" plain label={resumeText(view.resume)} onPress={() => runCommand($, 'sdlc:start', '--resume')} />
             )}
@@ -523,16 +558,19 @@ export const register: Register = (on) => {
         )
       }
 
+      const back = e.props.view?.agentId !== undefined && <Button key="main" plain label="← main" onPress={() => $.ui.view({})} />
       mine =
         state.mode === 'min' ? (
           <Box flexDirection="row" gap={1}>
             <Text bold>{collapsedText(view, starting, e.props.isWorking)}</Text>
             <Button key="expand" plain label="[+]" onPress={() => setMode($, 'on')} />
+            {back}
           </Box>
         ) : (
           <Box flexDirection="row" gap={2} alignItems="flex-start">
             {mine}
             <Button key="collapse" plain label="[–]" onPress={() => setMode($, 'min')} />
+            {back}
           </Box>
         )
 

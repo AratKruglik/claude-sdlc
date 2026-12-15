@@ -8,7 +8,7 @@ export type RunState = {
   phases: string[]
   status: Record<string, string>
   capUsd: number | null
-  awaiting: 'cost_cap' | null
+  awaiting: 'cost_cap' | 'brief' | null
   stale: boolean
 }
 
@@ -100,7 +100,7 @@ export function parseRunState(text: string, nowMs: number): RunState | null {
     phases: expandPhases(raw.resolved_phases, status),
     status,
     capUsd: num(raw.max_total_cost_usd),
-    awaiting: raw.awaiting === 'cost_cap' ? 'cost_cap' : null,
+    awaiting: raw.awaiting === 'cost_cap' || raw.awaiting === 'brief' ? raw.awaiting : null,
     // shortcut: an unparsable updated_at gives NaN and the run never goes stale; the orchestrator always writes ISO times, so treat NaN as stale if hand-edited files show up.
     stale: nowMs - Date.parse(updatedAt) > STALE_AFTER_MS,
   }
@@ -192,6 +192,7 @@ export function costLevel(totalUsd: number | null, capUsd: number | null): 'ok' 
 
 export function waitingReason(run: RunState): string | null {
   if (run.awaiting === 'cost_cap') return 'cost cap reached — reply in chat'
+  if (run.awaiting === 'brief') return 'brief interview — reply in chat'
   if (Object.values(run.status).includes('planned')) return 'plan ready — reply in chat'
   return null
 }

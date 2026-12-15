@@ -136,3 +136,29 @@ export function collapsedText(view: View, starting: boolean, working: boolean): 
   if (starting) return working ? 'SDLC ▶ starting' : 'SDLC ⏸ reply in chat'
   return 'SDLC ▸'
 }
+
+export type Composer = 'start' | 'batch' | 'discover'
+
+export const COMPOSER: Record<Composer, { label: string; placeholder: string; command: string }> = {
+  start: { label: '▶ Start', placeholder: 'describe the task', command: 'sdlc:start' },
+  batch: { label: '⚡ Batch', placeholder: 'one task per line', command: 'sdlc:batch' },
+  discover: { label: '💡 Discover', placeholder: 'describe the service idea', command: 'sdlc:discover' },
+}
+
+const MAX_COMPOSER_ROWS = 6
+
+// The field grows with its text, wrapped lines counted, up to MAX_COMPOSER_ROWS; beyond that it scrolls.
+export function composerRows(text: string, columns: number): number {
+  const width = Math.max(20, columns - 4)
+  const rows = text.split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(line.length / width)), 0)
+  return Math.min(MAX_COMPOSER_ROWS, Math.max(1, rows))
+}
+
+// /sdlc:batch takes each task as one quoted argument; the field takes one task per line.
+export const batchArgs = (text: string): string =>
+  text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l !== '')
+    .map((l) => `"${l.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`)
+    .join(' ')
