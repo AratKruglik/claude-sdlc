@@ -1,0 +1,93 @@
+import { describe, expect, test } from 'claude-code/testing'
+
+import {
+  flagFile,
+  flagHidden,
+  parseTelemetry,
+  preflightFiles,
+  preflightMissing,
+  tailArgv,
+  telemetryFile,
+  usageArgv,
+  worktreeRoots,
+} from '../sources'
+
+describe('argv builders', () => {
+  test('usageArgv runs usage-report.sh with slug and project root', () => {
+    expect(usageArgv('/plug', '/repo', 'add-billing')).toEqual(['bash', '/plug/scripts/usage-report.sh', 'add-billing', '--project-root', '/repo'])
+  })
+
+  test('tailArgv tails the subagent transcript next to the session transcript', () => {
+    expect(tailArgv('/h/.claude/projects/p/sess-1.jsonl', 'sess-1', 'ag9')).toEqual([
+      'tail',
+      '-c',
+      '65536',
+      '/h/.claude/projects/p/sess-1/subagents/agent-ag9.jsonl',
+    ])
+    expect(tailArgv('/t/s.jsonl', 's', 'a', 10)[2]).toBe('10')
+  })
+})
+
+describe('worktreeRoots', () => {
+  const porcelain = ['worktree /repo', 'HEAD abc', 'branch refs/heads/main', '', 'worktree /repo/wt/one', 'HEAD def', '', 'worktree /repo/wt with space', 'HEAD cba', ''].join('\n')
+
+  test('lists worktree paths and excludes the root', () => {
+    expect(worktreeRoots(porcelain, '/repo')).toEqual(['/repo/wt/one', '/repo/wt with space'])
+  })
+
+  test('empty output gives no roots', () => {
+    expect(worktreeRoots('', '/repo')).toEqual([])
+  })
+})
+
+describe('preflightMissing', () => {
+  const cache = (...statuses: string[]) => JSON.stringify({ dependencies: statuses.map((status) => ({ name: 'd', status })) })
+
+  test('true when any dependency is missing', () => {
+    expect(preflightMissing(cache('available', 'missing'))).toBe(true)
+  })
+
+  test('false when all are available, or the text is empty or invalid', () => {
+    expect(preflightMissing(cache('available'))).toBe(false)
+    expect(preflightMissing('')).toBe(false)
+    expect(preflightMissing('oops')).toBe(false)
+    expect(preflightMissing('{"error":"jq required"}')).toBe(false)
+  })
+
+  test('files: plugin data first, then the home fallback', () => {
+    expect(preflightFiles('/data', '/h')).toEqual(['/data/deps-preflight.json', '/h/.claude/.sdlc-deps-preflight.json'])
+    expect(preflightFiles(undefined, '/h')).toEqual(['/h/.claude/.sdlc-deps-preflight.json'])
+  })
+})
+
+describe('hide flag', () => {
+  test('hidden only for trimmed off', () => {
+    expect(flagHidden('off\n')).toBe(true)
+    expect(flagHidden(' off ')).toBe(true)
+    expect(flagHidden('on')).toBe(false)
+    expect(flagHidden('')).toBe(false)
+  })
+
+  test('file lives in CLAUDE_CONFIG_DIR, else HOME/.claude', () => {
+    expect(flagFile('/cfg', '/h')).toBe('/cfg/.sdlc-band')
+    expect(flagFile(undefined, '/h')).toBe('/h/.claude/.sdlc-band')
+  })
+})
+
+describe('parseTelemetry', () => {
+  test('reads pr_url and total_cost_usd', () => {
+    expect(parseTelemetry(JSON.stringify({ pr_url: 'https://github.com/o/r/pull/7', total_cost_usd: 2.25 }))).toEqual({
+      prUrl: 'https://github.com/o/r/pull/7',
+      totalCostUsd: 2.25,
+    })
+  })
+
+  test('absent fields become null; unparseable text is null', () => {
+    expect(parseTelemetry('{"phases":[]}')).toEqual({ prUrl: null, totalCostUsd: null })
+    expect(parseTelemetry('{"pr_url":')).toBeNull()
+  })
+
+  test('file path', () => {
+    expect(telemetryFile('/repo', 'add-billing')).toBe('/repo/docs/plans/add-billing/_telemetry.json')
+  })
+})
