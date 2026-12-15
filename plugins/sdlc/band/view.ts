@@ -112,3 +112,10 @@ export function snapshots(view: View): Snapshot[] {
       return []
   }
 }
+
+const STARTING_MAX = 60
+// shortcut: the orchestrator writes its run file only after the branch gate and the brief interview, so until then the band can only echo the task; write the run file first in the orchestrator if a real phase is wanted there.
+export const startingText = (task: string, working: boolean): string => {
+  const shown = task.length > STARTING_MAX ? `${task.slice(0, STARTING_MAX - 1)}…` : task
+  return `SDLC · starting "${shown}" · ${working ? '▶ preparing the run' : '⏸ reply in chat'}`
+}

@@ -33,19 +33,15 @@ describe('idle', () => {
     expect(await ui.find({ key: 'doctor' })).toBeUndefined()
   })
 
-  test('buttons run the plugin commands; Start sends the trimmed text, an empty Start nothing', async ($, on) => {
+  test('buttons run or draft the plugin commands; an empty Start sends nothing', async ($, on) => {
     const { w } = setup(on, { files: { '/h/.claude/.sdlc-deps-preflight.json': JSON.stringify({ dependencies: [{ status: 'missing' }] }) } })
     const ui = await start($)
     await ui.input({ key: 'start', text: '   ' })
     expect(w.commands).toEqual([])
-    await ui.input({ key: 'start', text: 'add billing' })
     await ui.press({ key: 'batch' })
     await ui.press({ key: 'discover' })
     await ui.press({ key: 'doctor' })
-    expect(w.commands).toEqual([
-      { command: 'sdlc:start', args: 'add billing' },
-      { command: 'sdlc:doctor', args: '' },
-    ])
+    expect(w.commands).toEqual([{ command: 'sdlc:doctor', args: '' }])
     expect(w.drafts).toEqual(['/sdlc:batch ', '/sdlc:discover '])
   })
 
@@ -375,5 +371,48 @@ describe('hide flag and stacking', () => {
     // The kit draws the other mod either way; our part must carry the next(e) result it handed us.
     const ours = JSON.stringify(((await ui.drawn()) as { children: { part?: { plugin: string } }[] }).children.find((c) => c.part?.plugin === 'band'))
     expect(ours).toContain('"type":"engine"')
+  })
+})
+
+describe('starting', () => {
+  test('Start sends the trimmed task, clears the field and shows the task until the run file appears', async ($, on) => {
+    const { w } = setup(on)
+    on('turn.complete', () => ({ text: '' }))
+    const ui = await start($)
+    await ui.input({ key: 'start', text: '  add billing  ' })
+    expect(w.commands).toEqual([{ command: 'sdlc:start', args: 'add billing' }])
+    expect(await ui.find(text('SDLC · starting "add billing" · ⏸ reply in chat'))).toBeDefined()
+    expect(await ui.find({ key: 'start' })).toBeUndefined()
+
+    w.files[RUN] = runJson({}, { business_analysis: 'running' })
+    await $.turn.complete({ turnId: 't', reason: 'answer', answer: '', durationMs: 0, isAborted: false } as never)
+    expect(await ui.find(text('SDLC · add-billing · feat/add-billing'))).toBeDefined()
+    expect(await ui.find(text(/starting/))).toBeUndefined()
+
+    delete w.files[RUN]
+    await $.turn.complete({ turnId: 't2', reason: 'answer', answer: '', durationMs: 0, isAborted: false } as never)
+    expect((await ui.find({ key: 'start' }))?.props).toMatchObject({ value: '' })
+  })
+
+  test('while the session works before the run file, the band says it is preparing; × returns the launcher', async ($, on) => {
+    setup(on)
+    await $.session.start({ cwd: ROOT, surface: 'terminal', isInteractive: true })
+    const ui = await $.ui.mount({ ...BAND, props: { ...BAND.props, isWorking: true } } as never)
+    await ui.input({ key: 'start', text: 'add billing' })
+    expect(await ui.find(text('SDLC · starting "add billing" · ▶ preparing the run'))).toBeDefined()
+    await ui.press({ key: 'dismiss' })
+    expect(await ui.find({ key: 'start' })).toBeDefined()
+  })
+
+  test('a typed /sdlc:start shows the task too; --resume does not', async ($, on) => {
+    setup(on)
+    on('classic.UserPromptSubmit', () => ({}) as never)
+    const ui = await start($)
+    const prompt = (p: string) =>
+      $.classic.UserPromptSubmit({ session_id: 's', transcript_path: '/t/s.jsonl', cwd: ROOT, prompt: p, hook_event_name: 'UserPromptSubmit' } as never)
+    await prompt('/sdlc:start --resume')
+    expect(await ui.find({ key: 'start' })).toBeDefined()
+    await prompt('/sdlc:start fix the login redirect')
+    expect(await ui.find(text('SDLC · starting "fix the login redirect" · ⏸ reply in chat'))).toBeDefined()
   })
 })
