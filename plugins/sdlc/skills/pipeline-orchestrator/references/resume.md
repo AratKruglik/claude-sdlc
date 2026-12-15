@@ -25,7 +25,8 @@ For every phase step whose status is `completed`, set `CONTEXT.{phase}_output` t
 the file system, never from the orchestrator's context (compact-handoff contract), so nothing
 downstream needs the lost summaries.
 
-**R-3. Refresh the state file:** `updated_at = now`, `resume_count += 1`, `resumed_at = now`.
+**R-3. Refresh the state file:** `updated_at = now`, `resume_count += 1`, `resumed_at = now`,
+`awaiting = null` (a question the dead session left open is not open any more).
 This is also what re-arms the hooks — `enforce-agent-model.sh` and the telemetry hooks judge
 freshness by `updated_at`.
 
