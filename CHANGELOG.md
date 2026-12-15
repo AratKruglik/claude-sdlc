@@ -3,6 +3,24 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [2.8.2] — 2026-12-15 — marketplace v2.8.2 / sdlc v2.8.2
+
+The band follows a run from the moment you send it. Only `sdlc` changes.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.8.1 | 2.8.2 |
+
+### Fixed
+
+- **`sdlc`: the band showed the idle launcher while a run was starting.** The orchestrator
+  writes its run file only after the branch gate and the brief interview, so until then the
+  band had nothing to show. It now shows `SDLC · starting "<task>"` from the moment the task is
+  sent, by the `Start` field or a typed `/sdlc:start <task>`, with `▶ preparing the run` while
+  the session works and `⏸ reply in chat` while it waits for you, until the run row takes over.
+- **`sdlc`: the band's `Start` field kept the task after Enter.** It is empty when the
+  launcher shows again.
+
 ## [2.8.1] — 2026-12-15 — marketplace v2.8.1 / sdlc v2.8.1
 
 The band's `Batch` and `Discover` buttons now take your text. Only `sdlc` changes.
