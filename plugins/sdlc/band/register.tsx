@@ -427,6 +427,8 @@ export const register: Register = (on) => {
   }).catch(($, e, next) => next(e))
 
   on('turn.complete', async ($, e, next) => {
+    // An interrupted start never writes its run file, so only an aborted turn can retire the starting row.
+    if (e.isAborted && state.starting !== null) await clearStarting($)
     void refresh($)
     return next(e)
   }).catch(($, e, next) => next(e))
