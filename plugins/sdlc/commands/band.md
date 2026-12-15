@@ -1,12 +1,12 @@
 ---
-description: Show or hide the SDLC band above the prompt. Usage — /sdlc:band on|off.
-argument-hint: "on|off"
+description: Show, collapse or hide the SDLC band above the prompt. Usage — /sdlc:band on|min|off.
+argument-hint: "on|min|off"
 disable-model-invocation: true
 ---
 
 # /sdlc:band
 
-Toggles the band mod's hide flag, the file `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.sdlc-band`. The band is hidden only while that file contains `off`; absent or anything else means shown.
+Sets the band mod's mode in the file `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.sdlc-band`: `off` hides the band, `min` collapses it to one line, absent or anything else shows it in full. The band's own `[–]` and `[+]` buttons write the same file.
 
 ## Execution
 
@@ -18,6 +18,10 @@ Take `$ARGUMENTS` (one word) and run exactly one of these Bash commands, then pr
   ```
 - `off`:
   ```bash
-  mkdir -p "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" && echo off > "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.sdlc-band" && echo "SDLC band: off"
+  mkdir -p "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" && echo off > "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.sdlc-band" && echo "SDLC band: off — /sdlc:band on to show it again"
   ```
-- anything else, or no argument: run nothing and print `usage: /sdlc:band on|off`.
+- `min`:
+  ```bash
+  mkdir -p "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" && echo min > "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/.sdlc-band" && echo "SDLC band: collapsed"
+  ```
+- anything else, or no argument: run nothing and print `usage: /sdlc:band on|min|off`.

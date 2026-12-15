@@ -85,6 +85,10 @@ export function setup(on: Parameters<Parameters<typeof test>[1]>[1], init: Parti
     const hit = Object.keys(w.files).find((p) => e.path.endsWith(p))
     return hit === undefined ? ({ deny: 'ENOENT' } as never) : { value: w.files[hit] as string }
   })
+  on('fs.write', ($, e) => {
+    w.files[e.path] = e.text
+    return { value: undefined } as never
+  })
   on('fs.list', ($, e) => {
     const hit = Object.keys(w.dirs).find((p) => e.path.endsWith(p))
     return hit === undefined

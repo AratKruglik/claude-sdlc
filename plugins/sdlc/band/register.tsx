@@ -5,7 +5,8 @@ import {
   type BatchSummary,
   deliverable,
   flagFile,
-  flagHidden,
+  flagMode,
+  type BandMode,
   type Finished,
   parseBatchSummary,
   parseTelemetry,
@@ -36,6 +37,7 @@ import {
   moreText,
   resumeText,
   startingText,
+  collapsedText,
   snapshots,
   toTask,
   usd,
@@ -87,9 +89,24 @@ async function missingDeps($: Engine): Promise<boolean> {
   return false
 }
 
-async function bandHidden($: Engine): Promise<boolean> {
-  const text = await readOrNull(flagFile(await $.env.get('CLAUDE_CONFIG_DIR').catch(() => undefined), await home($)), $)
-  return text !== null && flagHidden(text)
+async function bandFlag($: Engine): Promise<string> {
+  return flagFile(await $.env.get('CLAUDE_CONFIG_DIR').catch(() => undefined), await home($))
+}
+
+async function bandMode($: Engine): Promise<BandMode> {
+  return flagMode(await readOrNull(await bandFlag($), $))
+}
+
+// The flag file, not $.store, holds the mode: /sdlc:band writes the same file from a shell.
+async function setMode($: Engine, mode: BandMode): Promise<void> {
+  const path = await bandFlag($)
+  await $.fs.write(path, mode === 'on' ? '' : mode).then(
+    () => {
+      state.mode = mode
+      void $.ui.invalidate('ui.render')
+    },
+    () => void Promise.resolve().then(() => $.ui.toast(`SDLC band: could not write ${path}`)).catch(() => undefined),
+  )
 }
 
 async function batchRoots($: Engine, root: string): Promise<string[]> {
@@ -149,7 +166,7 @@ const state = {
   again: false,
   openPhase: null as OpenPhase | null,
   batchTasks: [] as Task[],
-  hidden: null as boolean | null,
+  mode: null as BandMode | null,
   draft: '',
   starting: null as { task: string; at: number } | null,
   ticks: 0,
@@ -226,12 +243,13 @@ async function endedBatchTasks($: Engine, next: View): Promise<Snapshot[]> {
 }
 
 async function recompute($: Engine): Promise<void> {
-  const hidden = await bandHidden($)
-  if (hidden !== state.hidden) {
-    state.hidden = hidden
+  const mode = await bandMode($)
+  if (mode !== state.mode) {
+    if (mode === 'off' && state.mode !== null) void Promise.resolve().then(() => $.ui.toast('SDLC band hidden — /sdlc:band on to show')).catch(() => undefined)
+    state.mode = mode
     $.ui.invalidate('ui.render')
   }
-  if (hidden) {
+  if (mode === 'off') {
     // Re-shown, the band starts from a first sighting: nothing that changed while hidden toasts.
     state.snapshots.clear()
     state.batchTasks = []
@@ -435,8 +453,8 @@ export const register: Register = (on) => {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)
-    if (state.hidden === null) state.hidden = await bandHidden($)
-    if (state.hidden) return next(e)
+    if (state.mode === null) state.mode = await bandMode($)
+    if (state.mode === 'off') return next(e)
     // Other mods share this slot: draw theirs below ours. next(e) rejects only when nothing answers beneath.
     const below = await next(e).catch(() => undefined)
     // next(e) has run: a late throw returns what it drew instead of letting the handler's catch draw it a second time.
@@ -461,6 +479,7 @@ export const register: Register = (on) => {
         </Box>
       )
 
+      const starting = state.starting !== null && Date.now() - state.starting.at < STARTING_TTL_MS
       let mine
       if (view.kind === 'running') {
         const t = view.task
@@ -478,7 +497,7 @@ export const register: Register = (on) => {
         mine = closeRow(batchDoneText(view.summary), () => dismiss($, 'dismissedBatch', view.summary.id))
       } else if (view.kind === 'finished') {
         mine = closeRow(finishedText(view.slug, view.costUsd, view.prUrl, view.abortedAt), () => dismiss($, 'dismissed', view.slug), viewTasks(view)[0])
-      } else if (state.starting !== null && Date.now() - state.starting.at < STARTING_TTL_MS) {
+      } else if (starting && state.starting !== null) {
         mine = closeRow(startingText(state.starting.task, e.props.isWorking), () => clearStarting($))
       } else {
         const start = async (text: string) => {
@@ -503,6 +522,19 @@ export const register: Register = (on) => {
           </Box>
         )
       }
+
+      mine =
+        state.mode === 'min' ? (
+          <Box flexDirection="row" gap={1}>
+            <Text bold>{collapsedText(view, starting, e.props.isWorking)}</Text>
+            <Button key="expand" plain label="[+]" onPress={() => setMode($, 'on')} />
+          </Box>
+        ) : (
+          <Box flexDirection="row" gap={2} alignItems="flex-start">
+            {mine}
+            <Button key="collapse" plain label="[–]" onPress={() => setMode($, 'min')} />
+          </Box>
+        )
 
       return below ? (
         <Box flexDirection="column">

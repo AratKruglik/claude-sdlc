@@ -3,7 +3,7 @@ import { describe, expect, test } from 'claude-code/testing'
 import {
   deliverable,
   flagFile,
-  flagHidden,
+  flagMode,
   parseBatchSummary,
   parseTelemetry,
   plansDir,
@@ -74,11 +74,12 @@ describe('preflightMissing', () => {
 })
 
 describe('hide flag', () => {
-  test('hidden only for trimmed off', () => {
-    expect(flagHidden('off\n')).toBe(true)
-    expect(flagHidden(' off ')).toBe(true)
-    expect(flagHidden('on')).toBe(false)
-    expect(flagHidden('')).toBe(false)
+  test('off and min, trimmed; anything else is on', () => {
+    expect(flagMode('off\n')).toBe('off')
+    expect(flagMode(' min ')).toBe('min')
+    expect(flagMode('on')).toBe('on')
+    expect(flagMode('')).toBe('on')
+    expect(flagMode(null)).toBe('on')
   })
 
   test('file lives in CLAUDE_CONFIG_DIR, else HOME/.claude', () => {
