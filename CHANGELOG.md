@@ -3,6 +3,19 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [2.8.3] — 2026-12-15 — marketplace v2.8.3 / sdlc v2.8.3
+
+Only `sdlc` changes.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.8.2 | 2.8.3 |
+
+### Fixed
+
+- **`sdlc`: an interrupted `/sdlc:start` left the band on `SDLC · starting …`.** A start
+  interrupted before the orchestrator writes its run file now returns the band to the launcher.
+
 ## [2.8.2] — 2026-12-15 — marketplace v2.8.2 / sdlc v2.8.2
 
 The band follows a run from the moment you send it. Only `sdlc` changes.
