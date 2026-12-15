@@ -333,6 +333,8 @@ a raw idea of a **new service**, the earlier question is whether to build it at 
 | `/sdlc:discover "idea"` | Desk research on a new-service idea: alternatives, first segment, value proposition, kill-level hypotheses, verdict. Writes `docs/discovery/{slug}/`. Typed only — see [Discovery](#discovery) |
 | `/sdlc:list-stacks` | Show detected stack profiles and their priorities |
 | `/sdlc:doctor` | Preflight check: dependencies, stack detection, git branching model, cost baseline |
+| `/sdlc:status` | Active run at a glance: task, branch, one line per phase, cost so far. Works without the band mod |
+| `/sdlc:band on\|off` | Show or hide the SDLC band above the prompt. Typed only — Claude does not start it on its own |
 | `/sdlc:security-init` | Materialize security-patterns.yaml for the security-guidance plugin. Typed only — Claude does not start it on its own |
 
 ### `/sdlc:start` flags
@@ -691,7 +693,7 @@ the hooks are the default.
 | end of run | `scripts/finalize-telemetry.sh` | Assembling `_telemetry.json` and its aggregates by hand; it also prints the final summary block. |
 | documentation phase | `scripts/pr-prepare.sh` | Six git commands plus commit and push, now one read-only call and one write call. |
 | every agent prompt | `project_shape:` in the per-call trailer (from `detect-stack.sh`) | Each architect, QA and the developer re-detecting the package manager, test runner and test/lint/typecheck commands on every pass. |
-| `/sdlc:doctor`, `/sdlc:list-stacks`, `/sdlc:security-init`, `/sdlc:batch` | `scripts/doctor.sh`, `list-stacks.sh`, `security-init.sh`, `batch-plan.sh` | The whole command body; the model renders or relays the output. |
+| `/sdlc:doctor`, `/sdlc:list-stacks`, `/sdlc:security-init`, `/sdlc:batch`, `/sdlc:status` | `scripts/doctor.sh`, `list-stacks.sh`, `security-init.sh`, `batch-plan.sh`, `run-status.sh` | The whole command body; the model renders or relays the output. |
 
 ### Stack hooks resolve the toolchain: local first, Docker second, skip otherwise
 

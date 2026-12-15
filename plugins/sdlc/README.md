@@ -6,7 +6,7 @@ register themselves against it via `stack.md` profiles and never modify it.
 - **`pipeline-orchestrator`** skill — the single, never-modified pipeline runner.
 - **5 pipeline agents**, cost-tiered (Opus on critical reasoning, Sonnet on execution, Haiku on
   structured output), plus **`product-researcher`** for `/sdlc:discover`.
-- **`/sdlc:start`**, **`/sdlc:discover`**, **`/sdlc:doctor`**, **`/sdlc:batch`**, **`/sdlc:list-stacks`**,
+- **`/sdlc:start`**, **`/sdlc:discover`**, **`/sdlc:doctor`**, **`/sdlc:status`**, **`/sdlc:band`**, **`/sdlc:batch`**, **`/sdlc:list-stacks`**,
   **`/sdlc:security-init`** — the command surface.
 - **vanilla `stack.md`** — the `priority: 0` fallback profile that matches when no framework
   profile does.
