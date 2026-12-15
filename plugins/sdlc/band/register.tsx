@@ -67,6 +67,9 @@ async function computeView($: Engine): Promise<View | null> {
 
   const roots = await batchRoots($, root)
   if (roots.length > 0) {
+    // A batch is the next run: the last single run's done row is over.
+    const lastSlug = await storedString($, 'lastSlug')
+    if (lastSlug !== undefined && lastSlug !== (await storedString($, 'dismissed'))) await $.store.set('dismissed', lastSlug)
     const tasks = await Promise.all(roots.map((r) => readTask($, plugin, r)))
     return { kind: 'batch', tasks: tasks.filter((t): t is Task => t !== null) }
   }

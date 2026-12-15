@@ -321,6 +321,26 @@ describe('batch', () => {
     expect(w.toasts).toEqual(['task-1: finished · PR https://github.com/o/r/pull/8'])
   })
 
+  test('a batch after an undismissed done row: when the batch ends, its totals show, not the old row', async ($, on) => {
+    const { w, clock } = setup(on, {
+      files: { [RUN]: runJson(), [`${ROOT}/docs/plans/add-billing/_telemetry.json`]: JSON.stringify({ pr_url: 'https://github.com/o/r/pull/57', total_cost_usd: 3.4 }) },
+    })
+    const ui = await start($)
+    delete w.files[RUN]
+    await clock.advance(2000)
+    expect(await ui.find(text(/add-billing ✓ done/))).toBeDefined()
+    w.git = ok(porcelain(1))
+    w.files['/wt/t1/.claude/.sdlc-run-active.json'] = runJson({ task_slug: 'task-1' }, { 'development/backend': 'running' })
+    await clock.advance(2000)
+    expect(await ui.find(text(/SDLC batch · 1 tasks/))).toBeDefined()
+    delete w.files['/wt/t1/.claude/.sdlc-run-active.json']
+    w.dirs[`${ROOT}/docs/plans/_batch`] = ['b1']
+    w.files[`${ROOT}/docs/plans/_batch/b1/summary.json`] = JSON.stringify({ batch_run_id: 'b1', completed_at: '2026-12-15T11:00:00Z', tasks: [{}], total_cost_usd: 2 })
+    await clock.advance(2000)
+    expect(await ui.find(text('SDLC batch ✓ done · 1 tasks · $2.00'))).toBeDefined()
+    expect(await ui.find(text(/add-billing ✓ done/))).toBeUndefined()
+  })
+
   test('git exits 128 (not a repo): no batch rows, the idle launcher', async ($, on) => {
     setup(on, { git: { exitCode: 128, stdout: '', stderr: 'fatal' } })
     const ui = await start($)
