@@ -632,7 +632,7 @@ export const register: Register = (on) => {
               .catch(() => undefined)
             return
           }
-          const filled = await $.prompt.fill({ text: `/${COMPOSER[composer].command} ${argsFor(composer, state.draft)}` }).catch(() => ({ isFilled: false }))
+          const filled = await $.prompt.fill({ text: `/${COMPOSER[composer].command} ${argsFor(composer, state.draft)}`, mode: 'append' }).catch(() => ({ isFilled: false }))
           if (!filled.isFilled) return
           state.draft = ''
           state.draftRows = 1

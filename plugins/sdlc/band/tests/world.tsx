@@ -58,6 +58,7 @@ export type World = {
   copies: unknown[]
   fills: string[]
   fillOk: boolean
+  fillModes: unknown[]
   promptText: string
   panel: boolean
   closed: string[]
@@ -82,6 +83,7 @@ export function setup(on: Parameters<Parameters<typeof test>[1]>[1], init: Parti
     copies: [],
     fills: [],
     fillOk: true,
+    fillModes: [],
     promptText: '',
     panel: true,
     closed: [],
@@ -145,6 +147,7 @@ export function setup(on: Parameters<Parameters<typeof test>[1]>[1], init: Parti
   })
   on('prompt.fill', ($, e) => {
     w.fills.push(e.text)
+    w.fillModes.push(e.mode)
     return { isFilled: w.fillOk } as never
   })
   on('prompt.read', () => ({ value: { text: w.promptText, cursor: 0 } }) as never)

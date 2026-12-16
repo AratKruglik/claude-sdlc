@@ -73,6 +73,7 @@ describe('idle', () => {
     await ui.input({ key: 'task', text: '  add billing  ', kind: 'change' })
     await ui.press({ key: 'attach' })
     expect(w.fills).toEqual(['/sdlc:start add billing'])
+    expect(w.fillModes).toEqual(['append'])
     expect((await ui.find({ key: 'task' }))?.props).toMatchObject({ value: '', rows: 1 })
     expect(w.commands).toEqual([])
     expect(await ui.find(text(/starting/))).toBeUndefined()
