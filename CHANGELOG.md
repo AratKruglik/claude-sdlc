@@ -3,7 +3,13 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
-## [Unreleased]
+## [2.12.1] — 2026-12-16 — marketplace v2.12.1 / sdlc v2.12.1
+
+The band composer spans the row. Only `sdlc` changes.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.12.0 | 2.12.1 |
 
 ### Changed
 
