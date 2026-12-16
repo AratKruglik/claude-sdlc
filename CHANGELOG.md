@@ -3,6 +3,40 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [2.12.0] — 2026-12-16 — marketplace v2.12.0 / sdlc v2.12.0
+
+Two commands run part of the pipeline on their own. Only `sdlc` changes.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.11.0 | 2.12.0 |
+
+### Added
+
+- **`sdlc`: `/sdlc:plan "<feature>"`.** Documentation and a work plan without code: the business
+  analyst writes the specification, then the stack's architect writes the implementation plan
+  with its numbered proposals, per aspect, on its `model_plan:` tier. Same base prompts as
+  `/sdlc:start`; no branch, no pipeline state, no approval gate, no PR. Typed only.
+- **`sdlc`: `/sdlc:audit [path ...]`.** A security review only: the `security-analyst` reviews
+  the current branch's changes against its base (committed, uncommitted and new files), or the
+  given paths, and writes `docs/plans/audit-{scope}-{date}/04-security.md`. Report-only. Typed only.
+- A contract test (`scripts/test-plan-audit-contract.sh`) pins both commands: typed-only,
+  explicit model on every dispatch, the `[pass:plan]` marker, and no branch, commit or PR.
+
+### Changed
+
+- **`sdlc`: slash commands are skills.** Every file in `plugins/sdlc/commands/` moved to
+  `plugins/sdlc/skills/<name>/SKILL.md`, following Claude Code, where `commands/` is the older
+  format. Command names, arguments and who may invoke each one are unchanged; typed-only
+  commands keep `disable-model-invocation: true`. The contract test fails if a `commands/`
+  directory comes back.
+
+### Upgrade notes
+
+- Update the `sdlc` plugin. Every `/sdlc:` command keeps its name and arguments; only the files
+  moved from `commands/` to `skills/`. A project-local copy or fork of a command file needs
+  the same move.
+
 ## [2.11.0] — 2026-12-15 — marketplace v2.11.0 / sdlc v2.11.0
 
 A run's progress moves from the band into a side panel. Only `sdlc` changes.
