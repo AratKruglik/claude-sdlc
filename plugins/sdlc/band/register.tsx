@@ -612,9 +612,10 @@ export const register: Register = (on) => {
             void $.ui.invalidate('ui.render')
           }
         }
+        const argsFor = (c: Composer, text: string) => (c === 'batch' ? batchArgs(text) : text.trim())
         const submit = async (text: string) => {
           const composer = state.composer
-          const args = composer === 'batch' ? batchArgs(text) : text.trim()
+          const args = argsFor(composer, text)
           state.draft = ''
           state.draftRows = 1
           if (args === '') return void $.ui.invalidate('ui.render')
@@ -622,17 +623,33 @@ export const register: Register = (on) => {
           else void $.ui.invalidate('ui.render')
           await runCommand($, COMPOSER[composer].command, args)
         }
+        const attach = async () => {
+          const composer = state.composer
+          const box = await $.prompt.read()
+          if (box.text.trim() !== '') {
+            void Promise.resolve()
+              .then(() => $.ui.toast('SDLC band: clear the prompt box first, the draft stays here'))
+              .catch(() => undefined)
+            return
+          }
+          const filled = await $.prompt.fill({ text: `/${COMPOSER[composer].command} ${argsFor(composer, state.draft)}`, mode: 'append' }).catch(() => ({ isFilled: false }))
+          if (!filled.isFilled) return
+          state.draft = ''
+          state.draftRows = 1
+          await $.ui.invalidate('ui.render')
+        }
         const pick = (composer: Composer) => {
           state.composer = composer
           return $.ui.invalidate('ui.render')
         }
         mine = (
-          <Box flexDirection="column">
+          <Box flexDirection="column" flexGrow={1}>
             <Box flexDirection="row" alignItems="center" gap={2}>
               <Text bold>SDLC</Text>
               {(Object.keys(COMPOSER) as Composer[]).map((c) => (
                 <Button key={`mode-${c}`} plain={c === state.composer ? undefined : true} label={COMPOSER[c].label} onPress={() => pick(c)} />
               ))}
+              <Button key="attach" plain label="📎" onPress={attach} />
               {view.missing && <Button key="doctor" plain label="⚠ missing dependencies" onPress={() => runCommand($, 'sdlc:doctor')} />}
             </Box>
             <Input

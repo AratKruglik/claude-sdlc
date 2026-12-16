@@ -3,6 +3,12 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [Unreleased]
+
+### Changed
+
+- **`sdlc`: the band composer spans the row.** The field fills the band width, and a new `📎` button in the mode row moves the draft into the main prompt box as `/<command> <args>`, so images can be pasted there. It refuses with a toast if the main box already has text, and clears the band draft only when the move succeeds.
+
 ## [2.12.0] — 2026-12-16 — marketplace v2.12.0 / sdlc v2.12.0
 
 Two commands run part of the pipeline on their own. Only `sdlc` changes.
