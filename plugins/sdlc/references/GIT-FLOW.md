@@ -68,7 +68,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/detect-git-flow.sh"
 
 If `${CLAUDE_PLUGIN_ROOT}` is unset (development checkout), fall back to
 `<repo>/plugins/sdlc/scripts/detect-git-flow.sh` — the same two-path lookup
-`commands/doctor.md` uses for its cost-baseline template. If neither path exists, warn once
+`skills/doctor/SKILL.md` uses for its cost-baseline template. If neither path exists, warn once
 and treat the model as `github-flow` off the default branch: a missing helper script must
 degrade the feature, not abort the pipeline.
 

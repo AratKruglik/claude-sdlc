@@ -64,13 +64,15 @@ sdlc-marketplace/
 ├── plugins/
 │   ├── sdlc/
 │   │   ├── .claude-plugin/plugin.json
-│   │   ├── commands/
-│   │   │   ├── start.md                 ← /sdlc:start "feature description"
-│   │   │   ├── batch.md                 ← /sdlc:batch (parallel execution)
-│   │   │   ├── list-stacks.md           ← /sdlc:list-stacks
-│   │   │   ├── doctor.md                ← /sdlc:doctor (preflight + dep check)
-│   │   │   └── security-init.md         ← /sdlc:security-init (security patterns)
 │   │   ├── skills/
+│   │   │   ├── start/SKILL.md           ← /sdlc:start "feature description"
+│   │   │   ├── plan/SKILL.md            ← /sdlc:plan (spec + plan, no code)
+│   │   │   ├── audit/SKILL.md           ← /sdlc:audit (security review only)
+│   │   │   ├── batch/SKILL.md           ← /sdlc:batch (parallel execution)
+│   │   │   ├── list-stacks/SKILL.md     ← /sdlc:list-stacks
+│   │   │   ├── doctor/SKILL.md          ← /sdlc:doctor (preflight + dep check)
+│   │   │   ├── security-init/SKILL.md   ← /sdlc:security-init (security patterns)
+│   │   │   ├── …                        ← discover, status, band: one directory per command
 │   │   │   └── pipeline-orchestrator/
 │   │   │       ├── SKILL.md             ← SINGLE orchestrator (core, ~1100 lines)
 │   │   │       └── references/          ← read on demand: no-plan fallback, resume, parallel aspects, telemetry
