@@ -3,7 +3,7 @@
 # table otherwise. Read-only, with one exception: it seeds <repo>/docs/cost-baseline.md from
 # the plugin's template when that file is absent (create-if-absent, never an overwrite).
 #
-# Mirrors commands/doctor.md steps 1–9. Every sub-detector is the script the pipeline itself
+# Mirrors skills/doctor/SKILL.md steps 1–9. Every sub-detector is the script the pipeline itself
 # runs (deps-preflight.sh, detect-stack.sh, detect-git-flow.sh, usage-report.sh), always
 # executed fresh: a doctor that echoed a cache could not diagnose a stale cache. Caches are
 # read only to be compared against the fresh result.

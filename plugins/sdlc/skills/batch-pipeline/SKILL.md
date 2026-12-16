@@ -8,7 +8,7 @@ description: |
   QA → Sec → Docs), and aggregates results into a single batch summary.
 
   Use when:
-  - `/sdlc:batch` invokes this skill after parsing its arguments (Step 2 of commands/batch.md)
+  - `/sdlc:batch` invokes this skill after parsing its arguments (Step 2 of skills/batch/SKILL.md)
   - You have 2+ independent feature/fix descriptions to run through the SDLC pipeline in parallel
 
   Do NOT use for:
@@ -26,7 +26,7 @@ directly — that happens inside each task's worktree, by the dispatched agent.
 
 ---
 
-## Inputs (from `commands/batch.md` Step 2)
+## Inputs (from `skills/batch/SKILL.md` Step 2)
 
 - `tasks[]` — parsed task descriptions (each may carry a `[simple]` / `[complex]`
   complexity hint inline; strip it into `CONTEXT.tasks[i].complexity_hint` if present).
@@ -198,7 +198,7 @@ mark it `failed_setup` and exclude it from dispatch — do not block other
 tasks' groups. If setup fails for **every** task in a group, do not proceed
 with that group — print the failures and ask the user how to proceed
 (retry / skip group / abort batch). This mirrors the hard rule in
-`commands/batch.md` Step 3.
+`skills/batch/SKILL.md` Step 3.
 
 ### Step 5 — Dispatch
 

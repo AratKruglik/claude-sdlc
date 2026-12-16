@@ -28,7 +28,7 @@
 
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v2.11.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+**v2.12.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
 
 **Git-flow aware:** the pipeline detects your branching model *and your existing naming convention*, classifies the task type, proposes a branch, and targets the PR at the right base — see [Git Flow Awareness](#git-flow-awareness). Cost-optimized: model tiering + `effort` per-subagent, **two-tier development phase** (Opus plans, Sonnet implements), enforced workflow cost caps, file-scoped format hooks, shared architect conventions, per-aspect QA fan-out on full-stack runs. See [MODEL-ROUTING.md](MODEL-ROUTING.md) for the routing audit behind the cost model, and [CHANGELOG.md](CHANGELOG.md) for the full upgrade notes.
 
@@ -324,6 +324,21 @@ a raw idea of a **new service**, the earlier question is whether to build it at 
 
 ---
 
+## Plan or audit only
+
+Two commands run part of the pipeline on their own, with no branch, no pipeline state and no PR:
+
+- **`/sdlc:plan "<feature>"`** — the business analyst writes `01-business-analysis.md`, then
+  the stack's architect writes `02-development-plan{-aspect}.md` with its numbered proposals,
+  using the same prompts and model tiers as `/sdlc:start`. No code is written and there is no
+  approval gate: the proposals are the deliverable. To build it later, reference the folder in
+  a `/sdlc:start` description.
+- **`/sdlc:audit [path ...]`** — the `security-analyst` reviews the current branch's changes
+  against its base (committed, uncommitted and new files), or the given paths, and writes
+  `docs/plans/audit-{scope}-{date}/04-security.md`. Report-only: nothing fixes the findings.
+
+---
+
 ## Commands
 
 | Command | Purpose |
@@ -331,6 +346,8 @@ a raw idea of a **new service**, the earlier question is whether to build it at 
 | `/sdlc:start "feature"` | Run the full pipeline (5 phases, QA and security in parallel) |
 | `/sdlc:batch "task1" "task2"` | Run pipelines in parallel for multiple tasks (isolated worktrees). Typed only — Claude does not start it on its own |
 | `/sdlc:discover "idea"` | Desk research on a new-service idea: alternatives, first segment, value proposition, kill-level hypotheses, verdict. Writes `docs/discovery/{slug}/`. Typed only — see [Discovery](#discovery) |
+| `/sdlc:plan "feature"` | Specification and implementation plan only: BA spec plus the stack architect's plan with numbered proposals, in `docs/plans/{slug}/`. No code, branch or PR. Typed only — see [Plan or audit only](#plan-or-audit-only) |
+| `/sdlc:audit [path ...]` | Security review only: OWASP Top 10 report on the branch diff against its base, or on the given paths, in `docs/plans/audit-…/04-security.md`. Report-only. Typed only |
 | `/sdlc:list-stacks` | Show detected stack profiles and their priorities |
 | `/sdlc:doctor` | Preflight check: dependencies, stack detection, git branching model, cost baseline |
 | `/sdlc:status` | Active run at a glance: task, branch, one line per phase, cost so far. Works without the band mod |
@@ -902,7 +919,7 @@ less margin at stake.
 
 | Plugin | Type | Stack / Technology |
 |---|---|---|
-| `sdlc` | Core | Pipeline orchestrator + 5 pipeline agents, plus `/sdlc:discover` with its researcher |
+| `sdlc` | Core | Pipeline orchestrator + 5 pipeline agents, plus `/sdlc:plan`, `/sdlc:audit` and `/sdlc:discover` with its researcher |
 | `js-foundation` | Shared lib | TypeScript + npm patterns (no stack profile) |
 | `php-foundation` | Shared lib | PHP 8 conventions + Composer + PHPUnit/Pest (no stack profile) |
 | `java-foundation` | Shared lib | Java conventions + Maven/Gradle + JVM testing (no stack profile) |
