@@ -6,7 +6,7 @@ register themselves against it via `stack.md` profiles and never modify it.
 - **`pipeline-orchestrator`** skill — the single, never-modified pipeline runner.
 - **5 pipeline agents**, cost-tiered (Opus on critical reasoning, Sonnet on execution, Haiku on
   structured output), plus **`product-researcher`** for `/sdlc:discover`.
-- **`/sdlc:start`**, **`/sdlc:discover`**, **`/sdlc:doctor`**, **`/sdlc:status`**, **`/sdlc:band`**, **`/sdlc:batch`**, **`/sdlc:list-stacks`**,
+- **`/sdlc:start`**, **`/sdlc:plan`**, **`/sdlc:audit`**, **`/sdlc:discover`**, **`/sdlc:doctor`**, **`/sdlc:status`**, **`/sdlc:band`**, **`/sdlc:batch`**, **`/sdlc:list-stacks`**,
   **`/sdlc:security-init`** — the command surface.
 - **vanilla `stack.md`** — the `priority: 0` fallback profile that matches when no framework
   profile does.
@@ -17,8 +17,9 @@ register themselves against it via `stack.md` profiles and never modify it.
 sdlc/
 ├── stack.md                                  # vanilla profile
 ├── security-patterns.yaml                    # 6 core_ stack-agnostic rules
-├── commands/                                 # start, discover, doctor, batch, status, band, list-stacks, security-init
 ├── skills/
+│   ├── start/ plan/ audit/ discover/ doctor/ batch/   # slash commands: /sdlc:<dir>, one SKILL.md each
+│   │   status/ band/ list-stacks/ security-init/
 │   ├── pipeline-orchestrator/SKILL.md        # the orchestrator (core: fast path, dispatch, gates)
 │   │   └── references/                       # read on demand: fallback-steps, resume, parallel-aspects, telemetry
 │   ├── architect-conventions/SKILL.md        # shared architect contract
@@ -74,6 +75,12 @@ Everything runs synchronously in the current session — there is no detached ex
 then the `product-researcher` agent does desk research and writes a source-labelled decision
 document to `docs/discovery/{slug}/discovery.md` (verdict `build`, `validate-first` or `drop`).
 It writes no code and no pipeline state. Typed only.
+
+`/sdlc:plan "<feature>"` runs only the business analysis and the architect's planning pass
+(`01-business-analysis.md`, `02-development-plan{-aspect}.md`); `/sdlc:audit [path ...]` runs
+only the security review, on the branch diff or the given paths (`04-security.md`). Both reuse
+the orchestrator's base prompts and model tiers, write under `docs/plans/{slug}/`, and open no
+branch, write no pipeline state and open no PR. Typed only.
 
 ## Band
 

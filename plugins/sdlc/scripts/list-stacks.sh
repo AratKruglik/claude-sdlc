@@ -2,7 +2,7 @@
 # Renders /sdlc:list-stacks from detect-stack.sh output. Read-only.
 #
 # The command used to Glob and Read every installed stack.md through the model; this script
-# is the same scan, printed in the exact plain-text format commands/list-stacks.md specifies,
+# is the same scan, printed in the exact plain-text format skills/list-stacks/SKILL.md specifies,
 # so the model only relays it. --json passes the detector's object through unchanged.
 #
 # Usage: list-stacks.sh [--repo DIR] [--plugins-root DIR] [--dev-root DIR] [--json]

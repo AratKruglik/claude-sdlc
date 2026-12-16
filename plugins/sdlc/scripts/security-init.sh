@@ -3,7 +3,7 @@
 # <repo>/.claude/security-patterns.yaml and every active stack's security-phase prompt
 # injection into <repo>/.claude/claude-security-guidance.md, inside a managed block.
 #
-# Mirrors commands/security-init.md Steps 1–6. The YAML fragments are never parsed as YAML:
+# Mirrors skills/security-init/SKILL.md Steps 1–6. The YAML fragments are never parsed as YAML:
 # each `- rule_name:` item is carried as an opaque text block, de-duplicated by rule_name
 # (first occurrence wins, sdlc core merged first), so the output is byte-for-byte what the
 # plugin authors wrote. Content outside the managed markers is never touched; a file that

@@ -11,7 +11,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLUGIN_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 AGENT="${PLUGIN_ROOT}/agents/product-researcher.md"
-COMMAND="${PLUGIN_ROOT}/commands/discover.md"
+COMMAND="${PLUGIN_ROOT}/skills/discover/SKILL.md"
 
 pass_count=0
 fail_count=0
