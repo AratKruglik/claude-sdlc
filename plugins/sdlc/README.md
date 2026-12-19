@@ -65,13 +65,17 @@ Every one of them is a no-op outside a pipeline run, and every one fails open.
    its members are dispatched concurrently.
 5. Each dispatch returns a **compact summary** (≤2–3K tokens); detailed output goes to
    `docs/plans/{slug}/0X-<phase>.md`.
-6. Development runs two passes around a human approval gate: Opus plans, Sonnet implements.
-7. `post_pipeline_checks` from the active profile run at the end.
+6. Development runs around a human approval gate: Opus plans; after approval `qa-engineer`
+   writes failing acceptance tests from the BA criteria (`03-qa-acceptance.md`); then Sonnet
+   implements against them and may not edit them.
+7. `post_pipeline_checks` from the active profile run at the end and write `05-post-checks.md`;
+   the `post-check-guard.sh` Stop hook sends the orchestrator back once if that step was skipped.
 8. `_telemetry.json` is written with **measured** per-dispatch tokens and cost, then the run
    state file is deleted.
 
 Everything runs synchronously in the current session — there is no detached execution. The
-`documentation` phase opens the PR via `gh pr create`.
+`documentation` phase opens the PR via `gh pr create`, with the decisions, risk and a revert plan;
+merging stays with a human (`/sdlc:security-init` adds a deny rule for `gh pr merge`).
 
 `/sdlc:discover "<idea>"` is the step before the pipeline for a new service: one intake round,
 then the `product-researcher` agent does desk research and writes a source-labelled decision
