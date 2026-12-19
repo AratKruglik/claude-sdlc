@@ -1,0 +1,15 @@
+# Copy to .github/CODEOWNERS and replace @your-org/maintainers.
+# These paths decide what an unattended agent may change without a person: who runs checks,
+# what the checks are, and what the agent is allowed to do. CODEOWNERS only blocks a merge when
+# branch protection requires code-owner review.
+
+/.github/                 @your-org/maintainers
+/.claude/                 @your-org/maintainers
+/CODEOWNERS               @your-org/maintainers
+/REVIEW.md                @your-org/maintainers
+/tests/acceptance/        @your-org/maintainers
+
+# Dependency and build manifests: add the ones your stack uses.
+/package.json             @your-org/maintainers
+/composer.json            @your-org/maintainers
+/pyproject.toml           @your-org/maintainers

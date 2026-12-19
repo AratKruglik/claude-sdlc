@@ -35,3 +35,4 @@ Tell the user, in one line each:
 - Add it as a CI job on every pull request and make that job required by name in branch protection; a job behind a condition or not required does not gate anything.
 - Leave out any check slower than about two minutes; move those to a separate CI job.
 - Re-run `/sdlc:check-init` after installing a stack plugin or changing `post_pipeline_checks`.
+- For the rest of the review setup, point at the two templates shipped with the plugin: `${CLAUDE_PLUGIN_ROOT}/templates/REVIEW.md` (what counts as Important, evidence, skips, a five-nit cap; the security-analyst applies it when it is in the project root) and `${CLAUDE_PLUGIN_ROOT}/templates/CODEOWNERS` (owners for `.github/`, `.claude/`, acceptance tests and manifests). Copy them only if the user asks.
