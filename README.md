@@ -95,29 +95,35 @@ Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: 
 ## How It Works: Stack Provider Pattern
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│                         sdlc (core)                          │
-│  ┌────────────────────────────────────────────────────────┐  │
-│  │ pipeline-orchestrator (skill) - NEVER CHANGES          │  │
-│  │                                                        │  │
-│  │ Phase 1: BA          -> core's business-analyst        │  │
-│  │ Phase 2: Dev         => DISPATCH to stack provider     │  │
-│  │ Phase X: extra       => stack-specific phases          │  │
-│  │ Phase N-2: QA        -> core's qa-engineer             │  │
-│  │ Phase N-1: Security  -> core's security-analyst        │  │
-│  │ Phase N: Docs/PR     -> core's document-writer         │  │
-│  └────────────────────────────────────────────────────────┘  │
-│                              ▲                               │
-│                              │ reads stack.md profiles       │
-└──────────────────────────────┬───────────────────────────────┘
-                               │
-     ┌────────────┬────────────┼────────────┬────────────┐
-     │            │            │            │            │
-┌────▼─────┐ ┌────▼─────┐ ┌────▼─────┐ ┌────▼─────┐ ┌────▼─────┐
-│ laravel  │ │  nodejs  │ │  nestjs  │ │  nextjs  │ │  react   │
-│  plugin  │ │  plugin  │ │  plugin  │ │  plugin  │ │  plugin  │
-│ stack.md │ │ stack.md │ │ stack.md │ │ stack.md │ │ stack.md │
-└──────────┘ └──────────┘ └──────────┘ └──────────┘ └──────────┘
+┌───────────────────────────────────────────────────────────────────────┐
+│                              sdlc (core)                              │
+│  ┌─────────────────────────────────────────────────────────────────┐  │
+│  │ pipeline-orchestrator (skill) — pipeline logic lives only here  │  │
+│  │                                                                 │  │
+│  │ 1  BA                 -> core's business-analyst                │  │
+│  │ 2  Dev  plan          => stack provider's architect (Opus)      │  │
+│  │         approval gate    you approve, pick or change proposals  │  │
+│  │         tests first   -> core's qa-engineer [pass:acceptance]   │  │
+│  │         implement     => stack provider's architect (Sonnet)    │  │
+│  │ X  extra phases       => stack-specific (e.g. database)         │  │
+│  │ 3  QA + Security      -> core's qa-engineer + security-analyst  │  │
+│  │ 4  Docs / PR          -> core's document-writer (human merges)  │  │
+│  │    post-checks        -> stack's checks; Stop hook enforces     │  │
+│  └─────────────────────────────────────────────────────────────────┘  │
+│  hooks: model routing · commit/config guards · handoff guard · Stop   │
+│  settings: deny rules (/sdlc:security-init) · /sdlc:check-init        │
+│                                  ▲                                    │
+│                                  │ reads stack.md profiles            │
+└──────────────────────────────────┬────────────────────────────────────┘
+                                   │
+     ┌──────────────┬──────────────┼──────────────┬──────────────┐
+     │              │              │              │              │
+┌────▼─────┐   ┌────▼─────┐   ┌────▼─────┐   ┌────▼─────┐   ┌────▼─────┐
+│ laravel  │   │  nodejs  │   │  nestjs  │   │  nextjs  │   │  react   │
+│  plugin  │   │  plugin  │   │  plugin  │   │  plugin  │   │  plugin  │
+│ stack.md │   │ stack.md │   │ stack.md │   │ stack.md │   │ stack.md │
+└──────────┘   └──────────┘   └──────────┘   └──────────┘   └──────────┘
+   … and 20 more stack plugins, each with its own stack.md
 ```
 
 **Key principles:**
@@ -126,6 +132,7 @@ Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: 
 2. **Plugins register themselves** via `stack.md` frontmatter — they declare auto-detection rules, priority, agents per phase, and convention skills.
 3. **Per-aspect dispatch.** A project can have multiple aspects (backend + frontend + database). Each aspect gets its own specialist.
 4. **Priority wins.** When multiple profiles match, the highest priority takes over.
+5. **What must hold is enforced, not asked for.** Irreversible commands are blocked by deny rules in settings, protected files by hooks, the end-of-run checks by a Stop hook; prompts carry the reasoning, not the guarantee.
 
 ### How Stack Selection Works
 
@@ -277,10 +284,13 @@ The integration follows OpenSpec's file format, not its skills or slash commands
 
 ```
 Phase 1: BA → business-analyst
-Phase 2: Dev/backend  → laravel-architect    (aspect=backend)
+Phase 2: Dev/backend  → laravel-architect plan → approval gate
+                      → qa-engineer [pass:acceptance] (failing Pest tests per criterion)
+                      → laravel-architect implement   (aspect=backend)
 Phase 3: Dev/database → artisan-specialist   (extra phase after backend)
 Phase 4: QA ∥ Security → qa-engineer ∥ security-analyst
 Phase 5: Docs → document-writer
+Then:    post-pipeline checks (composer test, pint, phpstan …) → 05-post-checks.md
 ```
 
 A stack profile's `extra_phases` is always inserted as its **own** step, never as a member of
@@ -295,6 +305,11 @@ For a project with a Node.js backend and a React frontend:
 - Phase 2/frontend → `react-architect`
 
 Aspects are dispatched in canonical order: `database → backend → frontend → testing`.
+
+The acceptance pass runs **once per run**, after the first approved plan. It writes tests only
+against the plans that exist at that moment; criteria that need a later aspect are listed as
+deferred and picked up by the QA phase. Each implementation pass makes the tests in its own
+aspect pass and reports the rest as blockers.
 
 Development aspects run **sequentially** by default: the frontend plan is built against the
 "Contract for frontend" section of the backend plan, which the backend architect fixes at plan
@@ -663,8 +678,10 @@ claude                      # after a crash, in the same repo
 
 The orchestrator prints what it found, re-enters at the first group with unfinished members,
 and dispatches only those. A development aspect that was `planned` goes straight to the
-approval gate; one that was `approved` goes straight to the implementation pass. Nothing
-already completed is paid for twice.
+approval gate; one that was `approved` goes to the acceptance pass if none has run yet, then
+to the implementation pass. A run whose phases all finished but which never wrote
+`05-post-checks.md` resumes at the post-pipeline checks. Nothing already completed is paid for
+twice.
 
 Two guards make this safe rather than merely convenient:
 
@@ -817,7 +834,7 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 | `business-analyst` | sdlc | `opus` | — | `high` | Requirement errors cascade through every later phase; small token volume, maximum leverage |
 | `security-analyst` | sdlc | `opus` | — | `xhigh` | Non-obvious vulnerabilities (TOCTOU, JWT confusion, SSRF) need deep reasoning, and a miss here is silent — no error, no failing test |
 | `developer` | sdlc | `sonnet` | `opus` | `medium` | Vanilla fallback — Opus plans, Sonnet executes against the approved plan |
-| `qa-engineer` | sdlc | `sonnet` | — | `medium` | Tests against clear criteria; hard 3-attempt cap keeps cost in check |
+| `qa-engineer` | sdlc | `sonnet` | — | `medium` | Writes failing acceptance tests from the spec before the code, then tests against them; a 3-attempt cap keeps cost in check |
 | `document-writer` | sdlc | `haiku` | — | `low` | Structured output from known facts; ~5x cheaper than Opus |
 | `product-researcher` | sdlc | `opus` | — | `high` | Desk research for `/sdlc:discover`; runs once per idea, outside the pipeline |
 | `angular-architect` | angular | `sonnet` | `opus` | `medium` | Angular standalone/NgModule, signals, NgRx |
@@ -856,7 +873,7 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 
 ### What a run actually costs
 
-**Short answer: a medium feature costs roughly $4–10, and about $6 is the central case.**
+**Short answer: a medium feature costs roughly $4–10, and about $6.30 is the central case.**
 A small fix lands near $2.50, a large one can pass $15. The figure below is a model, not a
 quote — but it is built the way the pipeline actually bills, which the table this replaced was
 not.
@@ -874,11 +891,11 @@ grows as the loop runs, cost is roughly **quadratic in dispatch length**:
 
 | Turns and per-turn growth | With caching | Cache cold |
 |---|---|---|
-| ×0.6 (small task) | $2.77 | $6.50 |
-| ×0.8 | $4.22 | $12.26 |
-| **×1.0 (medium — the model below)** | **$6.04** | **$20.88** |
-| ×1.3 | $9.87 | $41.81 |
-| ×1.6 (large) | $14.94 | $72.91 |
+| ×0.6 (small task) | $2.90 | $6.75 |
+| ×0.8 | $4.42 | $12.73 |
+| **×1.0 (medium — the model below)** | **$6.32** | **$21.68** |
+| ×1.3 | $10.33 | $43.40 |
+| ×1.6 (large) | $15.63 | $75.68 |
 
 That curve is why `maxTurns` exists, why the QA iteration cap is 3, and why "one fewer phase"
 saves more than "one cheaper model". A dispatch that runs 60% longer costs 2.5× more, not 60%
@@ -892,6 +909,7 @@ Medium feature, single backend stack (Laravel), Opus plans / Sonnet implements.
 |---|---|---:|---:|---:|---:|---:|---:|
 | business_analysis | opus | 14 | 44K | 299K | 10.5K | $0.69 | $1.77 |
 | development — plan | opus | 20 | 77K | 789K | 16K | $1.27 | $4.38 |
+| qa `[pass:acceptance]` | sonnet | 15 | 40K | 320K | 12K | $0.28 | $0.80 |
 | development — implement | sonnet | 45 | 128K | 3,157K | 43.5K | $1.39 | $6.78 |
 | qa | sonnet | 30 | 78K | 1,160K | 26.5K | $0.69 | $2.59 |
 | security | opus | 22 | 69K | 756K | 36K | $1.71 | $4.70 |
@@ -899,7 +917,7 @@ Medium feature, single backend stack (Laravel), Opus plans / Sonnet implements.
 | qa `[pass:verify]` ×0.30 | sonnet | 8 | 4K | 18K | 1.3K | $0.03 | $0.05 |
 | documentation | haiku | 10 | 22K | 106K | 5.5K | $0.07 | $0.14 |
 | nested (`Explore`, skills) ×2 | haiku | 6 | 39K | 105K | 6.4K | $0.09 | $0.14 |
-| **Total** | | | | | | **$6.04** | **$20.88** |
+| **Total** | | | | | | **$6.32** | **$21.68** |
 
 **Which end is realistic.** Turns inside one dispatch are seconds apart, so the 5-minute cache
 holds and the **cached column is the normal case**. The cold column is what a run costs when
@@ -914,7 +932,7 @@ Being explicit about this is the point; the estimate this replaces was not.
 | Prices per MTok | **Measured** — [`references/pricing.json`](plugins/sdlc/references/pricing.json), verified against Anthropic's pricing page |
 | Static prompt prefix per dispatch | **Measured** — byte counts of the actual agent, skill, `stack.md` and base-prompt files |
 | Tokenizer ratio | **Measured rule** — Opus 5 and Sonnet 5 use a newer tokenizer producing ~30% more tokens for the same text (≈3.1 chars/token); Haiku 4.5 uses the previous one (≈4 chars/token) |
-| Turns per dispatch | **Assumed** — 14/20/45/30/22/10, all well under each agent's `maxTurns` |
+| Turns per dispatch | **Assumed** — 14/20/15/45/30/22/10 (BA, plan, acceptance, implement, QA, security, docs), all well under each agent's `maxTurns` |
 | Context growth per turn | **Assumed** — 1.5K–3.5K tokens, one file read or tool result |
 | Fix-pass firing rate | **Assumed** — 35% of runs find a Critical or High issue |
 | Nested dispatches | **Assumed** — two per run |
@@ -938,6 +956,16 @@ Three of these are new costs, and one of them is the price of fixing a bug:
   cheap — about $0.14 combined at the assumed firing rates, against an `opus/xhigh` review that
   no longer spends Opus output tokens writing the fix itself.
 
+#### What 3.0.0 added to the bill
+
+- **The acceptance pass** is one more Sonnet dispatch per feature run with a BA phase, about
+  $0.28 cached (~5% of a medium run). It is short because it only writes and runs tests, and it
+  should pay for itself when the implementation pass stops at the tests instead of iterating
+  against its own idea of done.
+- **The post-pipeline checks** were always part of the run; the Stop hook only makes sure they
+  are not skipped. They run as shell commands, not dispatches, so they add no model cost.
+- Deny rules, the check script and the doctor's Safety section are settings and bash: free.
+
 #### Cost caps were recalibrated against this model
 
 `hotfix` previously capped at **$2.50** against a modelled healthy cost of **$2.45** — it would
@@ -948,9 +976,9 @@ less margin at stake.
 ### Additional cost levers
 
 - **Skip-rules:** typo-fix, whitespace-only, config-only, lightweight-no-db — skip unnecessary phases automatically.
-- **QA hard cap:** max 3 attempts to fix failing tests, then STOP.
+- **QA attempt cap:** at most 3 attempts to fix failing tests, then QA reports what still fails. The implementation pass gets one attempt at the acceptance tests and hands the rest to QA, so the two loops never stack.
 - **Compact handoffs:** each agent returns a ≤2–3K-token summary.
-- **Prompt caching:** stable system prompts (no timestamps, slugs, or dynamic content) keep the prefix cacheable. The model above shows what this is worth: **$6 cached against $21 cold** on the same run. Anything that varies per dispatch in the stable prefix silently costs 3×.
+- **Prompt caching:** stable system prompts (no timestamps, slugs, or dynamic content) keep the prefix cacheable. The model above shows what this is worth: **$6.30 cached against $22 cold** on the same run. Anything that varies per dispatch in the stable prefix silently costs 3×.
 - **Workflow cost caps:** `caps.max_total_cost_usd` in a recipe halts the run (with confirmation) once the running total crosses it. Set as a runaway guard, not a routine blocker.
 - **`maxTurns` ceilings:** a bounded dispatch cannot run away. Because cost is roughly quadratic in dispatch length, a cap is worth more than it looks — and the current values are unmeasured starting points that telemetry should now tighten.
 - **Shorter dispatches beat cheaper models.** The dominant cost driver is not the tier, it is turns × context. Removing a phase, or ending a dispatch two turns earlier, saves more than re-tiering one. Skip-rules are the strongest lever here; adding a cheap agent to feed an expensive one usually loses, because it adds a whole context-accumulating loop to save a per-token rate.
@@ -996,7 +1024,7 @@ less margin at stake.
 
 | Plugin | Source | Role |
 |---|---|---|
-| `superpowers` | `obra/superpowers` | Adds brainstorming to BA, TDD to QA, verification-before-completion to architects. Pipeline degrades gracefully without it. |
+| `superpowers` | `obra/superpowers` (the `sdlc-marketplace` entry is pinned to a reviewed commit) | Adds brainstorming to BA, TDD to QA, verification-before-completion to architects. Pipeline degrades gracefully without it. |
 | `mattpocock-skills` | `mattpocock/skills` | Its `grilling` skill interviews you about the task in your session before the BA phase, one round of option questions at a time, and the agreed decisions go into the brief. Skipped in headless and batch runs; the pipeline runs without it. |
 | `security-guidance` | `anthropics/claude-plugins-official` | Hooks-based in-session security review: per-edit pattern match, end-of-turn diff review. The OWASP security phase runs fully without it. |
 
@@ -1060,7 +1088,7 @@ git:
 
 | Key | Merge semantics |
 |---|---|
-| `post_pipeline_checks` | **replaces** the plugin's list (`[]` disables checks) |
+| `post_pipeline_checks` | **replaces** the plugin's list (`[]` disables checks); `/sdlc:check-init` writes the same list into `.claude/sdlc-check.sh` |
 | `phase_command_overrides` | adds or replaces individual keys |
 | `extra_phase_prompts` | **appends** to the plugin's phase guidance |
 | `skip_phases` | removes phases from the resolved order — per **member**, so skipping `security` leaves QA running alone rather than dropping the whole step |
@@ -1186,23 +1214,40 @@ recipe here piped `yq '.frontmatter'` into `check-jsonschema`, which never worke
 /plugin install security-guidance@claude-plugins-official
 ```
 
-### 4. Verify
+### 4. Set up the safety net (once per project)
+
+```bash
+/sdlc:security-init --dry-run   # read what it would add first
+/sdlc:security-init             # deny rules in .claude/settings.json + security patterns
+/sdlc:check-init                # .claude/sdlc-check.sh — make it a required CI job
+```
+
+See [Safety Setup for Unattended Runs](#safety-setup-for-unattended-runs) for what each one
+blocks and how to opt out of a rule.
+
+### 5. Verify
 
 ```bash
 /sdlc:doctor
 # → Stack profiles detected: vanilla(0), nodejs(100), react(150), ...
 # → superpowers: ✅ installed
 # → security-guidance: ⚠️ not found (pipeline will run in degraded mode)
+# → Safety:
+#     ✅ deny rules: present in .claude/settings.json
+#     ✅ allow rules: none that would let a force-push, hard reset or merge skip the classifier
+#     ℹ️  sandbox: off — /sandbox enforces file and network limits at OS level
 
 /sdlc:list-stacks
 # → Shows all matched stack profiles for current project
 ```
 
-### 5. Run
+### 6. Run
 
 ```bash
 /sdlc:start "Add user authentication with JWT"
-# → Auto-detects stack, runs 5 phases in-session (with a dev-phase approval gate), creates PR
+# → Auto-detects stack, runs 5 phases in-session: approval gate before code, failing
+#   acceptance tests before implementation, post-pipeline checks before the run ends,
+#   then a PR that you review and merge
 ```
 
 ---
@@ -1219,6 +1264,7 @@ recipe here piped `yq '.frontmatter'` into `check-jsonschema`, which never worke
   costs](#what-a-run-actually-costs)) — most of them at the cache-read rate, but Pro-plan
   rate limits will throttle the pipeline well before cost becomes the constraint.
 - A Git repository for `document-writer` (PR creation).
+- Optional: `/sandbox` for OS-level file and network limits. Deny rules match command text and the guards see only `Edit`/`Write`; the sandbox is what holds against a command written another way.
 
 ## License
 
