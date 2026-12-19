@@ -9,7 +9,7 @@ description: |
   - Test Futures, Streams, timers and errors correctly.
   - Run the suite and collect coverage the way CI does.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Widget tests, goldens, integration_test — see flutter-plugin:flutter-testing.
   - Language idioms — see dart-foundation:dart-conventions.
 user-invocable: false

@@ -9,7 +9,7 @@ description: |
   - Configure compiler, test, and code-quality plugins.
   - Handle multi-module projects.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework-specific build plugins (Spring Boot Gradle plugin — in spring-boot-plugin:spring-conventions).
   - CI/CD pipeline config.
 user-invocable: false

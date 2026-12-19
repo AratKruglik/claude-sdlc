@@ -9,7 +9,7 @@ description: |
   - Decide whether to commit pubspec.lock and generated files.
   - Work inside a pub workspace or melos monorepo without breaking sibling packages.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Language idioms — see dart-foundation:dart-conventions.
   - Testing patterns — see dart-foundation:dart-testing.
 user-invocable: false

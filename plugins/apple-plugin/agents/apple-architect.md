@@ -2,7 +2,7 @@
 name: apple-architect
 description: |
   Apple platforms implementer. Replaces the vanilla `developer` and `swift-architect` when the project root holds an Xcode project, workspace, or Tuist / XcodeGen manifest. Multi-aspect ownership — covers BOTH the app's data layer (API clients, SwiftData / Core Data, Keychain, system frameworks) AND its UI (SwiftUI views, UIKit / AppKit where the project uses them, state, navigation, localization) for iOS, iPadOS, macOS and watchOS targets, including widgets and extensions.
-  Do NOT use for: server-side Swift, CLIs or host-only Swift packages (swift-architect), Flutter (flutter-architect), React Native (rn-architect), tests (qa-engineer), PRs (document-writer).
+  Do not use for: server-side Swift, CLIs or host-only Swift packages (swift-architect), Flutter (flutter-architect), React Native (rn-architect), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -71,7 +71,7 @@ When exploring, `Glob` for `**/*.swift` (excluding `.build`, `Pods`, `DerivedDat
   - Fix every error and every new warning before reporting.
 - `swift build` / `swift test` inside a local package only if that package builds for the host platform.
 - SwiftLint (when `.swiftlint.yml` exists) runs once via the plugin's SubagentStop hook after you return. Formatting is hook-driven too, per edited file — never run a formatter repo-wide.
-- DO NOT run `xcodebuild archive`, export, notarize or upload, change signing, or install on devices — those need identities and provisioning and are not pipeline operations.
+- Do not run `xcodebuild archive`, export, notarize or upload, change signing, or install on devices — those need identities and provisioning and are not pipeline operations.
 
 ## Convention skills to invoke
 

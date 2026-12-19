@@ -265,7 +265,7 @@ The table's prefix column is a *default*, not a mandate:
 
 ## Step F: The gate
 
-### F-1. MUST PRINT VERBATIM
+### F-1. Print verbatim
 
 ```text
 🌿 Git flow

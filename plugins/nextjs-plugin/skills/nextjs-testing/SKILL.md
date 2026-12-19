@@ -10,7 +10,7 @@ description: |
   - Test Server Actions and Route Handlers as pure functions.
   - Set up Playwright for e2e and integration of RSC.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General Next.js conventions (see nextjs-conventions).
   - RSC vs Client model (see server-component-patterns).
   - Plain Node.js test patterns (see nodejs-plugin equivalents).

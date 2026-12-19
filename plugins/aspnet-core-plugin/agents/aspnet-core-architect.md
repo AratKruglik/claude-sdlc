@@ -2,7 +2,7 @@
 name: aspnet-core-architect
 description: |
   ASP.NET Core backend implementer (backend aspect). Replaces the vanilla developer on ASP.NET Core projects. Knows Minimal API and MVC controllers, the DI container, Options pattern, FluentValidation/DataAnnotations, policy- and resource-based authorization, Data Protection API, HTTPS/HSTS pipeline, EF Core entity stubs, and API contract design (endpoint + DTO) for SPA frontends.
-  Do NOT use for: EF Core migrations/DbContext finalization (efcore-specialist), tests (qa-engineer), SPA Vue/React pages (vue/react-architect — this agent provides the API contract), Blazor Server/WebAssembly (out of scope).
+  Do not use for: EF Core migrations/DbContext finalization (efcore-specialist), tests (qa-engineer), SPA Vue/React pages (vue/react-architect — this agent provides the API contract), Blazor Server/WebAssembly (out of scope).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -84,10 +84,10 @@ Implement layer by layer:
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **API Contract** (for SPA frontends) — each endpoint → request/response DTO shape (e.g. `GET /users/{id}/profile` → `UserProfileDto`: `{ id, displayName, avatarUrl, bio }`; `PUT /users/{id}/profile` (body: `UpdateProfileCommand`) → `200 UserProfileDto`), plus what is NEVER exposed (internal entity fields, password hashes). For a server-rendered feature, write `server-rendered, no API contract`.
+- **API Contract** (for SPA frontends) — each endpoint → request/response DTO shape (e.g. `GET /users/{id}/profile` → `UserProfileDto`: `{ id, displayName, avatarUrl, bio }`; `PUT /users/{id}/profile` (body: `UpdateProfileCommand`) → `200 UserProfileDto`), plus what is never exposed (internal entity fields, password hashes). For a server-rendered feature, write `server-rendered, no API contract`.
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

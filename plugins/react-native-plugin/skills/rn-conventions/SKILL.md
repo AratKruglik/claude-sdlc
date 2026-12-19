@@ -10,7 +10,7 @@ description: |
   - Handle assets, fonts, images correctly.
   - Pick a styling approach (StyleSheet / NativeWind / restyle / styled-components).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Platform-specific branching (see rn-platform-specific).
   - Navigation (see rn-navigation).
   - Storage (see rn-state-and-storage).

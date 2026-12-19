@@ -8,7 +8,7 @@ description: |
   - Add a system capability (notifications, background refresh, location, camera) with the right plist keys and permission flow.
   - Add or extend a widget, Live Activity or App Intent.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Mac-native (AppKit / SwiftUI macOS) targets — see apple-plugin:macos-app.
   - watchOS targets — see apple-plugin:watchos-app.
 user-invocable: false

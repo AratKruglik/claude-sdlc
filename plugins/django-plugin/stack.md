@@ -46,7 +46,7 @@ security: security-analyst               # core agent
 documentation: document-writer           # core agent
 ```
 
-Note: this plugin does NOT declare `development.frontend`. That slot is filled by whichever frontend-aspect plugin is active in the project (for SPA frontends). Django templates are handled by `django-architect` under the backend aspect.
+Note: this plugin does not declare `development.frontend`. That slot is filled by whichever frontend-aspect plugin is active in the project (for SPA frontends). Django templates are handled by `django-architect` under the backend aspect.
 
 ## Convention skills to apply
 

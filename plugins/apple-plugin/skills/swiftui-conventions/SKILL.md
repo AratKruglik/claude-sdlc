@@ -9,7 +9,7 @@ description: |
   - Make every new screen accessible, localized and theme-aware.
   - Bridge to UIKit / AppKit only where SwiftUI cannot do the job.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Where state lives and how it flows — see apple-plugin:swiftui-state.
   - Navigation, deep links, sheets — see apple-plugin:swiftui-navigation.
   - Tests and previews as tests — see apple-plugin:apple-testing.

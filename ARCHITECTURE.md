@@ -455,6 +455,8 @@ Claude Code lacks native dependency resolution. Silent auto-install is **technic
 
 This is the **only** checkpoint in the new architecture. No 4-layer checks, project-level configurations, or runtime verifications inside individual agents.
 
+Every external entry in `.claude-plugin/marketplace.json` is pinned to a commit `sha`, so installing this marketplace never pulls an upstream commit nobody here has read. Moving a pin is a reviewed change like any other: read the upstream diff, update the `sha` (from `git ls-remote <url> HEAD`), note it in the CHANGELOG.
+
 ### 7.2. Dependency Manifest in `plugin.json`
 
 ```jsonc

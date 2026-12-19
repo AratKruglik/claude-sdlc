@@ -731,7 +731,7 @@ while IFS=$'\t' read -r rel src; do
         '. + [{stack: $s, plugin: $p, source: $src, path: $abs, owned_agents: $owned, agents: $a, extra_phases: $e, convention_skills: $sk, post_pipeline_checks: $ch, injection_phases: $inj}]' <<<"$profiles")
 done <<<"$profile_sources"
 
-effective_profile=$(jq -cn --argjson stack "$stack_json" --argjson profiles "$profiles" --argjson local "$local_config" '
+effective_profile=$(jq -cn --argjson stack "$stack_json" --argjson profiles "$profiles" --argjson local "$local_config" --argjson raw "$local_json" '
     def by_source($s): ($profiles | map(select(.source == $s)) | .[0]);
     ($stack.primary_profile.source) as $psrc
     | (by_source($psrc) // {stack: "vanilla", plugin: "sdlc", agents: {}, extra_phases: [], convention_skills: [], post_pipeline_checks: [], injection_phases: []}) as $primary
@@ -774,7 +774,7 @@ effective_profile=$(jq -cn --argjson stack "$stack_json" --argjson profiles "$pr
                             "security", "documentation"]),
        extra_phases: $extras,
        convention_skills: ($profiles | map(.convention_skills) | add // [] | unique | sort),
-       post_pipeline_checks: (($primary.post_pipeline_checks // []) + ($profiles | map(select(.source != $psrc) | .post_pipeline_checks) | add // []) | unique),
+       post_pipeline_checks: (if ($raw.post_pipeline_checks | type) == "array" then $raw.post_pipeline_checks else (($primary.post_pipeline_checks // []) + ($profiles | map(select(.source != $psrc) | .post_pipeline_checks) | add // []) | unique) end),
        injection_phases: ($profiles | map({key: .plugin, value: .injection_phases}) | from_entries),
        aspect_execution: $local.aspect_execution}')
 
@@ -930,7 +930,7 @@ if [ -n "$workflow_name" ] && [ -n "$recipe" ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Pre-rendered MUST PRINT VERBATIM blocks
+# Pre-rendered print-verbatim blocks
 # ---------------------------------------------------------------------------
 
 print_blocks=$(jq -cn --argjson deps "$deps_json" --argjson stack "$stack_json" --argjson ep "$effective_profile" \

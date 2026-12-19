@@ -121,7 +121,7 @@ class StoreSubscriptionRequest extends FormRequest
 }
 ```
 
-The `authorize()` method is the first line of defense — ALWAYS implement it. Returning `true` blindly defeats Laravel's auth pipeline.
+The `authorize()` method is the first line of defense — always implement it. Returning `true` blindly defeats Laravel's auth pipeline.
 
 ## 4. Policies for authorization
 
@@ -227,7 +227,7 @@ class SubscriptionResource extends JsonResource
             'plan' => $this->plan,
             'status' => $this->status,
             'starts_at' => $this->starts_at?->toISOString(),
-            // NEVER $this->stripe_customer_id — stays internal
+            // Never $this->stripe_customer_id — stays internal
         ];
     }
 }

@@ -73,7 +73,7 @@ For qa phase, inject:
 
 For security phase, inject:
   "React Native-specific security checks:
-   - Secrets: SecureStore (`expo-secure-store`) or Keychain (`react-native-keychain`) — NOT AsyncStorage (plaintext on disk, readable by malicious apps with root/jailbreak).
+   - Secrets: SecureStore (`expo-secure-store`) or Keychain (`react-native-keychain`) — not AsyncStorage (plaintext on disk, readable by malicious apps with root/jailbreak).
    - JWT / refresh tokens: SecureStore only.
    - Deep link validation: verify URL scheme matches expected pattern; sanitize params before navigation. Universal Links / App Links require domain verification (apple-app-site-association, assetlinks.json).
    - SSL pinning for production: react-native-ssl-pinning or platform-specific. Mandatory for sensitive apps (banking, health).

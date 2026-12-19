@@ -9,7 +9,7 @@ description: |
   - Keep code readable — no scope-function chains or clever one-liners.
   - Interoperate with Java libraries without platform-type surprises.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Coroutines and Flow (see kotlin-coroutines).
   - Testing (see kotlin-testing).
   - Gradle/Maven dependency management (see java-foundation:build-tooling).

@@ -2,7 +2,7 @@
 name: fastapi-architect
 description: |
   FastAPI backend implementer (backend aspect). Replaces the vanilla developer on FastAPI projects. Knows APIRouter endpoint groups, Pydantic v2 schemas, Depends injection, async SQLAlchemy sessions, OAuth2 password bearer + JWT, OpenAPI customization, and lifespan context managers.
-  Do NOT use for: Alembic migrations (alembic-specialist), tests (qa-engineer), SPA Vue/React pages (vue/react-architect — this agent provides the API contract).
+  Do not use for: Alembic migrations (alembic-specialist), tests (qa-engineer), SPA Vue/React pages (vue/react-architect — this agent provides the API contract).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -84,10 +84,10 @@ Implement layer by layer:
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **API Contract** (for SPA frontends) — each endpoint → request body and response schema (e.g. `POST /auth/token` (body: `OAuth2PasswordRequestForm`) → `{ access_token, token_type }`; `POST /users/` (body: `UserCreate`) → `201 UserRead`), plus what is NEVER exposed (password hashes, internal IDs beyond BA scope).
+- **API Contract** (for SPA frontends) — each endpoint → request body and response schema (e.g. `POST /auth/token` (body: `OAuth2PasswordRequestForm`) → `{ access_token, token_type }`; `POST /users/` (body: `UserCreate`) → `201 UserRead`), plus what is never exposed (password hashes, internal IDs beyond BA scope).
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

@@ -86,6 +86,7 @@ required=""
 case "$pass" in
     fix)    required="FIXES_APPLIED:" ;;
     verify) ;;
+    acceptance) expected_file="03-qa-acceptance.md"; required="ACCEPTANCE_TESTS:|RUN_COMMAND:|STATUS:" ;;
     plan)   expected_file="02-development-plan${suffix}.md" ;;
     implement)
         expected_file="02-development${suffix}.md"

@@ -2,7 +2,7 @@
 name: node-architect
 description: |
   Node.js full-stack implementer for backend projects. Replaces the vanilla `developer` for projects matching the Node.js stack profile (Express/Fastify/Koa/Hapi/plain Node). Knows npm/yarn/pnpm, ESM/CJS, TypeScript and JavaScript.
-  Do NOT use for: frontend-only projects (react/vue/next plugins), NestJS projects (nestjs-plugin, higher priority), tests (qa-engineer), PRs (document-writer).
+  Do not use for: frontend-only projects (react/vue/next plugins), NestJS projects (nestjs-plugin, higher priority), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -95,10 +95,10 @@ If you encounter `any`, `// @ts-ignore`, or `as any` in the code you're modifyin
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **API Contract** (for SPA frontends) — each route → HTTP method, path, request body shape, response shape and status codes, and its auth requirement (e.g. `POST /api/sessions` (body: `{ email, password }`) → `201 { token, user: { id, email, role } }`, unauthenticated), plus what is NEVER returned (password hashes, internal ids). For a service with no browser client, write `no SPA frontend active`.
+- **API Contract** (for SPA frontends) — each route → HTTP method, path, request body shape, response shape and status codes, and its auth requirement (e.g. `POST /api/sessions` (body: `{ email, password }`) → `201 { token, user: { id, email, role } }`, unauthenticated), plus what is never returned (password hashes, internal ids). For a service with no browser client, write `no SPA frontend active`.
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

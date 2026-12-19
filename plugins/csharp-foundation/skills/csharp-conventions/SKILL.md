@@ -10,7 +10,7 @@ description: |
   - Dispose unmanaged resources correctly via IDisposable / IAsyncDisposable and using statements.
   - Apply C# pattern matching (switch expressions, property patterns, list patterns) for cleaner branching logic.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework-specific idioms (ASP.NET Core controllers, minimal APIs, EF Core — those live in aspnet-core-plugin skills).
   - Build tooling (dotnet CLI, NuGet, csproj) — see csharp-foundation:dotnet-tooling.
   - Testing patterns — see csharp-foundation:dotnet-testing.

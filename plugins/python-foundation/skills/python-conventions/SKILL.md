@@ -10,7 +10,7 @@ description: |
   - Handle resources safely with context managers and pathlib for all file paths.
   - Apply PEP 8 naming and structure conventions consistently.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework-specific idioms (Django ORM, FastAPI routers, Flask blueprints — those live in framework plugin skills).
   - Packaging and dependency management — see python-foundation:python-tooling.
   - Testing patterns — see python-foundation:pytest-testing.

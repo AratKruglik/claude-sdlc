@@ -89,7 +89,7 @@ For security phase, inject:
    - Auth tokens: never localStorage/sessionStorage (XSS-readable). Use httpOnly cookies (server-set) or in-memory service (cleared on logout).
    - `environment.ts` / `environment.prod.ts` files: PUBLIC after build (bundled into JS shipped to browser). Never put secrets there.
    - Angular's strict mode (`tsconfig.json` `\"strict\": true`, `\"strictTemplates\": true`) — verify enabled; catches many real issues.
-   - Route guards: every protected route MUST have `canActivate` (functional guard preferred in 17+). Verify auth check is correct.
+   - Route guards: every protected route must have `canActivate` (functional guard preferred in 17+). Verify auth check is correct.
    - HttpInterceptors for auth: token attached server-side via httpOnly cookie OR added by interceptor from in-memory service. Never read token from storage that's XSS-readable.
    - CSP headers if configurable in deployment (Nginx/CDN level — not Angular-specific).
    - `npm audit`: address Critical/High.

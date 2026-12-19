@@ -9,7 +9,7 @@ description: |
   - Mock external dependencies (HTTP, DB, filesystem) with unittest.mock and monkeypatch.
   - Measure and enforce code coverage with pytest-cov.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework-specific test types (Django TestCase / WebTestCase, FastAPI TestClient, Flask test client — see framework plugin skills).
   - Language idioms — see python-foundation:python-conventions.
 user-invocable: false

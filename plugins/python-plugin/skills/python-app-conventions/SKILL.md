@@ -10,7 +10,7 @@ description: |
   - Set up structured logging for production-grade applications.
   - Package a Python project correctly with pyproject.toml.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Language idioms (type hints, dataclasses, enums, match/case) — see python-foundation:python-conventions.
   - Package manager commands (ruff, mypy, pip/poetry/uv) — see python-foundation:python-tooling.
   - Testing patterns — see python-foundation:pytest-testing.
@@ -436,7 +436,7 @@ sys.exit(main())
 
 ## Module design anti-patterns
 
-| Do NOT | Do instead |
+| Do not | Do instead |
 |---|---|
 | Import everything in `__init__.py` | Expose only the public API (`__all__`) — lazy imports or explicit imports of public symbols only |
 | Use mutable default arguments (`def f(items=[])`) | Use `None` as default and initialise inside the function (`if items is None: items = []`) |

@@ -9,7 +9,7 @@ description: |
   - Share data between the iPhone and the watch correctly.
   - Run workout or health features within watchOS limits.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - iPhone / iPad targets — see apple-plugin:ios-ipados.
   - Shared SwiftUI view rules — see apple-plugin:swiftui-conventions.
 user-invocable: false

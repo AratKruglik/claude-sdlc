@@ -234,6 +234,20 @@ assert_eq "handback pre: compliant report -> allowed" "none" "$(permission "$OUT
 OUT=$(printf '{"hook_event_name":"PreToolUse","cwd":"%s","agent_id":"h3","agent_type":"sdlc:qa-engineer","tool_name":"Bash","tool_input":{"command":"ls"}}' "$PROJ" | bash "$GUARD")
 assert_eq "pre on another tool -> quiet" "" "$OUT"
 
+fresh_project "acceptance"
+write_state "$PROJ"
+write_dispatch "$PROJ" "sdlc:qa-engineer" "Phase 2/6: qa [pass:acceptance]" "acc1"
+OUT=$(run_guard "$PROJ" "sdlc:qa-engineer" "acc1" "wrote some tests")
+assert_eq "acceptance pass without file or labels -> block" "block" "$(decision "$OUT")"
+fresh_project "acceptance-ok"
+write_state "$PROJ"
+write_dispatch "$PROJ" "sdlc:qa-engineer" "Phase 2/6: qa [pass:acceptance]" "acc2"
+echo "# acceptance" > "$PROJ/docs/plans/demo/03-qa-acceptance.md"
+OUT=$(run_guard "$PROJ" "sdlc:qa-engineer" "acc2" "ACCEPTANCE_TESTS: [tests/Feature/XTest.php — criterion 1]
+RUN_COMMAND: php artisan test --filter=XTest
+STATUS: red")
+assert_eq "acceptance pass with file and labels -> quiet" "none" "$(decision "$OUT")"
+
 echo
 printf '%d passed, %d failed\n' "$pass_count" "$fail_count"
 [ "$fail_count" -eq 0 ]

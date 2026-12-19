@@ -10,7 +10,7 @@ description: |
   - Use transactions for atomic operations.
   - Define Meta indexes and constraints (for django-migrations-specialist to finalize).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Creating actual migrations (makemigrations) — that is django-migrations-specialist.
   - Web view / API patterns — see django-plugin:django-conventions.
   - Python idioms — see python-foundation:python-conventions.
@@ -178,7 +178,7 @@ from django.db.models import Q
 # OR
 Order.objects.filter(Q(status='pending') | Q(status='processing'))
 
-# NOT
+# not
 Order.objects.filter(~Q(status='cancelled'))
 
 # AND + OR combined

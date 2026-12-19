@@ -62,7 +62,7 @@ For qa phase, inject:
 For security phase, inject:
   "NestJS-specific security checks:
    - Auth guards: passport strategies (JwtStrategy, LocalStrategy) or custom @UseGuards. Verify guards on every protected route; no public-by-default endpoints in authenticated zones.
-   - ValidationPipe MUST be global with whitelist: true, forbidNonWhitelisted: true. Without these, extra payload fields silently pass through.
+   - ValidationPipe must be global with whitelist: true, forbidNonWhitelisted: true. Without these, extra payload fields silently pass through.
    - Helmet middleware in main.ts (`app.use(helmet())`) for security headers.
    - Rate limiting via @nestjs/throttler — apply globally, override per-route only when justified.
    - CORS: app.enableCors() with explicit origin allowlist. Never `origin: true` in production.

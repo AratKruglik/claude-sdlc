@@ -8,7 +8,7 @@ description: |
   - Write UI tests that survive layout changes.
   - Run the right scheme and destination for each platform target.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Swift Testing / XCTest basics — see swift-foundation:swift-testing.
   - Server-side Swift tests — see swift-plugin.
 user-invocable: false

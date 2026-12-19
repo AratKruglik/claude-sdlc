@@ -10,7 +10,7 @@ description: |
   - Set up TanStack Query Vue for server state.
   - Migrate from Vuex (with caution; only if BA asks).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General SFC conventions (see vue-conventions).
   - Form state (see vue-forms — vee-validate handles that).
   - Routing state (see vue-routing — use vue-router useRoute).
@@ -326,7 +326,7 @@ Same query key conventions as React Query — hierarchical arrays.
 
 ## VueUse useStorage
 
-Reactive `localStorage` / `sessionStorage` wrapper. NEVER for auth tokens.
+Reactive `localStorage` / `sessionStorage` wrapper. Never for auth tokens.
 
 ```ts
 import { useStorage } from '@vueuse/core';

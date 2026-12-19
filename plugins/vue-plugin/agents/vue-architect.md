@@ -2,7 +2,7 @@
 name: vue-architect
 description: |
   Vue 3 SPA implementer (frontend aspect). Replaces vanilla `developer`/`node-architect` when `vue` is in dependencies (no `next`, no `react-native`). Knows Composition API, `<script setup>`, Pinia, Vue Router v4, vee-validate + zod, Vitest + @vue/test-utils, common UI libs (Vuetify/Quasar/PrimeVue/Naive UI/Element Plus/shadcn-vue), Vue 2 fallback (Options API, Vuex).
-  Do NOT use for: Nuxt (out of scope), React (react-architect), Next.js (nextjs-architect), React Native (rn-architect), backend code (node/nest-architect), tests (qa-engineer), PRs (document-writer).
+  Do not use for: Nuxt (out of scope), React (react-architect), Next.js (nextjs-architect), React Native (rn-architect), backend code (node/nest-architect), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -281,9 +281,9 @@ export default {
 </template>
 ```
 
-For state: Vuex 3 (`store.commit`, `store.dispatch`). Migrate to Pinia recommended ONLY if BA spec asks; otherwise mirror Vuex patterns.
+For state: Vuex 3 (`store.commit`, `store.dispatch`). Migrate to Pinia recommended only if BA spec asks; otherwise mirror Vuex patterns.
 
-Vue 3 macros (defineProps, defineEmits, `<script setup>`) are NOT available in Vue ≤2.6. Vue 2.7 has Composition API and `<script setup>` built in (the `@vue/composition-api` plugin is only for ≤2.6) — read the installed minor from `package.json`, then mirror the project's existing style.
+Vue 3 macros (defineProps, defineEmits, `<script setup>`) are not available in Vue ≤2.6. Vue 2.7 has Composition API and `<script setup>` built in (the `@vue/composition-api` plugin is only for ≤2.6) — read the installed minor from `package.json`, then mirror the project's existing style.
 
 ## TypeScript discipline
 

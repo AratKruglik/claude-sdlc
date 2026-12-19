@@ -133,7 +133,7 @@ def group_index($phase):
   ($state.resolved_phases // []) as $g
   | [ range(0; $g | length) | select($g[.] | index($phase)) ] | first;
 
-def status_key: if .pass == "fix" or .pass == "verify" then "\(.phase)/\(.pass)"
+def status_key: if .pass == "fix" or .pass == "verify" or .pass == "acceptance" then "\(.phase)/\(.pass)"
                 elif .aspect != null then "\(.phase)/\(.aspect)" else .phase end;
 
 def entry:

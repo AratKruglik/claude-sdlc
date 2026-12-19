@@ -27,7 +27,7 @@ security: security-analyst            # core agent
 documentation: document-writer        # core agent
 ```
 
-Note: this plugin does NOT declare `development.frontend` and does NOT have an extra database phase. Framework plugins (django/fastapi/flask) at priority 150 supersede this profile entirely when present.
+Note: this plugin does not declare `development.frontend` and does not have an extra database phase. Framework plugins (django/fastapi/flask) at priority 150 supersede this profile entirely when present.
 
 ## Convention skills to apply
 

@@ -8,7 +8,7 @@ description: |
   - Make sure a new file is actually compiled.
   - Run the project's own formatter, linter, build and tests the way CI does.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Language idioms — see swift-foundation:swift-conventions.
   - Testing patterns — see swift-foundation:swift-testing.
 user-invocable: false

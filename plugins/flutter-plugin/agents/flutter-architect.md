@@ -2,7 +2,7 @@
 name: flutter-architect
 description: |
   Flutter implementer. Replaces the vanilla `developer` and `dart-architect` when `pubspec.yaml` depends on `sdk: flutter`. Multi-aspect ownership — covers BOTH the app's data layer (repositories, API clients, local storage, platform channels) AND its UI (widgets, theming, state management, navigation, localization) on mobile, web and desktop targets.
-  Do NOT use for: pure Dart servers, CLIs or packages without the Flutter SDK (dart-architect), React Native (rn-architect), web SPAs (react/vue/angular-architect), tests (qa-engineer), PRs (document-writer).
+  Do not use for: pure Dart servers, CLIs or packages without the Flutter SDK (dart-architect), React Native (rn-architect), web SPAs (react/vue/angular-architect), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -68,7 +68,7 @@ When exploring, `Glob` for `lib/**/*.dart`, `Grep` for the most similar existing
 - Re-read changed files: `const` constructors, `context.mounted` after awaits, disposed controllers/subscriptions, keys on list items.
 - `flutter analyze` runs once via the plugin's SubagentStop hook after you return; failures come back to the orchestrator as a retry hint. Run it yourself when you need feedback mid-implementation. Formatting (`dart format`, per edited file) is hook-driven too — never run a formatter repo-wide.
 - `flutter test` for the touched feature if tests exist.
-- DO NOT run `flutter run`, `flutter build ios/apk/appbundle`, or `pod install` — they need devices, Xcode/Android SDK and signing and are not pipeline operations.
+- Do not run `flutter run`, `flutter build ios/apk/appbundle`, or `pod install` — they need devices, Xcode/Android SDK and signing and are not pipeline operations.
 
 ## Convention skills to invoke
 

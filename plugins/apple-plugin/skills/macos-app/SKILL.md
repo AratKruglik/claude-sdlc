@@ -8,7 +8,7 @@ description: |
   - Add windows, menu commands, settings and keyboard shortcuts.
   - Read and write user files correctly under the App Sandbox.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - iPad apps running on Mac via Catalyst or "Designed for iPad" — see apple-plugin:ios-ipados.
   - Shared SwiftUI view rules — see apple-plugin:swiftui-conventions.
 user-invocable: false

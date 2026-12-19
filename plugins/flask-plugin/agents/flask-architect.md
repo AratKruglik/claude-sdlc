@@ -2,7 +2,7 @@
 name: flask-architect
 description: |
   Flask backend implementer (backend aspect). Replaces the vanilla developer on Flask projects. Knows the app factory pattern, Blueprints, view functions and MethodView, Flask-Login / flask-jwt-extended auth, Jinja2 rendering, JSON APIs, Marshmallow/WTForms validation, error handlers, and extension initialization.
-  Do NOT use for: migrations (flask-migrate-specialist), tests (qa-engineer), SPA Vue/React pages (vue/react-architect — this agent provides the JSON API contract).
+  Do not use for: migrations (flask-migrate-specialist), tests (qa-engineer), SPA Vue/React pages (vue/react-architect — this agent provides the JSON API contract).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -86,10 +86,10 @@ Implement layer by layer:
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **JSON API Contract** (for SPA frontends) — each endpoint → request body and response schema (e.g. `POST /auth/login` (body: `{"email": str, "password": str}`) → `{ "access_token": str, "user": UserReadSchema }`), plus what is NEVER exposed (password hashes, internal tokens beyond BA scope). For a Jinja2-only feature, write `Jinja2-only, no SPA frontend active`.
+- **JSON API Contract** (for SPA frontends) — each endpoint → request body and response schema (e.g. `POST /auth/login` (body: `{"email": str, "password": str}`) → `{ "access_token": str, "user": UserReadSchema }`), plus what is never exposed (password hashes, internal tokens beyond BA scope). For a Jinja2-only feature, write `Jinja2-only, no SPA frontend active`.
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

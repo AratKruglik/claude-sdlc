@@ -9,7 +9,7 @@ description: |
   - Keep business logic out of widgets and testable without Flutter.
   - Trigger one-off effects (snackbars, navigation) without rebuild bugs.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Ephemeral widget state like text controllers (see flutter-conventions — StatefulWidget).
   - Navigation (see flutter-navigation).
   - Testing notifiers and blocs (see flutter-testing).

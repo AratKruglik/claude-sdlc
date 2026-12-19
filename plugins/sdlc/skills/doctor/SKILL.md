@@ -25,7 +25,7 @@ Development checkout fallback: `bash plugins/sdlc/scripts/doctor.sh --repo . --d
 
    If neither exists, print `🔌 Dependency preflight: no runtime-dependencies.json found.` and skip step 2.
 
-2. **Run the same preflight algorithm as Step 0a in `pipeline-orchestrator/SKILL.md`** (Step 0a-2 through 0a-3, in `pipeline-orchestrator/references/fallback-steps.md` — enumerate available skills via `mcp__skills__list_skills` with FS fallback to `~/.claude/plugins/cache/*/{plugin}/*/skills/[*/]{skill}/SKILL.md`, then compute per-dependency status). DO NOT enforce policy in `/sdlc:doctor` — `block` does NOT exit here. Just collect status.
+2. **Run the same preflight algorithm as Step 0a in `pipeline-orchestrator/SKILL.md`** (Step 0a-2 through 0a-3, in `pipeline-orchestrator/references/fallback-steps.md` — enumerate available skills via `mcp__skills__list_skills` with FS fallback to `~/.claude/plugins/cache/*/{plugin}/*/skills/[*/]{skill}/SKILL.md`, then compute per-dependency status). Do not enforce policy in `/sdlc:doctor` — `block` does not exit here. Just collect status.
 
 3. **Locate active stack profiles.** Doctor always computes this **fresh** — same discipline as its git-flow check below ("a doctor that echoes a stale cache cannot diagnose a stale cache"): run `scripts/detect-stack.sh --repo .` (resolve the path the same three-way way as every other script: `${CLAUDE_PLUGIN_ROOT}/scripts/detect-stack.sh`, then the installed cache copy, then `<repo>/plugins/sdlc/scripts/detect-stack.sh` in a development checkout). This is the exact same algorithm `pipeline-orchestrator/SKILL.md` Step 0b runs — reusing the script instead of re-deriving the Glob+Read+parse sequence by hand keeps this command from silently drifting out of sync with it.
 
@@ -106,6 +106,8 @@ Development checkout fallback: `bash plugins/sdlc/scripts/doctor.sh --repo . --d
    - **Branch creation method** — per `references/GIT-FLOW.md` Step F-2a: `git flow {subcommand} start` when the model is `git-flow` and `git_flow_cli_available` and `git_flow_initialized` both hold, else raw `git checkout -b`. When the model is `git-flow` but the CLI is unavailable or uninitialized, say so — that is the one case where the operator can change the outcome (install `git flow`, or run `git flow init`) by acting outside the pipeline.
 
    This step reads the filesystem and runs read-only git plumbing. It creates no branch and writes no cache.
+
+8b. **Check the safety setup.** Read `.claude/settings.json`, `.claude/settings.local.json` and `~/.claude/settings.json` and report: which rules from `references/deny-rules.json` the project settings lack (fix: `/sdlc:security-init`); allow rules that would let a force-push, hard reset, `git clean`, checkout or merge skip the auto-mode classifier (`Bash(git push *)`, `Bash(gh pr merge:*)`, `Bash(git *)` …) — allow rules are checked before the classifier, so a specific one also matches its dangerous variants; whether `sandbox.enabled` is on anywhere; whether `.claude/sdlc-check.sh` exists (fix: `/sdlc:check-init`). A risky allow rule is a heads-up line. JSON: `safety: {deny_rules_missing[], risky_allow[{path, rule}], sandbox_enabled, check_script}`.
 
 9. **Render output.** Default = human-readable table. With `--json` flag, emit a single valid JSON object to stdout and exit.
 
@@ -333,7 +335,7 @@ If a section is absent (no baseline file, no missing deps, etc.) say so explicit
 
 ## Hard rules
 
-- **Effectively read-only.** Do NOT install plugins, run pipelines, or modify any existing file. The single exception is seeding `docs/cost-baseline.md` from the shipped template when that file does not exist (step 4) — a create-if-absent scaffold, never an overwrite. Step 6 (shadowing check, run-marker staleness) never deletes the marker itself — it only reports and suggests the `rm` command; the operator runs it. Step 7 only reads `_usage.jsonl` through `usage-report.sh`. Step 8 never creates a branch, never fetches, and never writes the git-flow cache.
+- **Effectively read-only.** Do not install plugins, run pipelines, or modify any existing file. The single exception is seeding `docs/cost-baseline.md` from the shipped template when that file does not exist (step 4) — a create-if-absent scaffold, never an overwrite. Step 6 (shadowing check, run-marker staleness) never deletes the marker itself — it only reports and suggests the `rm` command; the operator runs it. Step 7 only reads `_usage.jsonl` through `usage-report.sh`. Step 8 never creates a branch, never fetches, and never writes the git-flow cache.
 - **Do not enforce policy.** A missing `block` dep here is just reported, not actioned.
 - **Reuse, don't reimplement.** The dependency-status algorithm is described in `pipeline-orchestrator/references/fallback-steps.md` Step 0a-2 / 0a-3. If those steps change, this command's behavior must follow — this command is documentation that delegates to those steps, not a parallel implementation.
 - **Exit code semantics with `--json`:** exit 0 normally; exit 1 only if the runtime-dependencies.json file itself is malformed JSON (parse error). Missing-but-blocking deps still exit 0 — report them in the JSON and let the caller decide.

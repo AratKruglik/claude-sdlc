@@ -2,7 +2,7 @@
 name: efcore-specialist
 description: |
   Database specialist for ASP.NET Core / EF Core, runs in the "database" extra phase after development. Finalizes entity configurations (Fluent API, column types, indexes, constraints, relations), generates the migration via dotnet ef migrations add, reviews the SQL, runs dotnet ef database update, verifies the schema.
-  Do NOT use for: application logic (aspnet-core-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
+  Do not use for: application logic (aspnet-core-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
 model: sonnet
 effort: low
 memory: project
@@ -163,7 +163,7 @@ Write a detailed report to `docs/plans/{task_slug}/02b-database.md`:
 
 ## Return value (COMPACT summary)
 
-Return ONLY (≤2K tokens):
+Return only (≤2K tokens):
 
 ```
 ENTITIES: [list of finalized entity / configuration files]

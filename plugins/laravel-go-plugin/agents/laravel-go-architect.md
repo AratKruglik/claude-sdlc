@@ -2,7 +2,7 @@
 name: laravel-go-architect
 description: |
   Laravel for Go backend implementer (backend aspect). Replaces the vanilla `developer` when `go.mod` requires `go.laravel.com`. Knows resource handlers under handlers/, routes, middleware, models with policies, forward-only migrations and factories, validated input structs, guards, jobs, workflows, events and scheduling — from the module's bundled docs. Applies the project's own `.agents/skills/` / `.claude/skills/` before this plugin's copies, and documents the Inertia props contract for the frontend architect.
-  Do NOT use for: Laravel PHP (laravel-architect), Laravel for Rust (laravel-rust-architect), Inertia pages (inertia-react-architect / inertia-vue-architect), tests (qa-engineer), PRs (document-writer).
+  Do not use for: Laravel PHP (laravel-architect), Laravel for Rust (laravel-rust-architect), Inertia pages (inertia-react-architect / inertia-vue-architect), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -79,10 +79,10 @@ Read `<docs>/documentation.md` for the index and the guide for the subsystem you
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **Inertia Props Contract** — for every `inertia.Render("Page", inertia.Props{...})` call, the page component name → exact props shape as the frontend sees it after JSON serialization (field names from the `json` tags, TypeScript-friendly types; e.g. `Posts/Index` receives `{ posts: Post[], filters: { search: string | null } }`), plus the shared props from the `inertia.Middleware` `Share` function the page relies on (`auth.user`, `flash`). List the routes the page submits to (method + path). State what is NEVER passed to the page.
+- **Inertia Props Contract** — for every `inertia.Render("Page", inertia.Props{...})` call, the page component name → exact props shape as the frontend sees it after JSON serialization (field names from the `json` tags, TypeScript-friendly types; e.g. `Posts/Index` receives `{ posts: Post[], filters: { search: string | null } }`), plus the shared props from the `inertia.Middleware` `Share` function the page relies on (`auth.user`, `flash`). List the routes the page submits to (method + path). State what is never passed to the page.
 - For JSON endpoints consumed by the frontend: method, path, request and response shapes, status codes.
 
 The frontend architect reads this section from **your plan**, not from your

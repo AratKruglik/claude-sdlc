@@ -10,7 +10,7 @@ description: |
   - Configure next.config.js for headers, redirects, image domains.
   - Use built-in fonts and images correctly.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Server vs Client component boundaries (see server-component-patterns).
   - Data fetching patterns (see nextjs-data-fetching).
   - Complex routing (parallel/intercepting routes — see nextjs-routing).
@@ -126,7 +126,7 @@ For more granular control, use `<Suspense fallback={...}>` directly inside the p
 
 ### `error.tsx`
 
-Error boundary. MUST be a Client Component:
+Error boundary. Must be a Client Component:
 
 ```tsx
 // app/dashboard/error.tsx
@@ -268,7 +268,7 @@ module.exports = {
 };
 ```
 
-NEVER `images.domains: ['*']` — that allows any host as image proxy, a security risk.
+Never `images.domains: ['*']` — that allows any host as image proxy, a security risk.
 
 ## Font optimization
 
@@ -346,7 +346,7 @@ const dbUrl = process.env.DATABASE_URL;        // OK on server, undefined on cli
 const apiUrl = process.env.NEXT_PUBLIC_API_URL; // OK everywhere
 ```
 
-NEVER prefix a secret with `NEXT_PUBLIC_`. NEVER read `process.env.X` from a Client Component if `X` is a secret.
+Never prefix a secret with `NEXT_PUBLIC_`. Never read `process.env.X` from a Client Component if `X` is a secret.
 
 For type safety, declare in `next-env.d.ts` or a custom env validator (e.g., `@t3-oss/env-nextjs`):
 

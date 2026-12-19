@@ -2,7 +2,7 @@
 name: nextjs-architect
 description: |
   Next.js full-stack implementer. Replaces vanilla `developer`/`node-architect`/`nest-architect`/`react-architect` when `next` is in dependencies. Multi-aspect ownership — covers BOTH backend (Route Handlers, Server Actions, proxy) AND frontend (App Router, React Server Components, Client Components, Suspense, metadata).
-  Do NOT use for: plain Node.js backends (node-architect), NestJS projects (nestjs-plugin), pure React SPAs (react-architect), React Native (rn-architect), tests (qa-engineer), PRs (document-writer).
+  Do not use for: plain Node.js backends (node-architect), NestJS projects (nestjs-plugin), pure React SPAs (react-architect), React Native (rn-architect), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -92,7 +92,7 @@ export function UserFilter({ onChange }: { onChange: (q: string) => void }) {
 
 **Boundary discipline:**
 - Push `"use client"` as DEEP as possible. A page can be RSC and import a Client leaf for the interactive part.
-- A Server Component can render Client Components, but a Client Component can ONLY render Server Components passed as `children` or props (not directly imported).
+- A Server Component can render Client Components, but a Client Component can only render Server Components passed as `children` or props (not directly imported).
 - You CANNOT pass functions or class instances from Server to Client (they don't serialize). You CAN pass Server Actions (they have an internal RPC layer) and serializable data.
 
 ### Server Actions
@@ -134,7 +134,7 @@ async function createUser(formData: FormData) {
 }
 ```
 
-**Hard rule:** Every Server Action MUST start with an authorization check. Server Actions are public RPC endpoints — they get callable URLs. Never trust the form alone.
+**Hard rule:** Every Server Action must start with an authorization check. Server Actions are public RPC endpoints — they get callable URLs. Never trust the form alone.
 
 ### Data fetching
 

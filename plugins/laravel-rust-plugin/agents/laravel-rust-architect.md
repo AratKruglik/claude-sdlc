@@ -2,7 +2,7 @@
 name: laravel-rust-architect
 description: |
   Laravel for Rust backend implementer (backend aspect). Replaces the vanilla `developer` when `Cargo.toml` depends on the `laravel-rust` crate. Knows resource-oriented handlers, routes and middleware, models, typed queries, forward-only migrations and factories, validated input types, policies and guards, jobs, workflows, events and scheduling — from the crate's bundled docs. Applies the project's own `.agents/skills/` / `.claude/skills/` before this plugin's copies, and documents the Inertia props contract for inertia-react-architect.
-  Do NOT use for: Laravel PHP (laravel-architect), Laravel for Go (laravel-go-architect), Inertia React pages (inertia-react-architect), tests (qa-engineer), PRs (document-writer).
+  Do not use for: Laravel PHP (laravel-architect), Laravel for Go (laravel-go-architect), Inertia React pages (inertia-react-architect), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -78,10 +78,10 @@ Read `<docs>/documentation.md` for the index and the guide for the subsystem you
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **Inertia Props Contract** — for every `inertia::render("Page", props! { ... })` call, the page component name → exact props shape with field names and TypeScript-friendly types (e.g. `Posts/Index` receives `{ posts: Post[], filters: { search: string | null } }`), plus the shared props from `HandleInertiaRequests::share` the page relies on (`auth.user`, `flash`). List the routes the page submits to (method + path). State what is NEVER passed to the page.
+- **Inertia Props Contract** — for every `inertia::render("Page", props! { ... })` call, the page component name → exact props shape with field names and TypeScript-friendly types (e.g. `Posts/Index` receives `{ posts: Post[], filters: { search: string | null } }`), plus the shared props from `HandleInertiaRequests::share` the page relies on (`auth.user`, `flash`). List the routes the page submits to (method + path). State what is never passed to the page.
 - For JSON endpoints consumed by the frontend: method, path, request and response shapes, status codes.
 
 The frontend architect reads this section from **your plan**, not from your

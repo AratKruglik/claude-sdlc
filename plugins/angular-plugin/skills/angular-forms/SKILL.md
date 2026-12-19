@@ -11,7 +11,7 @@ description: |
   - Map server errors back to form fields.
   - Pick Reactive vs Template-driven (prefer Reactive).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General conventions (see angular-conventions).
   - State management beyond forms (see angular-state-and-rx).
   - Routing (see angular-routing).

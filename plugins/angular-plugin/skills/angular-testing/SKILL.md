@@ -11,7 +11,7 @@ description: |
   - Test signal-based inputs with componentRef.setInput().
   - Test NgRx Effects with provideMockActions.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General Angular conventions (see angular-conventions).
   - Routing patterns broadly (see angular-routing — covers testing routes briefly).
   - Form patterns broadly (see angular-forms).

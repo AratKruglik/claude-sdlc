@@ -9,7 +9,7 @@ description: |
   - Configure project files and solution-wide properties in Directory.Build.props.
   - Format code consistently with dotnet format.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework-specific tooling (dotnet ef migrations, aspnet-codegenerator — those are in aspnet-core-plugin:aspnet-conventions).
   - Testing patterns — see csharp-foundation:dotnet-testing.
   - C# language idioms — see csharp-foundation:csharp-conventions.

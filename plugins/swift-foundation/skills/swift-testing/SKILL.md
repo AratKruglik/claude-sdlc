@@ -8,7 +8,7 @@ description: |
   - Write focused, deterministic tests for logic, async code and actors.
   - Replace network, disk and clock dependencies with test doubles.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - SwiftUI previews, UI tests and snapshot tests — see apple-plugin:apple-testing.
   - Server HTTP-level tests — the swift-plugin stack prompt covers Vapor / Hummingbird testing helpers.
 user-invocable: false

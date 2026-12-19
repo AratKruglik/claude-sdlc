@@ -10,7 +10,7 @@ description: |
   - Implement protected routes / auth guards.
   - Type-safe params via Zod or framework's built-ins.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General React conventions (see react-conventions).
   - State management (see react-state-management).
   - Form handling (see react-forms).

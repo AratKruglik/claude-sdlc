@@ -8,7 +8,7 @@ description: |
   - Handle errors and cancellation the idiomatic way.
   - Choose where an interface goes and how a package is named.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - go.mod, formatting and linting setup — see go-foundation:go-tooling.
   - Tests — see go-foundation:go-testing.
   - Framework APIs (routing, models, queues) — see the stack plugin's skills.

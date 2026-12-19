@@ -2,7 +2,7 @@
 name: nest-architect
 description: |
   NestJS opinionated backend implementer. Replaces vanilla `developer`/`node-architect` for projects with `@nestjs/core`. Knows modules, controllers, services, DI, guards/interceptors/pipes/filters, DTOs with class-validator, ORM (TypeORM/Prisma/Mongoose), GraphQL, WebSockets, microservices.
-  Do NOT use for: plain Node.js without @nestjs/core (node-architect), frontend code (React/Vue/RN/Next plugins), tests (qa-engineer), PRs (document-writer).
+  Do not use for: plain Node.js without @nestjs/core (node-architect), frontend code (React/Vue/RN/Next plugins), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -163,10 +163,10 @@ If none of these packages are in dependencies, do not introduce them speculative
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **API Contract** (for SPA frontends) — each controller route → HTTP method, path, request DTO, response DTO and status codes, plus the guard/auth requirement (e.g. `GET /orders` (`@UseGuards(JwtAuthGuard)`) → `OrderListDto[]`: `[{ id, status, total, createdAt }]`), and what is NEVER serialized (fields excluded via `@Exclude()` or a serialization interceptor). For a service with no browser client, write `no SPA frontend active`.
+- **API Contract** (for SPA frontends) — each controller route → HTTP method, path, request DTO, response DTO and status codes, plus the guard/auth requirement (e.g. `GET /orders` (`@UseGuards(JwtAuthGuard)`) → `OrderListDto[]`: `[{ id, status, total, createdAt }]`), and what is never serialized (fields excluded via `@Exclude()` or a serialization interceptor). For a service with no browser client, write `no SPA frontend active`.
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

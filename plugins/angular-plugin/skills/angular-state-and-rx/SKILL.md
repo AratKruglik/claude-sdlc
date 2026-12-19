@@ -11,7 +11,7 @@ description: |
   - Use RxJS without leaking subscriptions (async pipe, takeUntilDestroyed, Subject patterns).
   - Bridge signals ↔ observables via toSignal / toObservable.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General Angular conventions (see angular-conventions).
   - Routing state (see angular-routing).
   - Form state (see angular-forms).
@@ -73,7 +73,7 @@ reset() {
 - `computed()` — read-only, derived from other signals. Auto-tracks dependencies (calls inside the function are observed). Memoized — recomputes only when deps change.
 - `effect()` — runs after component init and re-runs when read signals change. Use SPARINGLY — most reactivity flows through templates (auto-track via `{{ signal() }}`).
 
-### When NOT to use `effect()`
+### When not to use `effect()`
 
 - ❌ For derived state — use `computed()`.
 - ❌ For state synchronization — usually a sign of bad architecture.
@@ -252,7 +252,7 @@ export class UserDetailComponent implements OnInit {
 }
 ```
 
-`takeUntilDestroyed()` MUST be called in injection context — class field initializer or constructor. If called inside `ngOnInit()`, you must pass an explicit `DestroyRef`:
+`takeUntilDestroyed()` must be called in injection context — class field initializer or constructor. If called inside `ngOnInit()`, you must pass an explicit `DestroyRef`:
 
 ```ts
 private destroyRef = inject(DestroyRef);

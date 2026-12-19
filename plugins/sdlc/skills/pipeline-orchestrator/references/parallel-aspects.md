@@ -26,6 +26,11 @@ picks prefixed with their aspect, e.g. *backend 3b* — read per aspect exactly 
 `backend` invalidates the frontend plan too and re-plans both, because the frontend plan was
 derived from the backend contract that just changed. Record `approval_rounds` in telemetry.
 
+**The acceptance pass runs once, after this gate and before any implementation pass**, against
+every approved plan, as described in the main skill. Concurrent implementation passes start only
+after it returns, so both read the same `03-qa-acceptance.md`; each makes the tests in its own
+aspect pass and reports the rest under blockers.
+
 **Implementation passes run concurrently only for the `backend ∥ frontend` pair, and only when
 every invariant below holds.** Check them yourself, from the two approved plan files — this is
 a deterministic check on file lists, not a judgement call:

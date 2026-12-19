@@ -28,11 +28,11 @@ Typing `/sdlc:start` fires the plugin's `UserPromptSubmit` hook, which runs `scr
 
 ## Mandatory execution protocol
 
-You MUST follow these steps **in order**, **printing each announcement verbatim** (do not summarize, skip, or collapse them):
+Follow these steps **in order** and print each announcement verbatim, without summarizing, skipping or collapsing them: the user follows and approves the run from those lines.
 
 ### Step 1 — Validate input
 
-If `$ARGUMENTS` is empty **and does not contain `--resume`**: ask the user for a feature description and stop. Do NOT proceed. With `--resume` the description is optional — the orchestrator takes it from the state file.
+If `$ARGUMENTS` is empty **and does not contain `--resume`**: ask the user for a feature description and stop. Do not proceed. With `--resume` the description is optional — the orchestrator takes it from the state file.
 
 Extract and strip these flags from the description, remembering each value:
 
@@ -59,13 +59,13 @@ Print verbatim:
 
 Use the Skill tool to load and execute the `pipeline-orchestrator` skill. Pass the cleaned-up description and `forced_stack` flag as inputs. **Do not improvise or inline the orchestration logic — delegate to the skill.**
 
-The skill enforces its own MUST-print protocol for stack detection (`🎯 Active stack profiles: ...`), phase boundaries (`▶ Phase N/M: ...`), and the final summary. If you find yourself not printing these — stop, re-read the skill, and start over.
+The skill enforces its own print-verbatim protocol for stack detection (`🎯 Active stack profiles: ...`), phase boundaries (`▶ Phase N/M: ...`), and the final summary. If you find yourself not printing these — stop, re-read the skill, and start over.
 
 ### Step 3 — Hard rules during orchestration
 
-- Do NOT edit project source files directly. The skill dispatches specialist agents for that.
-- Do NOT skip the announcement prints. Each phase boundary is a contract with the user.
-- Do NOT exit early after BA without running through all phases (unless an earlier phase explicitly aborted with a documented reason).
+- Do not edit project source files directly. The skill dispatches specialist agents for that.
+- Do not skip the announcement prints. Each phase boundary is a contract with the user.
+- Do not exit early after BA without running through all phases (unless an earlier phase explicitly aborted with a documented reason).
 
 ### Step 4 — On unrecoverable failure
 

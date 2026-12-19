@@ -1,5 +1,5 @@
 ---
-description: Materialize stack-specific security-patterns.yaml and claude-security-guidance.md into the current project for the security-guidance plugin to pick up. Safe to re-run — preserves user-defined rules outside the managed block.
+description: Materialize stack-specific security-patterns.yaml and claude-security-guidance.md, and add irreversible-action deny rules to .claude/settings.json, in the current project for the security-guidance plugin to pick up. Safe to re-run — preserves user-defined rules outside the managed block.
 argument-hint: "[--dry-run]"
 disable-model-invocation: true
 ---
@@ -60,7 +60,7 @@ The target file uses a **managed block** delimited by:
 
 **If the file exists and contains the managed block:** replace only the content between the markers. Preserve everything outside the markers (user's custom rules above or below).
 
-**If the file exists WITHOUT the managed block markers:** do NOT modify the file. Print a warning:
+**If the file exists WITHOUT the managed block markers:** do not modify the file. Print a warning:
 
 ```
 ⚠️ .claude/security-patterns.yaml exists without sdlc-marketplace markers.
@@ -117,6 +117,19 @@ Content inside the block:
 
 If a stack's `stack.md` has no `security` injection block, skip that stack silently.
 
+### 4b. Add deny rules to `.claude/settings.json`
+
+Add the missing rules below to `permissions.deny` in the project's committed `.claude/settings.json` (created if absent). Deny rules are checked before the auto-mode classifier, so they hold even when an allow rule or a misjudged command would let the call through. Each one blocks an action a revert cannot take back:
+
+- reading secrets: `Read(.env)`, `Read(.env.local)`, `Read(.env.*.local)`, `Read(.env.production)`, `Read(.env.development)`, `Read(.env.staging)` (`.env.example` stays readable so agents can learn the config keys);
+- discarding uncommitted work: `Bash(git * --hard*)`, `Bash(git checkout -- *)`, `Bash(git checkout * -- *)`, `Bash(git checkout .)`, `Bash(git stash drop *)`, `Bash(git clean *)`, `Bash(git restore *)`;
+- rewriting shared history: `Bash(git push *--force*)`, `Bash(git push * -f*)`, `Bash(git push * +*)`;
+- merging, which stays with a human: `Bash(gh pr merge *)`, `Bash(gh api *merge*)`.
+
+Rules the project already has are kept in place and never reordered; only missing ones are appended, so a re-run is a no-op. A `settings.json` that is not valid JSON is left alone with a warning. To opt out of one rule, move its exact pattern to `permissions.ask` (or `allow`): a re-run skips any pattern already there. A rule simply deleted from `deny` comes back on the next re-run.
+
+Bash rules match command text only (`git checkout .` is blocked, `git checkout HEAD .` is not) and Read rules do not cover `cat .env` through a script; for OS-level enforcement enable `/sandbox`.
+
 ### 5. Check security-guidance plugin presence
 
 Use `Glob ~/.claude/plugins/cache/**/security-guidance/.claude-plugin/plugin.json`. If not found, append:
@@ -135,6 +148,7 @@ Use `Glob ~/.claude/plugins/cache/**/security-guidance/.claude-plugin/plugin.jso
 Files written:
   .claude/security-patterns.yaml   — N rules (sources: sdlc, js-foundation, nextjs-plugin)
   .claude/claude-security-guidance.md — N stacks
+  .claude/settings.json             — N deny rules added (created | updated | unchanged)
 
 Rules by source:
   sdlc (core):         6 rules

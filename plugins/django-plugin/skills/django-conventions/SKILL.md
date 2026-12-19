@@ -10,7 +10,7 @@ description: |
   - Use signals for decoupled event handling between apps.
   - Register models in Django admin with useful list_display and search_fields.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Django ORM model field finalization and migration patterns — see django-plugin:django-orm-patterns.
   - Python language idioms (type hints, dataclasses, enums) — see python-foundation:python-conventions.
   - Testing patterns — see python-foundation:pytest-testing.

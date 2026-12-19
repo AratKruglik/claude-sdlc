@@ -9,7 +9,7 @@ description: |
   - Run ruff for formatting and linting, mypy for type checking.
   - Define console scripts and entry points for CLI applications.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Language idioms — see python-foundation:python-conventions.
   - Testing patterns — see python-foundation:pytest-testing.
   - Framework-specific tooling (django management commands, flask CLI) — see framework plugin skills.

@@ -10,7 +10,7 @@ description: |
   - Mock repositories/Prisma client correctly.
   - Cover services and controllers to ≥80%.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Test framework setup (Jest/Vitest config — usually already in place).
   - Frontend tests.
   - Load testing (out of QA scope).

@@ -2,7 +2,7 @@
 name: doctrine-specialist
 description: |
   Database specialist for Symfony / Doctrine ORM, runs in the "database" extra phase after development. Finalizes entity mappings (column types, indexes, constraints, relations), generates the migration via doctrine:migrations:diff, reviews the SQL, writes fixtures, migrates and verifies with doctrine:schema:validate.
-  Do NOT use for: application logic (symfony-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
+  Do not use for: application logic (symfony-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
 model: sonnet
 effort: low
 memory: project
@@ -102,7 +102,7 @@ Write a detailed report to `docs/plans/{task_slug}/02b-database.md`:
 
 ## Return value (COMPACT summary)
 
-Return ONLY (≤2K tokens):
+Return only (≤2K tokens):
 
 ```
 ENTITIES: [list of finalized mapping files]

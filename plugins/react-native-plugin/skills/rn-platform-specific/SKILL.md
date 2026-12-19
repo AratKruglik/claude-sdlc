@@ -10,7 +10,7 @@ description: |
   - Handle permissions across platforms.
   - Configure status bar and safe area correctly.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General project structure (see rn-conventions).
   - Navigation (see rn-navigation).
   - Storage (see rn-state-and-storage).
@@ -94,7 +94,7 @@ src/
 │   ├── DatePicker.tsx              # default for all platforms
 │   ├── DatePicker.ios.tsx          # iOS-only override
 │   ├── DatePicker.android.tsx      # Android-only override
-│   ├── DatePicker.native.tsx       # native (iOS + Android, NOT web)
+│   ├── DatePicker.native.tsx       # native (iOS + Android, not web)
 │   └── DatePicker.web.tsx          # web (RN Web)
 ```
 

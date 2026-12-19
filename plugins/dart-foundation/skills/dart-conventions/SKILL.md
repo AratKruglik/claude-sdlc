@@ -10,7 +10,7 @@ description: |
   - Write correct async code (no unawaited futures, no leaked stream subscriptions).
   - Lay out a package the way the Dart tooling expects (lib/, lib/src/, bin/, test/).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Flutter widgets, state management or navigation — see flutter-plugin skills.
   - pubspec, lints and code generation — see dart-foundation:dart-tooling.
   - Testing patterns — see dart-foundation:dart-testing.

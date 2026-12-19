@@ -9,7 +9,7 @@ description: |
   - Test coroutines and flows deterministically without real delays.
   - Test Ktor routes in-process.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Java-only test code (see java-foundation:jvm-testing).
   - Production Kotlin idioms (see kotlin-conventions).
 user-invocable: false

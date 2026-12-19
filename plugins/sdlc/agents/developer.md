@@ -8,7 +8,7 @@ description: |
   developer agent receives spec, implements changes, returns compact summary.
   </example>
 
-  Do NOT use this agent for:
+  Do not use this agent for:
   - Laravel/Django/etc. projects (those have specialized architects)
   - Test writing (use qa-engineer)
   - Database-heavy work in Laravel (artisan-specialist handles it)
@@ -85,7 +85,7 @@ Write detailed implementation report to `docs/plans/{task_slug}/02-development.m
 
 ## Return value (COMPACT summary)
 
-Return ONLY (≤3K tokens):
+Return only (≤3K tokens):
 
 ```
 FILES CREATED: [list of paths]

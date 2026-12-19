@@ -6,7 +6,7 @@ description: |
 
   Apply when: writing or reviewing Symfony controllers, services, forms, validators, voters, and serialization.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - PHP language idioms (strict_types, enums, readonly) — see php-foundation:php-conventions.
   - Doctrine queries / entities — see symfony-plugin:doctrine-patterns.
   - Testing — injected by the QA phase (WebTestCase/KernelTestCase) + php-foundation:php-testing.

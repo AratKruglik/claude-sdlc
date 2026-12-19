@@ -184,6 +184,24 @@ done
 # ── Case 9: usage error ──
 bash "$DOCTOR" --nope >/dev/null 2>&1; assert_eq "case9 usage error exit code" "2" "$?"
 
+# ── Case 10: safety — missing deny rules, risky allow rules, sandbox, check script ──
+REPO="$TMP_ROOT/safety"; mkdir -p "$REPO/.claude"
+J=$(doctor_json "$REPO")
+assert_eq "case10 no settings: every deny rule missing" "$(jq length "$SCRIPT_DIR/../references/deny-rules.json")" "$(jq '.safety.deny_rules_missing | length' <<<"$J")"
+assert_eq "case10 no settings: no check script" "false" "$(jq '.safety.check_script' <<<"$J")"
+jq -n --slurpfile r "$SCRIPT_DIR/../references/deny-rules.json" '{permissions: {deny: $r[0], allow: ["Bash(npm test)", "Bash(git push *)"]}}' > "$REPO/.claude/settings.json"
+mkdir -p "$HOME/.claude"; printf '{"permissions":{"allow":["Bash(gh pr merge:*)"]},"sandbox":{"enabled":true}}\n' > "$HOME/.claude/settings.json"
+touch "$REPO/.claude/sdlc-check.sh"
+J=$(doctor_json "$REPO")
+assert_eq "case10 deny rules complete" "0" "$(jq '.safety.deny_rules_missing | length' <<<"$J")"
+assert_eq "case10 risky allow rules from project and user" "Bash(git push *)|Bash(gh pr merge:*)" "$(jq -r '[.safety.risky_allow[].rule] | join("|")' <<<"$J")"
+assert_eq "case10 safe allow rule not flagged" "0" "$(jq '[.safety.risky_allow[] | select(.rule == "Bash(npm test)")] | length' <<<"$J")"
+assert_eq "case10 user sandbox seen" "true" "$(jq '.safety.sandbox_enabled' <<<"$J")"
+T=$(doctor_text "$REPO")
+assert_contains "case10 text lists risky rule" "Bash(git push *)  (.claude/settings.json)" "$T"
+assert_contains "case10 heads-up names risky rules" "risky allow rules" "$T"
+rm -f "$HOME/.claude/settings.json"
+
 echo
 echo "=== ${pass_count} passed, ${fail_count} failed ==="
 [ "$fail_count" -eq 0 ]

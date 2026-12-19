@@ -9,7 +9,7 @@ description: |
   - Expose streams with Flow correctly.
   - Keep coroutine code testable with injected dispatchers.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General Kotlin idioms (see kotlin-conventions).
   - Testing coroutines (see kotlin-testing — runTest, Turbine).
 user-invocable: false

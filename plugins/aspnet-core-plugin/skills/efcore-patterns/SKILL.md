@@ -10,7 +10,7 @@ description: |
   - Use transactions correctly for multi-entity operations.
   - Write parameterized raw SQL safely when LINQ is not expressive enough.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Migration generation commands (that is efcore-specialist's job in the database extra phase).
   - ASP.NET Core middleware, DI, or validation — see aspnet-core-plugin:aspnet-conventions.
   - C# language idioms — see csharp-foundation:csharp-conventions.
@@ -230,7 +230,7 @@ var users = await _db.Users
     .ToListAsync(ct);
 
 // UNSAFE — string concatenation / interpolation into FromSqlRaw
-// NEVER DO THIS:
+// Don't do this:
 var users = await _db.Users
     .FromSqlRaw($"SELECT * FROM users WHERE id = {userId}")  // SQL injection risk
     .ToListAsync(ct);

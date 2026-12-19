@@ -1,6 +1,6 @@
 {
   "name": "sdlc-marketplace",
-  "version": "2.12.1",
+  "version": "3.0.0",
   "description": "Multi-stack AI-assisted SDLC pipelines for Claude Code. Stack Provider Pattern: core owns the pipeline, framework plugins register themselves via stack.md profiles.",
   "owner": {
     "name": "Oleksii Kruhlyk",
@@ -11,7 +11,8 @@
       "name": "superpowers",
       "source": {
         "source": "url",
-        "url": "https://github.com/obra/superpowers.git"
+        "url": "https://github.com/obra/superpowers.git",
+        "sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
       },
       "description": "Runtime dependency. Enables richer reasoning in BA (brainstorming), QA (test-driven-development), and all architect agents (verification-before-completion). Pipeline degrades gracefully without it."
     },
@@ -30,14 +31,15 @@
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "plugins/frontend-design"
+        "path": "plugins/frontend-design",
+        "sha": "fa4eb54397ee2faccb6940512a19c017cb1337f3"
       },
       "description": "Optional external dependency (official Anthropic). Design guidance for the frontend architects (react, vue, angular, react-native, inertia-*). Raw generation converges on generic AI aesthetics regardless of model tier — this is the fix for that, not a bigger model. Pipeline runs without it."
     },
     {
       "name": "sdlc",
       "source": "./plugins/sdlc",
-      "description": "Universal SDLC orchestrator with auto-discovery of stack providers. Provides pipeline-orchestrator skill plus 5 cost-tiered default agents (BA Opus/high, Dev Sonnet/medium, QA Sonnet/medium, Sec Opus/high, Docs Haiku/low). Slash commands: /sdlc:start, /sdlc:plan, /sdlc:audit, /sdlc:discover, /sdlc:batch, /sdlc:doctor, /sdlc:list-stacks, /sdlc:security-init."
+      "description": "Universal SDLC orchestrator with auto-discovery of stack providers. Provides pipeline-orchestrator skill plus 5 cost-tiered default agents (BA Opus/high, Dev Sonnet/medium, QA Sonnet/medium, Sec Opus/high, Docs Haiku/low). Slash commands: /sdlc:start, /sdlc:plan, /sdlc:audit, /sdlc:discover, /sdlc:batch, /sdlc:doctor, /sdlc:list-stacks, /sdlc:security-init, /sdlc:check-init."
     },
     {
       "name": "js-foundation",

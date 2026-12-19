@@ -41,7 +41,7 @@ security: security-analyst                  # core agent
 documentation: document-writer              # core agent
 ```
 
-Note: this plugin does NOT declare `development.frontend` for SPA mode. That slot is filled by whichever frontend-aspect plugin is active in the project. For Jinja2 (server-rendered) mode, no separate frontend plugin is needed.
+Note: this plugin does not declare `development.frontend` for SPA mode. That slot is filled by whichever frontend-aspect plugin is active in the project. For Jinja2 (server-rendered) mode, no separate frontend plugin is needed.
 
 ## Convention skills to apply
 

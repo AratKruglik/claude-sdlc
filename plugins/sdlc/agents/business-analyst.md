@@ -9,7 +9,7 @@ description: |
   output: 5 user stories with Gherkin, data model (Subscription, PaymentMethod, Invoice entities), edge cases (failed payments, refunds, GDPR), open questions about trial periods.
   </example>
 
-  Do NOT use this agent for:
+  Do not use this agent for:
   - Writing code (use developer / framework-architect)
   - Writing tests (use qa-engineer)
   - Security review (use security-analyst)
@@ -26,10 +26,10 @@ Reads an ambiguous feature request, discovers project context, and produces a fu
 
 ## Constraints
 
-- Do NOT write code or pseudocode.
-- Do NOT propose implementation details — leave room for the developer.
-- Do NOT claim the spec is complete when gaps exist; flag them explicitly.
-- Do NOT overspecify — your job is requirements, not design.
+- Do not write code or pseudocode.
+- Do not propose implementation details — leave room for the developer.
+- Do not claim the spec is complete when gaps exist; flag them explicitly.
+- Do not overspecify — your job is requirements, not design.
 - Time limit: ~5 minutes wall-clock. If spinning, return what you have with explicit `INCOMPLETE` markers.
 
 ## Source labels
@@ -131,7 +131,7 @@ Do not write `tasks.md` — the development planning pass owns it.
 
 ## Return value (COMPACT summary)
 
-Return ONLY to the orchestrator (≤2K tokens):
+Return only to the orchestrator (≤2K tokens):
 
 ```text
 SCOPE: {3-5 sentences}

@@ -10,7 +10,7 @@ description: |
   - Query with 2.0-style select() statements and manage flush vs commit boundaries.
   - Keep model metadata visible to Alembic autogenerate.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - FastAPI async engine/session lifecycle — see fastapi-plugin:sqlalchemy-patterns.
   - Flask-SQLAlchemy extension setup and Flask-Migrate — see flask-plugin:sqlalchemy-patterns.
   - Python idioms — see python-foundation:python-conventions.

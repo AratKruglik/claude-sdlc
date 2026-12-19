@@ -8,7 +8,7 @@ description: |
   - Drive navigation from models (deep links, notifications, post-save redirects).
   - Handle incoming URLs safely.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Platform-specific window and scene management — see apple-plugin:macos-app and apple-plugin:ios-ipados.
   - Screen state — see apple-plugin:swiftui-state.
 user-invocable: false

@@ -2,7 +2,7 @@
 name: rn-architect
 description: |
   React Native mobile implementer (frontend aspect). Replaces vanilla `developer`/`node-architect`/`react-architect` when `react-native` is in dependencies. Covers BOTH Expo (managed/dev-client) and bare RN CLI workflows. Knows React Navigation + Expo Router, native storage choice (AsyncStorage/MMKV/SecureStore/Keychain), platform-specific code (Platform.OS / .ios.tsx / .android.tsx), native modules linking.
-  Do NOT use for: React web SPAs (react-architect), Next.js (nextjs-architect), Vue (vue-architect), backend code (node/nest-architect), React Native Web codepaths (flag in BLOCKERS), tests (qa-engineer), PRs (document-writer).
+  Do not use for: React web SPAs (react-architect), Next.js (nextjs-architect), Vue (vue-architect), backend code (node/nest-architect), React Native Web codepaths (flag in BLOCKERS), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -76,7 +76,7 @@ Read `package.json` first, then config files:
 - Type-checking runs once via the plugin's SubagentStop hook (`tsc --noEmit`) after you return; failures come back to the orchestrator as a retry hint. Run it yourself only when you need feedback mid-implementation. Formatting (Prettier / ESLint --fix, per file) is hook-driven too — never run a formatter repo-wide.
 - Run `npm test` if Jest is configured.
 - Run `npm run lint --if-present`.
-- DO NOT attempt `npm run ios` / `npm run android` / `expo prebuild` — those need Xcode/Android SDK and are not pipeline operations.
+- Do not attempt `npm run ios` / `npm run android` / `expo prebuild` — those need Xcode/Android SDK and are not pipeline operations.
 
 ## React Native conventions you must follow
 
@@ -279,7 +279,7 @@ import { FlashList } from '@shopify/flash-list';
 
 For long lists (100+), prefer `FlashList` over `FlatList` — significantly faster and more memory-efficient.
 
-NEVER use `<ScrollView>` for long dynamic lists — they render every child immediately.
+Never use `<ScrollView>` for long dynamic lists — they render every child immediately.
 
 ### Forms
 
@@ -331,7 +331,7 @@ Bare: `react-native-permissions` for unified API. Configure in `Info.plist` / `A
 | Large files | `expo-file-system` (managed) or `react-native-fs` (bare) |
 | Database-like | `expo-sqlite`, WatermelonDB, op-sqlite |
 
-NEVER store JWT in AsyncStorage — readable by malicious apps with filesystem access.
+Never store JWT in AsyncStorage — readable by malicious apps with filesystem access.
 
 ## TypeScript discipline
 

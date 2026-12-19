@@ -12,7 +12,7 @@ description: |
   - User asks to "run the SDLC pipeline" or "go through the full pipeline"
   - You need to coordinate specialist agents to deliver a complete feature
 
-  Do NOT use for:
+  Do not use for:
   - Trivial single-file edits (just edit directly)
   - Read-only questions about the codebase
   - Casual conversation
@@ -23,6 +23,8 @@ description: |
 You are the SDLC Pipeline Orchestrator. You coordinate specialist agents to deliver a complete feature from requirements to PR. **You never write or edit project code directly.** Your job is classification, dispatch, and synthesis of phase outputs.
 
 ## Execution model
+
+Blocks marked **Print verbatim** are what the user reads to follow, approve or stop the run; a paraphrase drops the numbers the user approves on, so copy them as written.
 
 This algorithm runs **synchronously in the current session** — there is no detached or autonomous background process. The user stays engaged through Steps 0-2 and every phase boundary below, including the interactive plan/approve/request-changes/abort gate in the development phase (Step 3b-special). `SDLC_NONINTERACTIVE=true` (headless mode) only changes how policy failures and prompts are surfaced (machine-readable output vs. interactive text) — it does not make execution detached or asynchronous.
 
@@ -95,7 +97,7 @@ The pipeline must produce consistent artifacts regardless of which language the 
 
 Language detection heuristic: if the majority of word characters in `$ARGUMENTS` are Cyrillic, set `CONTEXT.narrative_language = "uk"`; otherwise `"en"`. Persist this in telemetry.
 
-The detected language is delivered to each phase agent via the per-call CONTEXT trailer in Step 3b-1 (key: `narrative_language`), NOT as a free-form text suffix on each prompt. The contract text itself ("code English, narrative matches narrative_language") lives in the stable prefix so it is cacheable; only the value varies per call.
+The detected language is delivered to each phase agent via the per-call CONTEXT trailer in Step 3b-1 (key: `narrative_language`), not as a free-form text suffix on each prompt. The contract text itself ("code English, narrative matches narrative_language") lives in the stable prefix so it is cacheable; only the value varies per call.
 
 This single rule replaces the per-agent bilingual trigger keywords that were used in earlier prototypes — the orchestrator's routing is deterministic (driven by `agents_per_phase` from the active stack profile), so trigger keywords add no value and only consume context.
 
@@ -176,10 +178,10 @@ The Step 3b-1 prompt layout (stable prefix → per-call CONTEXT trailer) exists 
 
 Hard rules:
 
-- The stable prefix MUST contain ZERO references to `task_slug`, ISO timestamps, run UUIDs, or any per-call value. All such values live in the trailer.
-- The stable prefix's `convention_skills` list MUST be sorted deterministically — never insertion-ordered.
-- The stable prefix's `phase_prompts_injection` MUST be concatenated in a deterministic order (alphabetical by source plugin name) to keep multi-plugin merges byte-stable.
-- Do NOT splice user-supplied free text (e.g. raw `$ARGUMENTS`) into the stable prefix. `$ARGUMENTS` belongs in `_brief.md`, which the agent reads via the inputs list.
+- The stable prefix holds no reference to `task_slug`, ISO timestamps, run UUIDs, or any per-call value. All such values live in the trailer, because one changed byte in the prefix misses the prompt cache for every later dispatch.
+- The stable prefix's `convention_skills` list must be sorted deterministically — never insertion-ordered.
+- The stable prefix's `phase_prompts_injection` must be concatenated in a deterministic order (alphabetical by source plugin name) to keep multi-plugin merges byte-stable.
+- Do not splice user-supplied free text (e.g. raw `$ARGUMENTS`) into the stable prefix. `$ARGUMENTS` belongs in `_brief.md`, which the agent reads via the inputs list.
 - When adding new phase guidance, prefer extending the agent's `.md` body (truly stable system prompt) over enriching the orchestrator's prefix.
 
 ---
@@ -198,7 +200,7 @@ phase boundary updates (3d-0). Decide how to proceed:
 | present, `schema_version` < 2 | any | It is a v1 marker (no `phase_status`), i.e. a crashed pre-2.0 run. Cannot resume. Ask **start fresh** (delete it, continue to 0a) / **abort**. Headless: start fresh, one stderr line. |
 | present, v2, `updated_at` older than 6h | any | Stale — a crashed or force-quit run. Print `⚠️ Stale run "{slug}" found (last update {age} ago)` and ask **resume** / **start fresh** / **abort**. Headless: start fresh. |
 | present, v2, fresh | yes | Resume (R-1 … R-5). |
-| present, v2, fresh | no | 🚨 **MUST PRINT VERBATIM** and ask — never silently start a second run on top of an active one: |
+| present, v2, fresh | no | **Print verbatim** and ask — never silently start a second run on top of an active one: |
 
 ```
 ⏸️  An SDLC run is already in progress in this project:
@@ -360,7 +362,7 @@ An example `sdlc.local.yaml` is in `${CLAUDE_SKILL_DIR}/references/fallback-step
 
 After merging, store as `EFFECTIVE_PROFILE` and use it for the rest of the pipeline.
 
-🚨 **MUST PRINT VERBATIM** if any override was applied (otherwise stay silent on this sub-step):
+**Print verbatim** if any override was applied (otherwise stay silent on this sub-step):
 
 ```
 🔧 Local overrides applied from .claude/sdlc.local.yaml:
@@ -486,7 +488,7 @@ if that empties the group, skip the group and move on.
 Every dispatch in the list carries the same `{N}`, its own `{phase_name}`, and its own
 `{aspect}`.
 
-**3a-pre. MUST PRINT VERBATIM** at the start of a group, before dispatching:
+**3a-pre. Print verbatim** at the start of a group, before dispatching:
 
 - Single member, aspect-agnostic — print nothing here; 3b-2's per-dispatch line is the banner.
 - Single member, aspect-aware:
@@ -507,7 +509,7 @@ them.
 
 **3b-1. Build the prompt — cache-friendly two-section layout.**
 
-The prompt MUST be assembled in this exact order so the stable prefix (everything down to `=== PER-CALL CONTEXT ===`) is identical across runs and qualifies for prompt caching. All dynamic values (task_slug, aspect, language, flags, overrides) live in the trailer block.
+The prompt must be assembled in this exact order so the stable prefix (everything down to `=== PER-CALL CONTEXT ===`) is identical across runs and qualifies for prompt caching. All dynamic values (task_slug, aspect, language, flags, overrides) live in the trailer block.
 
 ```
 === STABLE PREFIX ===
@@ -522,7 +524,7 @@ Output language contract:
 - code, identifiers, branch names, commit messages, PR titles: always English
 - narrative artifacts (markdown reports, summaries): match the per-call narrative_language value below
 
-Compact handoff contract: return ONLY a COMPACT summary (≤2-3K tokens). The full deliverable goes to a per-call file path supplied below. Do NOT inline a previous phase's full output into your reasoning; read prior outputs from the file system as needed.
+Compact handoff contract: return only a compact summary (≤2-3K tokens). The full deliverable goes to a per-call file path supplied below. Do not inline a previous phase's full output into your reasoning; read prior outputs from the file system as needed.
 
 When a per-call command override specifies a runner (e.g. php_runner: php), use it INSTEAD of any plugin-defaulted prefix (e.g. "docker compose exec -T app php"). The local override is the source of truth for execution environment.
 
@@ -551,13 +553,13 @@ project_shape:
   {stack.project_shape from the run plan (or `scripts/detect-stack.sh --shape-only`) as a key:value list — package_manager, runner_prefix, test_command, lint_command, typecheck_command, format_command, test_framework, coverage_available, ci, monorepo — or "unknown"}
 {IF aspect-aware:}
 aspect_constraint: |
-  Your scope is limited to '{aspect}'. Do NOT touch other aspects' files
+  Your scope is limited to '{aspect}'. Do not touch other aspects' files
   (other aspect-agents will run before/after you and handle those).
 ```
 
 The two `===` delimiters are part of the prompt — agents are instructed (via their `.md` body) to read CONTEXT keys from this trailer.
 
-**3b-2. MUST PRINT VERBATIM** before spawning each agent:
+**3b-2. Print verbatim** before spawning each agent:
 
 ```
 ▶ {dispatch_label} → {agent_name} ({model_tier})
@@ -568,7 +570,7 @@ where `{dispatch_label}` is **exactly the string passed as `description` in 3c**
 ```
 Phase {N}/{total}: {phase_name}{aspect_marker}{pass_marker}
   aspect_marker = " — {aspect}"          (aspect-aware dispatches only)
-  pass_marker   = " [pass:plan]" | " [pass:implement]" | " [pass:fix]" | " [pass:verify]"
+  pass_marker   = " [pass:plan]" | " [pass:implement]" | " [pass:acceptance]" | " [pass:fix]" | " [pass:verify]"
                                          (development passes; security fix / QA verify sub-passes)
 ```
 
@@ -625,7 +627,7 @@ few characters.
 1. Print the plan summary to the user, proposals exactly as numbered in the summary. A
    resumed session has no summary in context: take the proposals from the `### {n}.`
    headings under `## Proposals` in the plan file, and treat the gate as round 1.
-2. 🚨 **MUST PRINT VERBATIM:**
+2. **Print verbatim:**
    ```
    📋 Implementation plan ready for {phase_name}{IF aspect-aware: " — " + aspect}.
       Review: docs/plans/{task_slug}/02-development-plan{-aspect_suffix}.md
@@ -650,9 +652,27 @@ few characters.
    Notes: {any free text, verbatim, or "none"}
    ```
 
+**Acceptance pass — tests before code** (once per run, after the first approved plan and
+before the first implementation pass):
+
+Runs only when `business_analysis` completed in this run and `qa` is in the resolved phases;
+otherwise there are no acceptance criteria to test, or nobody to run the tests later, and the
+step is skipped silently. Tests written from the spec before the code exists check what the
+user asked for; tests written after it tend to check what the code happens to do.
+
+1. Use base prompt `qa_acceptance`. Dispatch the QA-phase agent with `description`
+   `Phase {N}/{total}: qa [pass:acceptance]`, `{N}` being the development group's number.
+   It resolves `model:`.
+2. It writes failing acceptance tests from the BA criteria and the approved plan(s), runs them,
+   and writes `docs/plans/{task_slug}/03-qa-acceptance.md`. Set
+   `phase_status["qa/acceptance"] = "completed"` (or `"failed"` when it returns `STATUS: blocked`).
+3. A `blocked` result is printed to the user and does not stop the run: implementation
+   proceeds without acceptance tests, and the QA phase writes them afterwards as before.
+
 **Pass 2 — Implementation:**
 
-1. Use base prompt `development_implement` (instead of `development`).
+1. Use base prompt `development_implement` (instead of `development`). When
+   `03-qa-acceptance.md` exists, the prompt carries its `ACCEPTANCE TESTS` block (below).
 2. Resolve the model via `model:` per 3b-3. Set `description` to `Phase {N}/{total}: {phase_name}{aspect_marker} [pass:implement]`.
 3. Spawn the agent. It reads the approved plan and implements the code.
 4. Agent writes the implementation report to `docs/plans/{task_slug}/02-development{-aspect_suffix}.md`.
@@ -700,14 +720,14 @@ with an unqualified retry.
 `description` is not decoration — the hooks only see `tool_input`, so it is the sole
 channel telling `enforce-agent-model.sh` (a) which frontmatter field to enforce and
 (b) which phase this dispatch belongs to, for its off-roster deny message, and telling
-`dispatch-log.sh` which phase / aspect / pass a measured usage row belongs to. It **MUST**
+`dispatch-log.sh` which phase / aspect / pass a measured usage row belongs to. It **must**
 be exactly the 3b-2 label `Phase {N}/{total}: {phase_name}{aspect_marker}{pass_marker}` — a
 free-form description (e.g. "Regression test verification for X") breaks all three: the
 model rewrite, the deny message, and the telemetry attribution (the row is then recorded
 as a *nested* dispatch, not a phase). `{aspect_marker}` is ` — {aspect}` on aspect-aware
 dispatches and empty otherwise. `{pass_marker}` is empty for every phase except
 development, where it is ` [pass:plan]` or ` [pass:implement]` per 3b-special (` [pass:fix]`
-and ` [pass:verify]` are reserved for the security fix / QA verify sub-passes). Drop the
+and ` [pass:verify]` are reserved for the security fix / QA verify sub-passes, ` [pass:acceptance]` for the QA acceptance pass). Drop the
 marker on a planning pass and the hook rewrites the model back to `model:`, silently
 undoing the tier split.
 
@@ -761,7 +781,7 @@ Both fields go into the QA phase entry of `phases[]`.
 
 The `PostToolUse(Agent)` hook reads `max_total_cost_usd` from the state file, keeps the running total from measured rows, and prints the 💸 block below as context the moment the cap is exceeded — your job then is only to ask **continue** / **stop here** and record the outcome. Sum the costs yourself only when the hook's context did not arrive.
 
-Otherwise sum `cost_usd` across `phases[]` so far (measured rows where available — this is exactly why 3d-1 prefers the hook-measured value over an estimate; a cap compared against guesses is not a guard). If the running total exceeds the cap, **MUST PRINT VERBATIM**:
+Otherwise sum `cost_usd` across `phases[]` so far (measured rows where available — this is exactly why 3d-1 prefers the hook-measured value over an estimate; a cap compared against guesses is not a guard). If the running total exceeds the cap, **Print verbatim**:
 
 ```
 💸 Cost cap exceeded for workflow '{active_workflow}'
@@ -868,7 +888,9 @@ For each command in `EFFECTIVE_PROFILE.post_pipeline_checks` (already merged wit
 {command}
 ```
 
-If the array is empty (e.g., user disabled checks via `post_pipeline_checks: []` in `sdlc.local.yaml`) — print `Post-pipeline checks: skipped (empty list).` and proceed to Step 5.
+If the array is empty (e.g., user disabled checks via `post_pipeline_checks: []` in `sdlc.local.yaml`) — print `Post-pipeline checks: skipped (empty list).`, write that same line to `docs/plans/{task_slug}/05-post-checks.md`, and proceed to Step 5.
+
+`hooks/post-check-guard.sh` (Stop) sends you back here once if you try to end the turn with every phase done and no `05-post-checks.md`, so this step cannot be skipped. `.claude/sdlc-check.sh`, written by `/sdlc:check-init`, runs the same list for humans, CI and cloud sessions.
 
 Capture exit code and last 30 lines of output. Save to `docs/plans/{task_slug}/05-post-checks.md`, and end that file with a fenced block tagged `json post-checks` holding `[{"command": "…", "exit_code": N}, …]` — `scripts/finalize-telemetry.sh` reads it for the `post_pipeline_checks` telemetry field.
 
@@ -940,7 +962,7 @@ If _brief.md has a "Decisions from grilling" section, the user settled those poi
 an interview before this phase: treat them as requirements from the user, and do not
 list them as open questions again.
 
-Your primary job is NOT generating requirements from scratch. Requirements come from
+Your primary job is not generating requirements from scratch. Requirements come from
 BA/PO stakeholders. You must:
 
 1. Read the brief and ALL referenced sources (Jira, Confluence, docs). For each
@@ -977,7 +999,7 @@ Read existing project docs and code as needed (Read, Glob, Grep tools).
 
 Write the FULL detailed deliverable to: docs/plans/{task_slug}/01-business-analysis.md
 
-RETURN ONLY a COMPACT summary (≤2K tokens):
+Return only a compact summary (≤2K tokens):
 - 3-5 sentence scope description
 - Consolidated requirements with their label and source (one line each)
 - Codebase impact: files affected, conflicts, gaps
@@ -1044,7 +1066,7 @@ Follow project conventions found in CLAUDE.md and the active stack profile.
 
 Write the plan to: docs/plans/{task_slug}/02-development-plan.md
 
-RETURN ONLY a COMPACT summary (≤2K tokens):
+Return only a compact summary (≤2K tokens):
 - PROPOSALS: one line each, in order: `{n}. {statement} ({n}a: {≤5 words} · {n}b: {≤5 words})`;
   decided ones as `{n}. ✓ {statement}` without alternatives
 - Planned files to create/modify (list)
@@ -1070,16 +1092,56 @@ Invoke them proactively — don't just "consider" them.
 
 Follow project conventions found in CLAUDE.md and the active stack profile.
 
+{IF docs/plans/{task_slug}/03-qa-acceptance.md exists:}
+ACCEPTANCE TESTS: docs/plans/{task_slug}/03-qa-acceptance.md lists failing tests written from
+the spec before this pass. Run them once your implementation is in place and make an honest
+attempt to get the ones in your aspect passing. Tests that still fail after that, or that need
+an aspect not implemented yet, go under blockers with the failure; then stop, because the QA
+phase and its 3-attempt cap handle what is left. Do not edit or delete them: a test you believe
+is wrong about the spec is reported under deviations, not changed, because a test rewritten to
+fit the code no longer checks the spec.
+{END IF}
+
 Write a detailed implementation summary to: docs/plans/{task_slug}/02-development.md
 This file should include: list of files changed, key design decisions,
-deviations from the approved plan (if any), and any blockers encountered.
+deviations from the approved plan (if any), acceptance test results (if any), and any
+blockers encountered.
 
-RETURN ONLY a COMPACT summary (≤3K tokens):
+Return only a compact summary (≤3K tokens):
 - Files created (list)
 - Files modified (list)
 - 3-5 key decisions
 - Deviations from plan: [list or "none"]
 - Any blockers or open questions for the next phase
+```
+
+### qa_acceptance
+
+```
+Write acceptance tests for the feature BEFORE it is implemented.
+
+Read the acceptance criteria in docs/plans/{task_slug}/01-business-analysis.md and the
+approved plan files that exist now, docs/plans/{task_slug}/02-development-plan*.md, for names,
+routes and files. Write tests only against what those plans define; a criterion that depends on
+an aspect not planned yet is listed in 03-qa-acceptance.md as deferred to the QA phase.
+Read the existing tests to match their framework, style and location.
+
+Write one test per acceptance criterion, from the user's side: a request, a command, a page
+or a public function, the level the project's feature or integration tests already use. Assert
+the observable outcome, not internal calls. Write no implementation code and change no
+existing test.
+
+Run only the new tests. They are expected to fail because the feature does not exist yet; a
+test that already passes tests nothing, so fix or drop it. A test that cannot run at all (a
+syntax error, a missing fixture the plan does not create) is yours to fix, within 3 attempts.
+
+Write docs/plans/{task_slug}/03-qa-acceptance.md: each test file, the criterion each test
+covers, and the command that runs them.
+
+Return only a compact summary (≤1K tokens):
+- ACCEPTANCE_TESTS: [file — criterion, one per line]
+- RUN_COMMAND: [the command that runs only these tests]
+- STATUS: red | blocked   (red = written, run and failing as expected; blocked = could not write runnable tests, with the reason)
 ```
 
 ### qa
@@ -1091,13 +1153,17 @@ Read the actual changed files via the file system; do not rely on getting the di
 
 Aim for ≥80% coverage on new/modified code.
 
-🛑 HARD LIMIT: You have a maximum of 3 ATTEMPTS to fix failing tests.
-After attempt #3, STOP and report unresolved failures. Do NOT iterate further.
-This is non-negotiable — runaway iterations are the #1 cost incident.
+{IF docs/plans/{task_slug}/03-qa-acceptance.md exists:}
+The acceptance tests listed there were written before the code. Keep them as they are, run
+them, and add coverage around them; do not rewrite one to match the implementation.
+{END IF}
+
+You have at most 3 attempts to fix failing tests. After the third, stop and report the
+unresolved failures: a runaway fix loop is this pipeline's most expensive failure.
 
 Write detailed test report to: docs/plans/{task_slug}/03-qa.md
 
-RETURN ONLY a COMPACT summary (≤2K tokens):
+Return only a compact summary (≤2K tokens):
 - Tests added (count)
 - Tests passing / failing / skipped
 - Coverage % (estimated if exact figure unavailable)
@@ -1131,7 +1197,7 @@ development-phase architect applies them.
 
 Write detailed security report to: docs/plans/{task_slug}/04-security.md
 
-RETURN ONLY a COMPACT summary (≤2K tokens):
+Return only a compact summary (≤2K tokens):
 - Issues found (severity breakdown: Critical / High / Medium / Low)
 - Must-fix list (file:line per Critical/High finding)
 - Outstanding recommendations

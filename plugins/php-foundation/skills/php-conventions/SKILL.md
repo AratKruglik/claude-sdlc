@@ -9,7 +9,7 @@ description: |
   - Cut constructor boilerplate with property promotion and express optionality with typed nullable returns.
   - Keep code PSR-12 compliant with declare(strict_types=1) in every file.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework-specific idioms (Eloquent, Doctrine, Symfony services, Laravel facades — those live in framework plugin skills).
   - Composer / autoloading / dependency management — see php-foundation:composer-tooling.
   - Testing patterns — see php-foundation:php-testing.

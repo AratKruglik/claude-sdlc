@@ -8,7 +8,7 @@ description: |
   - Run the project's formatter, linter, build and tests the way CI does.
   - Keep a workspace consistent.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Language idioms — see rust-foundation:rust-conventions.
   - Testing patterns — see rust-foundation:rust-testing.
 user-invocable: false

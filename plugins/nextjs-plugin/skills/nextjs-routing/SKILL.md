@@ -10,7 +10,7 @@ description: |
   - Build an effective proxy (middleware) for auth, redirects, A/B tests.
   - Use Link and useRouter correctly.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Data fetching per route (see nextjs-data-fetching).
   - General file conventions (see nextjs-conventions).
   - RSC vs Client (see server-component-patterns).
