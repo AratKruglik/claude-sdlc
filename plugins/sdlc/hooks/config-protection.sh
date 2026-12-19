@@ -54,7 +54,7 @@ for glob in "$@"; do
     # shellcheck disable=SC2254  # $glob is a pattern on purpose
     case "$rel" in $glob) ;; *) case "$base" in $glob) ;; *) continue ;; esac ;; esac
 
-    reason="\`${base}\` is this stack's tooling configuration, and this is an SDLC pipeline run (task_type=$(json_get "$state" "git_flow.task_type")). Editing it here would change the standard the whole project is measured against in order to make one feature's diff pass, which a diff review is unlikely to catch. Fix the code to satisfy the existing rules instead. If the rule itself is genuinely wrong, that is its own change: raise it with the user, or run it as a \`chore\` task where this guard stands down."
+    reason="\`${base}\` is protected configuration (tooling, Claude Code settings or the project's check script), and this is an SDLC pipeline run (task_type=$(json_get "$state" "git_flow.task_type")). Editing it here would change the standard the whole project is measured against in order to make one feature's diff pass, which a diff review is unlikely to catch. Fix the code to satisfy the existing rules instead. If the rule itself is genuinely wrong, that is its own change: raise it with the user, or run it as a \`chore\` task where this guard stands down."
     if command -v jq >/dev/null 2>&1; then
         jq -cn --arg r "$reason" \
             '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"deny",permissionDecisionReason:$r}}'

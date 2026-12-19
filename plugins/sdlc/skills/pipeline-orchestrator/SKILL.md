@@ -870,7 +870,9 @@ For each command in `EFFECTIVE_PROFILE.post_pipeline_checks` (already merged wit
 {command}
 ```
 
-If the array is empty (e.g., user disabled checks via `post_pipeline_checks: []` in `sdlc.local.yaml`) — print `Post-pipeline checks: skipped (empty list).` and proceed to Step 5.
+If the array is empty (e.g., user disabled checks via `post_pipeline_checks: []` in `sdlc.local.yaml`) — print `Post-pipeline checks: skipped (empty list).`, write that same line to `docs/plans/{task_slug}/05-post-checks.md`, and proceed to Step 5.
+
+`hooks/post-check-guard.sh` (Stop) sends you back here once if you try to end the turn with every phase done and no `05-post-checks.md`, so this step cannot be skipped. `.claude/sdlc-check.sh`, written by `/sdlc:check-init`, runs the same list for humans, CI and cloud sessions.
 
 Capture exit code and last 30 lines of output. Save to `docs/plans/{task_slug}/05-post-checks.md`, and end that file with a fenced block tagged `json post-checks` holding `[{"command": "…", "exit_code": N}, …]` — `scripts/finalize-telemetry.sh` reads it for the `post_pipeline_checks` telemetry field.
 
