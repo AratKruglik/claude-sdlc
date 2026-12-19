@@ -307,12 +307,33 @@ git_flow=$(jq -cn --argjson d "$detected" --argjson keys "$config_keys" --arg cm
        topology_conflict: (if $rules and ($cm != "" and $cm != $d.model) then "config says \($cm), topology says \($d.model)" else null end),
        cache: $c}')
 
+# ── 8b. safety setup ────────────────────────────────────────────────────────────────────────
+# Allow rules are checked before the auto-mode classifier: a specific one such as
+# Bash(git push *) also matches `git push --force` and skips the classifier. Very broad ones
+# (Bash(*)) are ignored by auto mode, so only narrow-but-dangerous prefixes are flagged.
+merged_settings='[]'
+for entry in "project|.claude/settings.json|${repo}/.claude/settings.json" "local|.claude/settings.local.json|${repo}/.claude/settings.local.json" "user|~/.claude/settings.json|${HOME}/.claude/settings.json"; do
+    kind=${entry%%|*}; rest=${entry#*|}; label=${rest%%|*}; f=${rest#*|}
+    [ -f "$f" ] && jq -e . "$f" >/dev/null 2>&1 || continue
+    merged_settings=$(jq -c --arg k "$kind" --arg p "$label" --slurpfile s "$f" '. + [{kind: $k, path: $p, s: $s[0]}]' <<<"$merged_settings")
+done
+safety=$(jq -cn --argjson files "$merged_settings" --slurpfile rules "${PLUGIN_DIR}/references/deny-rules.json" \
+    --argjson check "$([ -f "${repo}/.claude/sdlc-check.sh" ] && echo true || echo false)" '
+    ($files | map(select(.kind == "project")) | .[0].s // {}) as $project
+    | ($project.permissions // {}) as $pp
+    | {deny_rules_missing: ($rules[0] - ($pp.deny // []) - ($pp.ask // []) - ($pp.allow // [])),
+       risky_allow: [$files[] | .path as $p | (.s.permissions.allow // [])[]
+                     | select(test("^Bash\\((git (push|reset|clean|checkout|restore|stash)|gh (pr merge|api)|git ?[*:]|gh ?[*:])"))
+                     | {path: $p, rule: .}],
+       sandbox_enabled: ([$files[] | .s.sandbox.enabled // false] | any),
+       check_script: $check}')
+
 # ── 9. assemble ─────────────────────────────────────────────────────────────────────────────
 doc=$(jq -cn --argjson dp "$deps_preflight" --argjson st "$stack_json" --argjson cb "$cost_baseline" --argjson mr "$model_routing" \
     --argjson sh "$shadowing" --argjson rm "$run_marker" --argjson dt "$dispatch_telemetry" --argjson gf "$git_flow" \
-    --argjson wa "$would_abort" --argjson sg "$(jq -c '.security_guidance_available // false' <<<"$deps")" '
+    --argjson sf "$safety" --argjson wa "$would_abort" --argjson sg "$(jq -c '.security_guidance_available // false' <<<"$deps")" '
     {deps_preflight: $dp, security_guidance_available: $sg, stack: $st, cost_baseline: $cb, model_routing: $mr,
-     local_agent_shadowing: $sh, run_marker: $rm, dispatch_telemetry: $dt, git_flow: $gf, would_abort_pipeline: $wa}')
+     local_agent_shadowing: $sh, run_marker: $rm, dispatch_telemetry: $dt, git_flow: $gf, safety: $sf, would_abort_pipeline: $wa}')
 
 if [ "$json_out" = true ]; then
     jq . <<<"$doc"
@@ -445,8 +466,22 @@ jq -r '
 ' <<<"$git_flow"
 echo
 
+echo "Safety:"
+jq -r '
+    (if (.deny_rules_missing | length) == 0 then "  ✅ deny rules: present in .claude/settings.json — irreversible actions are blocked before the classifier"
+     else "  ⚠️  deny rules: \(.deny_rules_missing | length) missing from .claude/settings.json — run /sdlc:security-init" end),
+    (if (.risky_allow | length) == 0 then "  ✅ allow rules: none that would let a force-push, hard reset or merge skip the classifier"
+     else "  ⚠️  allow rules that skip the auto-mode classifier for risky commands:", (.risky_allow[] | "      \(.rule)  (\(.path))") end),
+    (if .sandbox_enabled then "  ✅ sandbox: enabled" else "  ℹ️  sandbox: off — deny rules see command text only; /sandbox enforces file and network limits at OS level" end),
+    (if .check_script then "  ✅ .claude/sdlc-check.sh present" else "  ℹ️  no .claude/sdlc-check.sh — /sdlc:check-init writes one for CI and pre-push" end)
+' <<<"$safety"
+echo
+
 echo "Heads-up:"
 heads=0
+if [ "$(jq -r '.risky_allow | length' <<<"$safety")" != 0 ]; then
+    echo "  ⚠️  risky allow rules — remove them or move them to permissions.ask (see Safety)."; heads=$((heads + 1))
+fi
 if [ "$would_abort" = true ]; then
     echo "  ❌ blocking dependency missing — /sdlc:start would abort. Run the install commands above, then retry."; heads=$((heads + 1))
 fi

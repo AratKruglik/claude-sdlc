@@ -234,27 +234,9 @@ write_managed() {
 # Deny rules are checked before the auto-mode classifier, so these hold even when a broad allow
 # rule or a misjudged command would let the call through. Each one blocks something a revert
 # cannot take back: a read secret, discarded uncommitted work, a merge only a human should do.
-# .env.example stays readable on purpose: agents need it to learn the config keys.
-DENY_RULES='[
-  "Read(.env)",
-  "Read(.env.local)",
-  "Read(.env.*.local)",
-  "Read(.env.production)",
-  "Read(.env.development)",
-  "Read(.env.staging)",
-  "Bash(git * --hard*)",
-  "Bash(git checkout -- *)",
-  "Bash(git checkout * -- *)",
-  "Bash(git checkout .)",
-  "Bash(git stash drop *)",
-  "Bash(git clean *)",
-  "Bash(git restore *)",
-  "Bash(git push *--force*)",
-  "Bash(git push * -f*)",
-  "Bash(git push * +*)",
-  "Bash(gh pr merge *)",
-  "Bash(gh api *merge*)"
-]'
+# .env.example stays readable on purpose: agents need it to learn the config keys. The list lives
+# in references/deny-rules.json so /sdlc:doctor checks the same rules.
+DENY_RULES=$(jq -c . "${SCRIPT_DIR}/../references/deny-rules.json")
 
 # Adds the missing DENY_RULES to $1 (a settings.json) and never removes or reorders a rule the
 # project already has. A pattern the project placed in permissions.ask or .allow is its opt-out

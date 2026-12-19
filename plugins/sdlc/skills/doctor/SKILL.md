@@ -107,6 +107,8 @@ Development checkout fallback: `bash plugins/sdlc/scripts/doctor.sh --repo . --d
 
    This step reads the filesystem and runs read-only git plumbing. It creates no branch and writes no cache.
 
+8b. **Check the safety setup.** Read `.claude/settings.json`, `.claude/settings.local.json` and `~/.claude/settings.json` and report: which rules from `references/deny-rules.json` the project settings lack (fix: `/sdlc:security-init`); allow rules that would let a force-push, hard reset, `git clean`, checkout or merge skip the auto-mode classifier (`Bash(git push *)`, `Bash(gh pr merge:*)`, `Bash(git *)` …) — allow rules are checked before the classifier, so a specific one also matches its dangerous variants; whether `sandbox.enabled` is on anywhere; whether `.claude/sdlc-check.sh` exists (fix: `/sdlc:check-init`). A risky allow rule is a heads-up line. JSON: `safety: {deny_rules_missing[], risky_allow[{path, rule}], sandbox_enabled, check_script}`.
+
 9. **Render output.** Default = human-readable table. With `--json` flag, emit a single valid JSON object to stdout and exit.
 
 ## Human output format
