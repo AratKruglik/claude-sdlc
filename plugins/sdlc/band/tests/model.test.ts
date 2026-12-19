@@ -101,6 +101,35 @@ describe('phaseRows', () => {
     expect(rows.map((x) => x.status)).toEqual(['completed', 'waiting', 'running', 'failed', 'skipped'])
   })
 
+  test('3.0 passes get their own rows after their anchor phase and never hide the QA or Sec row', () => {
+    const r = run({
+      resolved_phases: [['business_analysis'], ['development'], ['qa'], ['security'], ['documentation']],
+      phase_status: {
+        business_analysis: 'completed',
+        'development/backend': 'completed',
+        qa: 'completed',
+        security: 'completed',
+        'qa/acceptance': 'completed',
+        'qa/verify': 'completed',
+        'security/fix': 'completed',
+        documentation: 'pending',
+      },
+    })
+    expect(phaseRows(r, null).map((x) => x.label)).toEqual(['BA', 'Dev/backend', 'QA/acceptance', 'QA', 'Sec', 'Sec/fix', 'QA/verify', 'Docs'])
+  })
+
+  test('a running acceptance pass shows as its own row before its status key exists', () => {
+    const r = run({ phase_status: { business_analysis: 'completed', 'development/backend': 'approved', qa: 'pending' }, resolved_phases: [['business_analysis'], ['development'], ['qa']] })
+    const u = parseUsage(usage([dispatch({ agent_type: 'sdlc:qa-engineer', phase: 'qa', aspect: null, pass: 'acceptance', status: 'running', cost_usd: null })]))
+    const rows = phaseRows(r, u)
+    expect(rows.map((x) => [x.key, x.status])).toEqual([
+      ['business_analysis', 'completed'],
+      ['development/backend', 'pending'],
+      ['qa/acceptance', 'running'],
+      ['qa', 'pending'],
+    ])
+  })
+
   test('phaseRows labels phases', () => {
     const rows = phaseRows(run(), null)
     expect(rows.map((x) => x.label)).toEqual(['BA', 'Dev/backend', 'Dev/frontend', 'QA'])
@@ -188,6 +217,7 @@ describe('parseUsage', () => {
         agentType: 'sdlc:developer',
         phase: 'development',
         aspect: 'backend',
+        pass: null,
         status: 'completed',
         costUsd: 1,
         startedAt: '2026-12-15T10:05:00Z',
@@ -252,6 +282,17 @@ describe('finishedRows', () => {
     ])
     expect(rows[1]?.startedAt).toBe('2026-12-15T10:05:00Z')
     expect(rows[1]?.completedAt).toBe('2026-12-15T10:30:00Z')
+  })
+
+  test('keys passes as finalize-telemetry.sh does and labels the post-check fix pass', () => {
+    const rows = finishedRows([
+      { phase: 'development', aspect: 'backend', pass: 'plan', agent: 'sdlc:developer', status: 'completed' },
+      { phase: 'qa', aspect: null, pass: 'acceptance', agent: 'sdlc:qa-engineer', status: 'completed' },
+      { phase: 'development', aspect: 'backend', pass: 'implement', agent: 'sdlc:developer', status: 'completed' },
+      { phase: 'qa', aspect: null, pass: null, agent: 'sdlc:qa-engineer', status: 'completed' },
+      { phase: 'post_checks', aspect: null, pass: 'fix', agent: 'sdlc:developer', status: 'completed' },
+    ])
+    expect(rows.map((r) => r.label)).toEqual(['Dev/backend', 'QA/acceptance', 'QA', 'Checks/fix'])
   })
 
   test('no phases array gives no rows', () => {
