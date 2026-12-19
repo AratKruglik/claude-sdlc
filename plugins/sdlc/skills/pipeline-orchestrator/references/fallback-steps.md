@@ -92,7 +92,7 @@ For each entry in runtime-dependencies.json#dependencies:
 
 Persist in `CONTEXT.deps_preflight = DEPS_STATUS` for telemetry (Step 5).
 
-#### 0a-5. MUST PRINT VERBATIM (interactive only)
+#### 0a-5. Print verbatim (interactive only)
 
 If `HEADLESS == false`, print this block AFTER policy enforcement (and only if it did not abort):
 
@@ -216,7 +216,7 @@ if no profiles match at all:
 
 If `--stack=NAME` was used, all aspect winners come from that single profile (compatibility mode).
 
-🚨 **MUST PRINT VERBATIM** (do not paraphrase, do not skip):
+**Print verbatim** (do not paraphrase, do not skip):
 
 ```
 🎯 Active stack profiles:
@@ -340,7 +340,7 @@ For each fired rule, append to `CONTEXT.skip_rules_applied[]`:
 }
 ```
 
-🚨 **MUST PRINT VERBATIM** if at least one rule fired (otherwise stay silent on this sub-step):
+**Print verbatim** if at least one rule fired (otherwise stay silent on this sub-step):
 
 ```
 ✂️ Skip-rules applied:
@@ -382,7 +382,7 @@ post_pipeline_checks:
 
 phase_command_overrides:
   development:
-    php_runner: php                    # NOT "docker compose exec -T app php"
+    php_runner: php                    # not "docker compose exec -T app php"
     artisan_runner: php artisan
     composer_runner: composer
   database:

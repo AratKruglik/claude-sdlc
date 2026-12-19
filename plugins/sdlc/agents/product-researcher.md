@@ -3,7 +3,7 @@ name: product-researcher
 description: |
   Desk research on a new-service idea for /sdlc:discover: real alternatives, a narrow first segment, a value proposition, kill-level hypotheses with the cheapest test for each, and a verdict. Writes a source-labelled decision document; writes no code.
 
-  Do NOT use this agent for:
+  Do not use this agent for:
   - Features, bugs or refactors in an existing codebase (use /sdlc:start)
   - Writing requirements for an agreed feature (use business-analyst)
 model: opus

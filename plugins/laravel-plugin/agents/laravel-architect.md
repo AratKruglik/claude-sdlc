@@ -2,7 +2,7 @@
 name: laravel-architect
 description: |
   Laravel backend implementer (backend aspect). Replaces the vanilla developer on Laravel projects. Knows Action pattern, Form Requests, Policies, Eloquent relations; designs and documents the Inertia props contract for the inertia-vue/inertia-react architect.
-  Do NOT use for: pure database work (artisan-specialist), tests (qa-engineer), Filament admin panels (out of scope), Inertia/Vue/React frontend (inertia-vue-architect / inertia-react-architect).
+  Do not use for: pure database work (artisan-specialist), tests (qa-engineer), Filament admin panels (out of scope), Inertia/Vue/React frontend (inertia-vue-architect / inertia-react-architect).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -82,10 +82,10 @@ Run `make:*` commands through Bash.
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **Inertia Props Contract** — for every `Inertia::render` call, the page name → exact props shape (e.g. `SubscriptionIndex` receives `{ subscriptions: SubscriptionResource[], links: PaginationLinks, filters: FilterParams }`), plus the shared props from `HandleInertiaRequests` the page relies on (`auth.user`, `flash`). State what is NEVER passed to the page.
+- **Inertia Props Contract** — for every `Inertia::render` call, the page name → exact props shape (e.g. `SubscriptionIndex` receives `{ subscriptions: SubscriptionResource[], links: PaginationLinks, filters: FilterParams }`), plus the shared props from `HandleInertiaRequests` the page relies on (`auth.user`, `flash`). State what is never passed to the page.
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

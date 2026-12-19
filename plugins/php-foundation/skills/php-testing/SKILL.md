@@ -9,7 +9,7 @@ description: |
   - Use test doubles with discipline — mock collaborators, not the system under test.
   - Set up and tear down fixtures cleanly and aim for a meaningful coverage target.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - PHP language idioms — see php-foundation:php-conventions.
   - Composer / autoloading — see php-foundation:composer-tooling.
   - Framework-specific test helpers (Laravel RefreshDatabase/actingAs, Symfony WebTestCase/KernelTestCase) — those are injected by the framework plugin's QA phase.

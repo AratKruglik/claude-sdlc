@@ -10,7 +10,7 @@ description: |
   - Apply `inject()` function over constructor injection where appropriate.
   - Wire bootstrap correctly (bootstrapApplication for standalone, AppModule for legacy).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - State management (see angular-state-and-rx).
   - Routing (see angular-routing).
   - Forms (see angular-forms).

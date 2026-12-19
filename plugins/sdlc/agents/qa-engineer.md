@@ -9,7 +9,7 @@ description: |
   development phase produced 5 changed files. qa-engineer reads the changes, writes pest/jest/pytest tests, runs them, fixes failures within 3 attempts, reports.
   </example>
 
-  Do NOT use this agent for:
+  Do not use this agent for:
   - Writing implementation code (developer / framework-architect)
   - End-to-end browser tests in Laravel (Phase 5+ might add a separate qa-e2e agent)
   - Manual QA / exploratory testing (out of scope for this pipeline)

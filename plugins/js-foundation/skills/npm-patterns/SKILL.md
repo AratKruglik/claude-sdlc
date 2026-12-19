@@ -9,7 +9,7 @@ description: |
   - Define `scripts` entries that match conventions.
   - Avoid lockfile mistakes (manual edits, wrong commits).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Code-level conventions (see the active framework plugin's conventions skill).
   - Framework-specific package patterns (NestJS modules, Angular schematics, Expo SDK choice etc.).
 user-invocable: false
@@ -68,7 +68,7 @@ Frontend nuance: bundlers (Vite/Webpack/esbuild) often tree-shake unused exports
 | `~1.2.3` | >=1.2.3 <1.3.0 (only patch) | Conservative — production-critical |
 | `1.2.3` | Exact | When you've debugged a specific version (rare) |
 | `>=1.2.3` | Any version >=1.2.3 | Almost never — too loose |
-| `*` or `latest` | Anything | NEVER. Reproducible builds matter. |
+| `*` or `latest` | Anything | Never. Reproducible builds matter. |
 | `git+https://...` | Git ref | Only as last resort; pin to commit SHA. |
 
 Default: `^x.y.z`. Lockfile pins exact versions for reproducibility — that's what makes `^` safe.

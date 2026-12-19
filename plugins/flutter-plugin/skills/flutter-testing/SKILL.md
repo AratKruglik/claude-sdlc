@@ -9,7 +9,7 @@ description: |
   - Find widgets robustly and pump frames deterministically.
   - Decide when goldens and integration tests are worth it.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Pure Dart unit-test basics (see dart-foundation:dart-testing).
   - Widget implementation (see flutter-conventions).
 user-invocable: false

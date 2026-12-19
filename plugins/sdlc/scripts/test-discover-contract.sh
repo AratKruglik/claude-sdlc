@@ -58,7 +58,7 @@ assert_eq "agent maxTurns" "60" "$(fm_value "$AGENT" maxTurns)"
 assert_eq "agent tools (no Edit, no Bash)" "tools: [Read, Glob, Grep, Write, WebSearch, WebFetch]" \
     "$(printf '%s\n' "$fm" | grep '^tools:')"
 assert_not_contains "agent description has no example block" "<example>" "$fm"
-assert_contains "agent description names what it is not for" "Do NOT use" "$fm"
+assert_contains "agent description names what it is not for" "Do not use" "$fm"
 for needle in '[fact]' '[user]' '[inference]' '[hypothesis]' 'validate-first' 'INCOMPLETE' \
               'Desk research only' '## Kill-level hypotheses' 'no link and access date' \
               'VERDICT:' 'SEGMENT:' 'ALTERNATIVES:' 'TOP_HYPOTHESIS:' 'STATUS:'; do

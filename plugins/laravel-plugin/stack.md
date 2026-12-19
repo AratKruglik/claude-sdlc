@@ -33,7 +33,7 @@ security: security-analyst                  # core agent
 documentation: document-writer              # core agent
 ```
 
-Note: this plugin does NOT declare `development.frontend`. That slot is filled by whichever frontend-aspect plugin is active in the project.
+Note: this plugin does not declare `development.frontend`. That slot is filled by whichever frontend-aspect plugin is active in the project.
 
 ## Convention skills to apply
 
@@ -58,7 +58,7 @@ Note: this plugin does NOT declare `development.frontend`. That slot is filled b
 For development phase (backend aspect), inject:
 > You are working on the **backend** aspect. Your scope:
 > - Eloquent models, migrations stubs (artisan-specialist elaborates), Form Requests, Policies, Actions, Controllers, routes, providers, jobs, observers.
-> - You DO NOT write frontend code (Vue/React/Blade/Livewire). The frontend-aspect agent will run separately and handle UI.
+> - You Do not write frontend code (Vue/React/Blade/Livewire). The frontend-aspect agent will run separately and handle UI.
 > - You DO design the backend API contract that the frontend will consume — document it clearly in your output for the frontend agent.
 >
 > Use Artisan commands for code generation where appropriate:

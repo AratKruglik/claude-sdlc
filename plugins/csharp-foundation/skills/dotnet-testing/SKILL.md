@@ -9,7 +9,7 @@ description: |
   - Write expressive assertions with FluentAssertions.
   - Measure coverage with coverlet and enforce a minimum threshold.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - ASP.NET Core-specific integration tests (WebApplicationFactory, HttpClient — those are in the qa-phase prompt of aspnet-core-plugin/stack.md).
   - EF Core in-memory or SQL Server LocalDB test patterns (aspnet-core-plugin:efcore-patterns).
   - C# language idioms — see csharp-foundation:csharp-conventions.

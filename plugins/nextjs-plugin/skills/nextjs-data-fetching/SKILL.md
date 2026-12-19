@@ -10,7 +10,7 @@ description: |
   - Invalidate cached data after mutations.
   - Use generateStaticParams for dynamic SSG.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - RSC vs Client boundaries (see server-component-patterns).
   - Routing primitives (see nextjs-routing).
   - General conventions (see nextjs-conventions).

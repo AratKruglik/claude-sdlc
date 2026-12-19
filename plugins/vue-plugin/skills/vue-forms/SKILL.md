@@ -10,7 +10,7 @@ description: |
   - Handle async validation.
   - Integrate forms with TanStack Query mutations or Pinia actions.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General SFC conventions (see vue-conventions).
   - State management (see vue-state-management).
   - Routing (see vue-routing).
@@ -307,7 +307,7 @@ const onSubmit = handleSubmit((vals) => save(vals));
 VueUse useful form-related composables:
 
 - `refDebounced` — debounce input value.
-- `useStorage` — persist form state to localStorage (NEVER for sensitive data).
+- `useStorage` — persist form state to localStorage (Never for sensitive data).
 - `onClickOutside` — close dropdowns / pickers.
 - `useFocus` — focus management for accessibility.
 

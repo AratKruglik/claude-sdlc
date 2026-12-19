@@ -5,7 +5,7 @@ description: |
   Apply when: writing or reviewing Doctrine entities, repositories, and queries.
   Activated automatically by symfony-plugin/stack.md as a convention skill for the development and database phases.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - PHP language idioms — see php-foundation:php-conventions.
   - Controllers/services/forms — see symfony-plugin:symfony-conventions.
 user-invocable: false

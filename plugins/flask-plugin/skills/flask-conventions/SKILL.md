@@ -10,7 +10,7 @@ description: |
   - Render Jinja2 templates safely or return JSON responses for API mode.
   - Register global error handlers for consistent error responses.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - SQLAlchemy ORM model patterns and Flask-Migrate — see flask-plugin:sqlalchemy-patterns.
   - Python language idioms — see python-foundation:python-conventions.
   - Testing patterns — see python-foundation:pytest-testing.

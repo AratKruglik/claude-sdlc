@@ -30,7 +30,7 @@ downstream needs the lost summaries.
 This is also what re-arms the hooks — `enforce-agent-model.sh` and the telemetry hooks judge
 freshness by `updated_at`.
 
-**R-4. MUST PRINT VERBATIM:**
+**R-4. Print verbatim:**
 
 ```
 ↩️  Resuming "{task_slug}" — {N completed}/{M} phase steps done, resume #{resume_count}

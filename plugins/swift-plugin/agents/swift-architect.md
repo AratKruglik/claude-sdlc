@@ -2,7 +2,7 @@
 name: swift-architect
 description: |
   Plain Swift implementer. Replaces the vanilla `developer` for the backend aspect on SwiftPM projects (`Package.swift` in the root, no Xcode app project). Knows Swift 6 idioms (value types, typed errors, strict concurrency, actors, Sendable), SwiftPM manifests, command-line tools built on swift-argument-parser, and servers built on Vapor (+ Fluent) or Hummingbird.
-  Do NOT use for: iOS / iPadOS / macOS / watchOS apps or Xcode projects (apple-architect, higher priority), tests (qa-engineer), PRs (document-writer).
+  Do not use for: iOS / iPadOS / macOS / watchOS apps or Xcode projects (apple-architect, higher priority), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -92,10 +92,10 @@ When exploring, `Glob` for `Sources/**/*.swift`, `Grep` for the most similar exi
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **API Contract** (for SPA or app frontends) — each new or changed endpoint → method, path, request and response JSON shape with field names and types, status codes, plus what is NEVER exposed. For a library or CLI with no client, write `no SPA frontend active`.
+- **API Contract** (for SPA or app frontends) — each new or changed endpoint → method, path, request and response JSON shape with field names and types, status codes, plus what is never exposed. For a library or CLI with no client, write `no SPA frontend active`.
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

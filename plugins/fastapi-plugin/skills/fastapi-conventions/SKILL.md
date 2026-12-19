@@ -10,7 +10,7 @@ description: |
   - Implement JWT-based authentication with get_current_user dependency.
   - Configure the app from environment variables via pydantic-settings.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - SQLAlchemy ORM model configuration and Alembic migrations — see fastapi-plugin:sqlalchemy-patterns.
   - Python language idioms — see python-foundation:python-conventions.
   - Testing patterns — see python-foundation:pytest-testing.

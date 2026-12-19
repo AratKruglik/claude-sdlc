@@ -2,7 +2,7 @@
 name: artisan-specialist
 description: |
   Database specialist for Laravel, runs in the "database" extra phase after development. Elaborates migration column types/indexes/constraints/foreign keys, writes factories and seeders, runs `php artisan migrate` and verifies schema.
-  Do NOT use for: application logic (laravel-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
+  Do not use for: application logic (laravel-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
 model: sonnet
 effort: low
 memory: project

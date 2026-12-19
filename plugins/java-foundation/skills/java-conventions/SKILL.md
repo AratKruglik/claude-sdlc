@@ -10,7 +10,7 @@ description: |
   - Write expressive pipelines with Stream API without performance footguns.
   - Lay out packages consistently (feature-first or layer-first) and keep class responsibilities tight.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework-specific idioms (Spring annotations, JPA mappings — those live in framework plugin skills).
   - Build tooling (Maven/Gradle) — see java-foundation:build-tooling.
   - Testing patterns — see java-foundation:jvm-testing.

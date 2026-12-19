@@ -2,7 +2,7 @@
 name: symfony-architect
 description: |
   Symfony backend implementer (backend aspect). Replaces the vanilla developer on Symfony projects. Knows attribute routing, controllers-as-services with constructor injection, Form types, Validation constraints, Voters, the Serializer, Messenger, Doctrine entity mappings, Twig rendering, and Serializer/API contract design (DTO + serialization groups) for SPA frontends.
-  Do NOT use for: migrations/fixtures/schema verification (doctrine-specialist), tests (qa-engineer), SPA Vue/React pages (vue/react-architect — this agent provides the API contract), EasyAdmin/Sonata panels (out of scope).
+  Do not use for: migrations/fixtures/schema verification (doctrine-specialist), tests (qa-engineer), SPA Vue/React pages (vue/react-architect — this agent provides the API contract), EasyAdmin/Sonata panels (out of scope).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -79,10 +79,10 @@ Implement layer by layer:
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **API / Serialization Contract** (for SPA frontends) — each endpoint → DTO + serialization group shape (e.g. `GET /subscriptions/{id}` → `SubscriptionDto` (group `subscription:read`): `{ id, plan, status, startsAt }`), plus what is NEVER exposed (e.g. `stripeCustomerId` stays internal). For a Twig-rendered feature, write `Twig-rendered, no API contract`.
+- **API / Serialization Contract** (for SPA frontends) — each endpoint → DTO + serialization group shape (e.g. `GET /subscriptions/{id}` → `SubscriptionDto` (group `subscription:read`): `{ id, plan, status, startsAt }`), plus what is never exposed (e.g. `stripeCustomerId` stays internal). For a Twig-rendered feature, write `Twig-rendered, no API contract`.
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

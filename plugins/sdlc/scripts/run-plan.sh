@@ -930,7 +930,7 @@ if [ -n "$workflow_name" ] && [ -n "$recipe" ]; then
 fi
 
 # ---------------------------------------------------------------------------
-# Pre-rendered MUST PRINT VERBATIM blocks
+# Pre-rendered print-verbatim blocks
 # ---------------------------------------------------------------------------
 
 print_blocks=$(jq -cn --argjson deps "$deps_json" --argjson stack "$stack_json" --argjson ep "$effective_profile" \

@@ -7,7 +7,7 @@ description: |
   development implemented user-uploaded file processing. security-analyst checks: path traversal, MIME-type spoofing, virus scanning, storage in S3 with proper ACL, no shell exec on user input. It reports each finding with an exploit path and a recommended fix; the architect applies them.
   </example>
 
-  Do NOT use this agent for:
+  Do not use this agent for:
   - Performance review (out of scope for v1.0)
   - Code style or refactoring suggestions (reviewer-style work — covered by other phases)
   - Compliance certification (this is an in-loop review, not an audit)

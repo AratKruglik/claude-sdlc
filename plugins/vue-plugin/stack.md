@@ -74,8 +74,8 @@ For qa phase, inject:
 
 For security phase, inject:
   "Vue-specific security checks:
-   - `v-html`: bypasses Vue's reactive escaping. Any usage MUST be paired with sanitization (DOMPurify). Flag every occurrence.
-   - Auth tokens: NEVER in localStorage/sessionStorage (XSS-readable). Use httpOnly cookies (server-set) or in-memory (Pinia store reset on logout).
+   - `v-html`: bypasses Vue's reactive escaping. Any usage must be paired with sanitization (DOMPurify). Flag every occurrence.
+   - Auth tokens: Never in localStorage/sessionStorage (XSS-readable). Use httpOnly cookies (server-set) or in-memory (Pinia store reset on logout).
    - Env vars build-time: Vite exposes `import.meta.env.VITE_*` — PUBLIC by definition (bundled into JS shipped to browser). Never put secrets there.
    - SSR/SSG: out of scope for SPA-only vue-plugin. Nuxt territory.
    - Open redirects: validate URL from query params before `router.push(userInput)`.

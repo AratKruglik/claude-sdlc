@@ -7,7 +7,7 @@ description: |
   pipeline reaches phase 6/6. document-writer reads docs/plans/{slug}/01..04, calls `gh pr create` with a structured description, returns the PR URL.
   </example>
 
-  Do NOT use this agent for:
+  Do not use this agent for:
   - Writing technical documentation in /docs (out of scope for v1.0)
   - API documentation generation (separate concern)
   - Updating README beyond linking to the new feature (out of scope)

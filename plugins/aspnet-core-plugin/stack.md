@@ -30,7 +30,7 @@ security: security-analyst                  # core agent
 documentation: document-writer             # core agent
 ```
 
-Note: this plugin does NOT declare `development.frontend`. That slot is filled by whichever frontend-aspect plugin is active in the project (for SPA frontends). Razor Pages and server-side Blazor are handled by `aspnet-core-architect` under the backend aspect.
+Note: this plugin does not declare `development.frontend`. That slot is filled by whichever frontend-aspect plugin is active in the project (for SPA frontends). Razor Pages and server-side Blazor are handled by `aspnet-core-architect` under the backend aspect.
 
 ## Convention skills to apply
 

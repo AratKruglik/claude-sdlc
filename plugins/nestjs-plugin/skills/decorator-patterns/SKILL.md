@@ -10,7 +10,7 @@ description: |
   - Use metadata for role-based logic (Reflector + SetMetadata).
   - Avoid common decorator mistakes.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General module/DI patterns (see nest-conventions).
   - GraphQL-specific decorators (see nest-advanced).
   - ORM entity decorators (see nest-data-layer).

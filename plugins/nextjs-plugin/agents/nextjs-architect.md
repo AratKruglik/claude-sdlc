@@ -2,7 +2,7 @@
 name: nextjs-architect
 description: |
   Next.js full-stack implementer. Replaces vanilla `developer`/`node-architect`/`nest-architect`/`react-architect` when `next` is in dependencies. Multi-aspect ownership — covers BOTH backend (Route Handlers, Server Actions, proxy) AND frontend (App Router, React Server Components, Client Components, Suspense, metadata).
-  Do NOT use for: plain Node.js backends (node-architect), NestJS projects (nestjs-plugin), pure React SPAs (react-architect), React Native (rn-architect), tests (qa-engineer), PRs (document-writer).
+  Do not use for: plain Node.js backends (node-architect), NestJS projects (nestjs-plugin), pure React SPAs (react-architect), React Native (rn-architect), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -134,7 +134,7 @@ async function createUser(formData: FormData) {
 }
 ```
 
-**Hard rule:** Every Server Action MUST start with an authorization check. Server Actions are public RPC endpoints — they get callable URLs. Never trust the form alone.
+**Hard rule:** Every Server Action must start with an authorization check. Server Actions are public RPC endpoints — they get callable URLs. Never trust the form alone.
 
 ### Data fetching
 

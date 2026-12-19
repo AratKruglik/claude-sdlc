@@ -10,7 +10,7 @@ description: |
   - Test custom hooks via renderHook.
   - Set up Detox or Maestro for e2e (optional, requires native toolchain).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General RN conventions (see rn-conventions).
   - Web-React testing (see react-plugin:react-testing — different jsdom setup).
   - Plain Node testing patterns (see nodejs-plugin equivalents).
@@ -358,7 +358,7 @@ Async assertions are first-class: `toBeVisible`, `toExist`, `toHaveText`, `toHav
 - Hard to run in CI without dedicated mac runners (iOS).
 
 For most projects, Detox is overkill. Use it when:
-- Critical user flows MUST be regression-protected.
+- Critical user flows must be regression-protected.
 - Team has the infrastructure.
 
 ## Maestro e2e (OPTIONAL — alternative to Detox)

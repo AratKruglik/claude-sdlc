@@ -8,7 +8,7 @@ description: |
   - Write table-driven tests that read well and fail clearly.
   - Replace external systems with test doubles at the right seam.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework HTTP / database test helpers — see the stack plugin's testing skill, which takes precedence.
   - Language idioms — see go-foundation:go-conventions.
 user-invocable: false

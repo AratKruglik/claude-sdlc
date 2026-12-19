@@ -7,7 +7,7 @@ description: |
   - Add or update a dependency the way the project already manages them.
   - Run the project's formatter, linter, build and tests the way CI does.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Language idioms — see go-foundation:go-conventions.
   - Testing patterns — see go-foundation:go-testing.
 user-invocable: false
@@ -51,4 +51,4 @@ paths: ["**/go.mod", "**/go.sum", "**/go.work", "**/.golangci.yml", "**/.golangc
 ## Build tags and generation
 
 - `//go:build` constraints for platform- or integration-specific files; keep the matching `_test.go` constraints in sync.
-- `//go:generate` directives run with `go generate ./...`; generated files carry a `// Code generated ... DO NOT EDIT.` header — edit the generator input, never the output.
+- `//go:generate` directives run with `go generate ./...`; generated files carry a `// Code generated ... Do not EDIT.` header — edit the generator input, never the output.

@@ -2,7 +2,7 @@
 name: django-migrations-specialist
 description: |
   Database specialist for Django, runs in the "database" extra phase after development. Finalizes model field types and Meta indexes/constraints, runs makemigrations, reviews generated SQL with sqlmigrate, runs migrate, verifies with migrate --check.
-  Do NOT use for: application logic (django-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
+  Do not use for: application logic (django-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
 model: sonnet
 effort: low
 memory: project

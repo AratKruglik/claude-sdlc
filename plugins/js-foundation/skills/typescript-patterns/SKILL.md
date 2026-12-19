@@ -10,7 +10,7 @@ description: |
   - Match the project's tsconfig strictness level.
   - Type third-party libraries (with @types/* or declaration files).
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Plain JavaScript projects (no tsconfig.json).
   - Framework-specific type idioms (React component props, Vue defineProps, Angular signals — those live in framework plugins' own conventions skills).
   - tRPC/Zod runtime-validation specifics — handled by validation libs at the boundary.
@@ -313,7 +313,7 @@ Use whichever validator is in the project (`zod`, `joi`, `yup`, `valibot`, `ajv`
 
 ## Verification before commit
 
-After implementing, ALWAYS run:
+After implementing, always run:
 
 ```sh
 npx tsc --noEmit

@@ -48,10 +48,10 @@ Use the Skill tool to load and execute the `batch-pipeline` skill. Pass:
 
 ### Step 3 — Hard rules during batch
 
-- Do NOT edit project source files directly. Worker agents handle that inside their worktrees.
-- Do NOT skip the cost-estimate confirmation (Step 3 in the skill). Always wait for user `yes` / `adjust` / `abort`.
-- Do NOT continue to the next group if ALL tasks in the previous group failed — ask the user first.
-- Do NOT proceed if worktree creation fails for all tasks in a group.
+- Do not edit project source files directly. Worker agents handle that inside their worktrees.
+- Do not skip the cost-estimate confirmation (Step 3 in the skill). Always wait for user `yes` / `adjust` / `abort`.
+- Do not continue to the next group if ALL tasks in the previous group failed — ask the user first.
+- Do not proceed if worktree creation fails for all tasks in a group.
 
 ### Step 4 — On unrecoverable failure before dispatch
 

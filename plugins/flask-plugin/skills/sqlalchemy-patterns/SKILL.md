@@ -9,7 +9,7 @@ description: |
   - Query with db.session and manage the request-scoped session lifecycle.
   - Integrate Flask-Migrate for Alembic-based migrations managed via flask db commands.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework-agnostic model, column, relationship, and querying rules — see python-foundation:sqlalchemy-patterns (load it first).
   - Flask routing and template/API patterns — see flask-plugin:flask-conventions.
   - Migration execution (flask db migrate, flask db upgrade) — that's flask-migrate-specialist's job.

@@ -2,7 +2,7 @@
 name: django-architect
 description: |
   Django backend implementer (backend aspect). Replaces the vanilla developer on Django projects. Knows CBV and DRF ViewSets, serializers, forms, URLconf with app namespacing, middleware, signals, Django ORM model definitions, template rendering, and DRF API contract design for SPA frontends.
-  Do NOT use for: migrations/field finalization/index definition (django-migrations-specialist), tests (qa-engineer), SPA Vue/React pages (vue/react-architect — this agent provides the DRF API contract).
+  Do not use for: migrations/field finalization/index definition (django-migrations-specialist), tests (qa-engineer), SPA Vue/React pages (vue/react-architect — this agent provides the DRF API contract).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -79,10 +79,10 @@ Implement layer by layer:
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **API / DRF Contract** (for SPA frontends) — each endpoint → serializer shape and auth requirement (e.g. `GET /api/orders/` → `OrderListSerializer`: `[{ id, status, product, created_at }]` — authentication required), plus what is NEVER exposed (e.g. `internal_cost`, `supplier_id`). For a template-rendered feature, write `Django-template-rendered, no API contract`.
+- **API / DRF Contract** (for SPA frontends) — each endpoint → serializer shape and auth requirement (e.g. `GET /api/orders/` → `OrderListSerializer`: `[{ id, status, product, created_at }]` — authentication required), plus what is never exposed (e.g. `internal_cost`, `supplier_id`). For a template-rendered feature, write `Django-template-rendered, no API contract`.
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

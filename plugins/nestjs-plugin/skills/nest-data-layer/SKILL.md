@@ -10,7 +10,7 @@ description: |
   - Run transactions at the service boundary.
   - Write migrations that round-trip cleanly.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Module/DI patterns (see nest-conventions).
   - Decorator usage broadly (see decorator-patterns).
   - Non-ORM raw SQL (rare; flag in BLOCKERS if needed).
@@ -47,7 +47,7 @@ This skill consolidates ORM patterns for the three most common choices in NestJS
         type: 'postgres',
         url: config.get<string>('DATABASE_URL'),
         autoLoadEntities: true,
-        synchronize: false,                 // NEVER true in prod — use migrations
+        synchronize: false,                 // never true in prod — use migrations
         migrations: ['dist/migrations/*.js'],
         migrationsRun: false,
         logging: config.get<string>('NODE_ENV') !== 'production',

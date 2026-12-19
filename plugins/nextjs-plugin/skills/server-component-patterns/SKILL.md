@@ -10,7 +10,7 @@ description: |
   - Compose RSC and Client components without breaking the model.
   - Pass data across the boundary safely.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General Next.js conventions (see nextjs-conventions).
   - Specific data-fetching APIs and caching (see nextjs-data-fetching).
   - Routing (see nextjs-routing).
@@ -24,15 +24,15 @@ The single most important skill for working in App Router. Get the boundary wron
 
 ## Mental model
 
-- **Server Component (RSC)** — rendered on the server. Has access to: `async/await`, server-only modules (DB clients, fs, filesystem), env vars (including secrets). Does NOT have: `useState`, `useEffect`, `useRef`, browser APIs (`window`, `document`), event handlers.
-- **Client Component** — rendered on the client (after initial HTML hydration). Has access to: hooks, browser APIs, event handlers. Does NOT have: server-only modules, secrets, async/await directly in the component body (the function itself isn't async; data flows in via props or hooks).
+- **Server Component (RSC)** — rendered on the server. Has access to: `async/await`, server-only modules (DB clients, fs, filesystem), env vars (including secrets). Does not have: `useState`, `useEffect`, `useRef`, browser APIs (`window`, `document`), event handlers.
+- **Client Component** — rendered on the client (after initial HTML hydration). Has access to: hooks, browser APIs, event handlers. Does not have: server-only modules, secrets, async/await directly in the component body (the function itself isn't async; data flows in via props or hooks).
 - **Server Actions** — async functions marked `"use server"`. Callable from Client Components but execute on the server. Form-friendly via `<form action={action}>`.
 
 **Default = RSC.** A file is RSC unless `"use client"` is the first statement, above all imports.
 
 ## When to add `"use client"`
 
-A file MUST be Client when it uses any of:
+A file must be Client when it uses any of:
 
 - React hooks: `useState`, `useReducer`, `useEffect`, `useLayoutEffect`, `useRef`, `useContext`, `useMemo`, `useCallback`, custom hooks that use the above.
 - Event handlers: `onClick`, `onChange`, `onSubmit`, `onKeyDown`, etc.
@@ -137,14 +137,14 @@ The Client Component receives the Server Component as part of `children`. It can
 import { ServerOnlyThing } from './ServerOnlyThing'; // Will fail at build
 ```
 
-If `ServerOnlyThing` does NOT use server-only modules and is just rendering data, it can be made client-compatible (no `"use client"` needed — leave as RSC, but only pass via `children`/props from a Server parent).
+If `ServerOnlyThing` does not use server-only modules and is just rendering data, it can be made client-compatible (no `"use client"` needed — leave as RSC, but only pass via `children`/props from a Server parent).
 
 ## Data passing across the boundary
 
 When a Server Component renders a Client Component, props are SERIALIZED:
 
 - **Allowed**: primitives (string, number, boolean, null), arrays, plain objects (POJOs), `Date`, `Map`, `Set`, `BigInt`.
-- **NOT allowed**: functions (except Server Actions — they have a special RPC layer), class instances (e.g., a `Decimal` from Prisma — convert to string/number), Symbols.
+- **not allowed**: functions (except Server Actions — they have a special RPC layer), class instances (e.g., a `Decimal` from Prisma — convert to string/number), Symbols.
 
 ```tsx
 // ❌ Class instance — won't serialize
@@ -260,7 +260,7 @@ function SubmitButton() {
 }
 ```
 
-`useFormStatus` MUST be inside a `<form action={...}>`. Pairs with `useActionState` for return-value propagation (React 19 / Next 15+; Next ≤14 uses `useFormState` from `react-dom` — read the installed `next` version from package.json).
+`useFormStatus` must be inside a `<form action={...}>`. Pairs with `useActionState` for return-value propagation (React 19 / Next 15+; Next ≤14 uses `useFormState` from `react-dom` — read the installed `next` version from package.json).
 
 ## Suspense and streaming
 

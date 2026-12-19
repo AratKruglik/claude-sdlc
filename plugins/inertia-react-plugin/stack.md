@@ -47,8 +47,8 @@ Note: `react-plugin:react-routing` is intentionally excluded — Inertia does no
 ## Phase prompts injection
 
 For development phase, inject:
-  "Inertia + React. This is NOT a React SPA — there is no client-side router. Navigation is server-driven.
-   Key Inertia primitives (all from `@inertiajs/react`, NOT react-router-dom):
+  "Inertia + React. This is not a React SPA — there is no client-side router. Navigation is server-driven.
+   Key Inertia primitives (all from `@inertiajs/react`, not react-router-dom):
    - `useForm(fields)` — reactive form helper with `.post()`, `.put()`, `.delete()`, `.data`, `.setData('field', value)`, `.errors`, `.processing`.
    - `usePage<PageProps>()` — access shared props (auth.user, flash, etc.) from the backend's Inertia middleware (`HandleInertiaRequests` in PHP and Rust, `inertia.Middleware` `Share` in Go).
    - `<Link href='...' method='...' as='button'>` — Inertia link, prevents full-page reload.
@@ -65,14 +65,14 @@ For qa phase, inject:
   "Inertia+React testing strategy:
    - Vitest + React Testing Library (@testing-library/react) for unit/component tests.
    - For Inertia pages: mock `usePage()` return value to supply shared props; mock `useForm()` or test via full page mount with a custom wrapper.
-   - Do NOT use react-router helpers (MemoryRouter, etc.) — pages do not use client-side routing.
+   - Do not use react-router helpers (MemoryRouter, etc.) — pages do not use client-side routing.
    - Playwright (or Laravel Dusk on a Laravel PHP backend) for browser/e2e testing across the Inertia layer.
    Apply skill: react-plugin:react-testing."
 
 For security phase, inject:
   "Inertia+React security checks:
-   - `dangerouslySetInnerHTML`: any usage MUST be paired with sanitization (DOMPurify or equivalent). Flag every occurrence.
-   - Auth tokens: NEVER in localStorage / sessionStorage. Inertia passes auth user via shared props (usePage) from the Laravel session — this is correct.
+   - `dangerouslySetInnerHTML`: any usage must be paired with sanitization (DOMPurify or equivalent). Flag every occurrence.
+   - Auth tokens: Never in localStorage / sessionStorage. Inertia passes auth user via shared props (usePage) from the Laravel session — this is correct.
    - CSRF: Inertia automatically includes X-XSRF-TOKEN header from the cookie on non-GET requests — do not disable it.
    - Env vars: Vite `import.meta.env.VITE_*` is PUBLIC (bundled). Never put secrets there.
    - Open redirects: validate any URL from Inertia redirect params before navigating."

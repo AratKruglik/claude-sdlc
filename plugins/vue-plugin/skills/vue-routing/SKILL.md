@@ -10,7 +10,7 @@ description: |
   - Implement auth guards via meta + beforeEach.
   - Type route params for safer access.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General Vue conventions (see vue-conventions).
   - State management (see vue-state-management).
   - Forms (see vue-forms).

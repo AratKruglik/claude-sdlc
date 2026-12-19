@@ -10,7 +10,7 @@ description: |
   - Handle cross-cutting errors uniformly with ProblemDetails.
   - Configure structured logging and health checks for production readiness.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - EF Core entity configuration and migrations — see aspnet-core-plugin:efcore-patterns.
   - C# language idioms — see csharp-foundation:csharp-conventions.
   - Testing — see csharp-foundation:dotnet-testing.

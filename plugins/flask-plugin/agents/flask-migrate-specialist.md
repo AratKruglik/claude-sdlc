@@ -2,7 +2,7 @@
 name: flask-migrate-specialist
 description: |
   Database specialist for Flask projects using Flask-Migrate (Alembic wrapper), runs in the "database" extra phase after development. Finalizes SQLAlchemy model configurations (column types, nullable, indexes, constraints, relationships), runs flask db migrate, reviews SQL with flask db upgrade --sql, runs flask db upgrade, verifies with flask db check.
-  Do NOT use for: application logic (flask-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
+  Do not use for: application logic (flask-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
 model: sonnet
 effort: low
 memory: project

@@ -9,7 +9,7 @@ description: |
   - Persist data with SwiftData or the project's existing store.
   - Inject services so models are testable.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - View composition and layout — see apple-plugin:swiftui-conventions.
   - Navigation state — see apple-plugin:swiftui-navigation.
 user-invocable: false

@@ -68,8 +68,8 @@ For qa phase, inject:
 
 For security phase, inject:
   "React-specific security checks:
-   - XSS via dangerouslySetInnerHTML: any usage MUST be paired with sanitization (DOMPurify). Flag every occurrence.
-   - Auth tokens: store in memory (React state, useRef) or httpOnly cookies — NEVER localStorage / sessionStorage (XSS-readable).
+   - XSS via dangerouslySetInnerHTML: any usage must be paired with sanitization (DOMPurify). Flag every occurrence.
+   - Auth tokens: store in memory (React state, useRef) or httpOnly cookies — never localStorage / sessionStorage (XSS-readable).
    - Env vars at build time: Vite exposes import.meta.env.VITE_*; CRA exposes process.env.REACT_APP_*. Treat as PUBLIC (bundled into JS shipped to browser). Never put secrets there.
    - Third-party scripts: prefer self-hosted; if external, verify SRI hash; CSP <script-src> allowlist.
    - Open redirects: validate any URL from query params before navigating (router.push(userInput) is dangerous).

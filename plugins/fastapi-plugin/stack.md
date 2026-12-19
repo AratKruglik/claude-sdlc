@@ -43,7 +43,7 @@ security: security-analyst             # core agent
 documentation: document-writer         # core agent
 ```
 
-Note: this plugin does NOT declare `development.frontend`. That slot is filled by whichever frontend-aspect plugin is active in the project (for SPA frontends). FastAPI has no server-rendered template layer.
+Note: this plugin does not declare `development.frontend`. That slot is filled by whichever frontend-aspect plugin is active in the project (for SPA frontends). FastAPI has no server-rendered template layer.
 
 ## Convention skills to apply
 

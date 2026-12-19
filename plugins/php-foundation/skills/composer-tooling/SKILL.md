@@ -9,7 +9,7 @@ description: |
   - Configure PSR-4 autoloading and regenerate the autoloader after adding namespaces.
   - Use composer scripts and platform config consistently.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - PHP language idioms — see php-foundation:php-conventions.
   - Testing setup and runners — see php-foundation:php-testing.
   - Framework-specific package guidance (Laravel/Symfony bundles) — those live in framework plugin skills.

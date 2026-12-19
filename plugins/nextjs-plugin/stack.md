@@ -45,7 +45,7 @@ For development phase, inject:
   "Next.js full-stack framework. Detect router: presence of `app/` or `src/app/` directory → App Router (modern, preferred); presence of `pages/` or `src/pages/` directory → Pages Router (legacy, mirror existing patterns). Most new projects are App Router.
    In App Router: components are React Server Components (RSC) BY DEFAULT — they run on the server, do not have access to browser APIs (window, document, useState, useEffect), and can be async. Add `\"use client\"` directive ONLY at the top of files that need browser APIs or interactivity. Push the boundary as deep as possible — keep more code as RSC.
    Server Actions for mutations: declare with `\"use server\"` either as a top-of-file directive or inline above an async function. Pass to <form action={...}> or call from event handlers in Client Components.
-   Data fetching: in RSC, use native `fetch()`; it is NOT cached by default (Next 15+; ≤14 cached by default) — opt in with `cache: 'force-cache'` or `next: { revalidate: N }`. For dynamic params: `generateStaticParams()` for SSG, `dynamic = 'force-dynamic'` for SSR per-request.
+   Data fetching: in RSC, use native `fetch()`; it is not cached by default (Next 15+; ≤14 cached by default) — opt in with `cache: 'force-cache'` or `next: { revalidate: N }`. For dynamic params: `generateStaticParams()` for SSG, `dynamic = 'force-dynamic'` for SSR per-request.
    Metadata: export const metadata or generateMetadata() for SEO, OpenGraph, structured data.
    Image optimization: use next/image with explicit width/height; whitelist remote domains in `next.config.js`.
    Apply skills: nextjs-plugin:nextjs-conventions, nextjs-plugin:server-component-patterns, nextjs-plugin:nextjs-data-fetching, nextjs-plugin:nextjs-routing, js-foundation:typescript-patterns, js-foundation:npm-patterns.
@@ -64,7 +64,7 @@ For qa phase, inject:
 For security phase, inject:
   "Next.js-specific security checks:
    - Env vars: only NEXT_PUBLIC_* are bundled into the client. Verify no server-only secrets are prefixed with NEXT_PUBLIC_.
-   - Server Actions are public by design — every Server Action MUST validate the caller is authorized (auth check at the top of the function). Never trust hidden form fields.
+   - Server Actions are public by design — every Server Action must validate the caller is authorized (auth check at the top of the function). Never trust hidden form fields.
    - Route Handlers: same authorization rules as any HTTP endpoint. Validate input via zod or similar.
    - CSRF: Server Actions enforce same-origin by default via origin checks; `experimental.serverActions.allowedOrigins` is only needed behind a proxy — verify it is set restrictively.
    - CSP headers via `next.config.js` `headers()`. At minimum: `default-src 'self'`, `script-src 'self' 'unsafe-inline'` (review unsafe-inline carefully).

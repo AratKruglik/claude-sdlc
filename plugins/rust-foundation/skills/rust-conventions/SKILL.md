@@ -9,7 +9,7 @@ description: |
   - Model failures and absence without panics.
   - Name and lay out modules the way the rest of the Rust ecosystem does.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Cargo.toml, features, formatting and clippy setup — see rust-foundation:cargo-tooling.
   - Tests — see rust-foundation:rust-testing.
   - Framework APIs (routing, models, queues) — see the stack plugin's skills.

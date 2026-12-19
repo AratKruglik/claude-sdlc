@@ -9,7 +9,7 @@ description: |
   - Apply async-safe lazy loading (lazy="selectin" or "raise"; never sync lazy loads).
   - Integrate async Alembic env.py for migration autogeneration.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Framework-agnostic model, column, relationship, and querying rules — see python-foundation:sqlalchemy-patterns (load it first).
   - FastAPI routing and Pydantic schemas — see fastapi-plugin:fastapi-conventions.
   - Alembic migration execution (that's alembic-specialist's job) — this skill covers definitions.

@@ -9,7 +9,7 @@ description: |
   - Protect routes behind authentication with redirects.
   - Keep tab state with stateful shell routes.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Widget structure (see flutter-conventions).
   - State that drives navigation decisions (see flutter-state-management).
   - Testing routes (see flutter-testing).

@@ -47,8 +47,8 @@ Note: `vue-plugin:vue-routing` is intentionally excluded — Inertia does not us
 ## Phase prompts injection
 
 For development phase, inject:
-  "Inertia + Vue 3. This is NOT a Vue SPA — there is no client-side router. Navigation is server-driven.
-   Key Inertia primitives (all from `@inertiajs/vue3`, NOT vue-router):
+  "Inertia + Vue 3. This is not a Vue SPA — there is no client-side router. Navigation is server-driven.
+   Key Inertia primitives (all from `@inertiajs/vue3`, not vue-router):
    - `useForm(fields)` — reactive form helper with `.post()`, `.put()`, `.delete()`, `.errors`, `.processing`.
    - `usePage()` — access shared props (auth.user, flash, etc.) from the backend's Inertia middleware (`HandleInertiaRequests` in PHP and Rust, `inertia.Middleware` `Share` in Go).
    - `<Link href='...' method='...' as='button'>` — Inertia link, prevents full-page reload.
@@ -65,14 +65,14 @@ For qa phase, inject:
   "Inertia+Vue testing strategy:
    - Vitest + @vue/test-utils for unit/component tests.
    - For Inertia pages: mock `usePage()` return value to supply shared props; mock `useForm()` or test via full page mount.
-   - Do NOT use vue-router helpers — pages do not use client-side routing.
+   - Do not use vue-router helpers — pages do not use client-side routing.
    - Playwright (or Laravel Dusk on a Laravel PHP backend) for browser/e2e testing across the Inertia layer.
    Apply skill: vue-plugin:vue-testing."
 
 For security phase, inject:
   "Inertia+Vue security checks:
-   - `v-html`: any usage MUST be paired with sanitization (DOMPurify).
-   - Auth tokens: NEVER in localStorage. Inertia passes auth user via shared props (usePage) from the Laravel session — this is correct.
+   - `v-html`: any usage must be paired with sanitization (DOMPurify).
+   - Auth tokens: Never in localStorage. Inertia passes auth user via shared props (usePage) from the Laravel session — this is correct.
    - CSRF: Inertia automatically includes X-XSRF-TOKEN header from the cookie on non-GET requests — do not disable it.
    - Env vars: Vite `import.meta.env.VITE_*` is PUBLIC (bundled). Never put secrets there.
    - Open redirects: validate any URL from Inertia redirect params before navigating."

@@ -11,7 +11,7 @@ description: |
   - `/sdlc:batch` invokes this skill after parsing its arguments (Step 2 of skills/batch/SKILL.md)
   - You have 2+ independent feature/fix descriptions to run through the SDLC pipeline in parallel
 
-  Do NOT use for:
+  Do not use for:
   - A single task (use pipeline-orchestrator directly via /sdlc:start)
   - Tasks that must share a single working tree (this skill isolates each task in its own git worktree)
 ---
@@ -71,7 +71,7 @@ is what the tool tracks for cleanup, and renaming it mid-run risks orphaning the
 
 ### Steps 1–3 are script-first
 
-Run one Bash call and print `print_blocks.scope`, `print_blocks.plan` and `print_blocks.cost` verbatim — they are the three 🚨 blocks specified below, including the auto-approval disclosure and the `Proceed?` line:
+Run one Bash call and print `print_blocks.scope`, `print_blocks.plan` and `print_blocks.cost` verbatim — they are the three print-verbatim blocks specified below, including the auto-approval disclosure and the `Proceed?` line:
 
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/batch-plan.sh" [--stack NAME] -- "Task 1" "Task 2" …
@@ -92,7 +92,7 @@ For each task in `tasks[]`:
    a named file mentioned literally → that path. This is a coarse heuristic,
    not codebase-verified (no worktree exists yet to `Glob` against).
 
-🚨 **MUST PRINT VERBATIM:**
+**Print verbatim:**
 
 ```
 📋 Batch scope (N tasks):
@@ -115,7 +115,7 @@ Build groups via the heuristic paths from Step 1:
 - Tasks with no path overlap with any other task → each its own **parallel
   group member**.
 
-🚨 **MUST PRINT VERBATIM:**
+**Print verbatim:**
 
 ```
 🧩 Execution plan:
@@ -146,7 +146,7 @@ The baseline is an estimate, not a measurement, and it counts subagent phases
 only — each batch task additionally runs its own orchestrator. Treat the total
 as a lower bound when deciding whether to proceed.
 
-🚨 **MUST PRINT VERBATIM:**
+**Print verbatim:**
 
 ```
 💰 Estimated cost: ${total} across {N} tasks ({M} groups, {P} run in parallel)
@@ -165,7 +165,7 @@ confirmation, do not create worktrees, do not dispatch agents.
 ### Step 4 — Isolation and the non-interactive approval gate
 
 **Isolation:** use the `Agent` tool's native `isolation: "worktree"` parameter
-per task — do NOT create worktrees manually via `git worktree add` and do NOT
+per task — do not create worktrees manually via `git worktree add` and do not
 rely on prose telling the agent "your cwd is X". A spawned agent does not
 inherit a working directory from instructions in its prompt; `pipeline-orchestrator`
 uses relative paths (`docs/plans/{task_slug}/`) and `git diff {base_branch}...HEAD`
@@ -235,7 +235,7 @@ so treat all three as auto-resolved:
    directly to Pass 2 (implementation) as if it had been approved. Record in your
    compact summary that auto-approval was used, so the human reviewing the
    resulting PR knows no one but the agent itself reviewed the plan.
-2. Branch gate (Step 0b-git / GIT-FLOW.md Step F). Do NOT ask and do NOT create a
+2. Branch gate (Step 0b-git / GIT-FLOW.md Step F). Do not ask and do not create a
    branch: you already run in a dedicated worktree on a branch the Agent tool
    created, so a second branch would be wrong. Still run detection — the model,
    task type and especially `pr_base_branch` decide where your PR is targeted —
@@ -254,7 +254,7 @@ with an opened PR. Return a COMPACT summary (≤1K tokens):
 - branch and PR base branch used
 ```
 
-🚨 **MUST PRINT VERBATIM** before dispatching each group:
+**Print verbatim** before dispatching each group:
 
 ```
 ▶ Dispatching group {G}/{total_groups} — {count} task(s) {in parallel|sequentially}

@@ -8,7 +8,7 @@ description: |
   developer agent receives spec, implements changes, returns compact summary.
   </example>
 
-  Do NOT use this agent for:
+  Do not use this agent for:
   - Laravel/Django/etc. projects (those have specialized architects)
   - Test writing (use qa-engineer)
   - Database-heavy work in Laravel (artisan-specialist handles it)

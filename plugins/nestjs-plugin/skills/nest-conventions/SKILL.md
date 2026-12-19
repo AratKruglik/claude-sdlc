@@ -10,7 +10,7 @@ description: |
   - Use lifecycle hooks for init and graceful shutdown.
   - Pick the right exception class for each error case.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Decorator-specific patterns (see decorator-patterns).
   - ORM/data access (see nest-data-layer).
   - GraphQL/WebSockets/Microservices (see nest-advanced).

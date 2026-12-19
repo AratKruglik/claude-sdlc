@@ -9,7 +9,7 @@ description: |
   - Model failures and absence without crashes.
   - Name APIs the way the rest of the Swift ecosystem does.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Package / build / formatter setup — see swift-foundation:swift-tooling.
   - Tests — see swift-foundation:swift-testing.
   - SwiftUI views and state — see apple-plugin:swiftui-conventions and apple-plugin:swiftui-state.

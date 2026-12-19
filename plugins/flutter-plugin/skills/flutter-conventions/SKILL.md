@@ -9,7 +9,7 @@ description: |
   - Read styling from the theme and keep screens responsive and accessible.
   - Add strings, assets, permissions and platform code the way the project already does.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - State management choice and patterns (see flutter-state-management).
   - Routing and deep links (see flutter-navigation).
   - Testing (see flutter-testing).

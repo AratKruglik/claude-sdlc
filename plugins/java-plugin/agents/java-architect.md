@@ -2,7 +2,7 @@
 name: java-architect
 description: |
   Plain Java implementer. Replaces the vanilla `developer` for the backend aspect on Maven or Gradle projects that do not match a higher-priority Java framework plugin. Knows modern Java (17+) idioms, design patterns, Maven/Gradle build tooling, and JVM testing discipline.
-  Do NOT use for: Spring Boot (spring-boot-architect, higher priority), Quarkus/Micronaut (future plugins), frontend/Android, tests (qa-engineer), PRs (document-writer).
+  Do not use for: Spring Boot (spring-boot-architect, higher priority), Quarkus/Micronaut (future plugins), frontend/Android, tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -75,10 +75,10 @@ Implement, layer by layer:
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **API Contract** (for SPA frontends) — each public entry point → its input and output shape, as records or DTOs with field names and types, plus what is NEVER exposed. For a library or CLI with no browser client, write `no SPA frontend active`.
+- **API Contract** (for SPA frontends) — each public entry point → its input and output shape, as records or DTOs with field names and types, plus what is never exposed. For a library or CLI with no browser client, write `no SPA frontend active`.
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

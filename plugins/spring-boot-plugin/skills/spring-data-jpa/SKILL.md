@@ -10,7 +10,7 @@ description: |
   - Manage schema evolution with Flyway or Liquibase.
   - Project query results with Spring Data Projections and DTOs.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Service or controller patterns — see spring-boot-plugin:spring-conventions.
   - Build tool setup — see java-foundation:build-tooling.
   - Test slices (@DataJpaTest) — see the qa-phase prompt in spring-boot-plugin/stack.md.

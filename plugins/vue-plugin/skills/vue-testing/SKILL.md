@@ -11,7 +11,7 @@ description: |
   - Test composables in isolation.
   - Set up Playwright or Cypress for end-to-end.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General Vue conventions (see vue-conventions).
   - State patterns (see vue-state-management).
   - Form-specific patterns (see vue-forms).
@@ -153,7 +153,7 @@ await wrapper.find('select').setValue('option-value');
 await wrapper.find('input[type=checkbox]').setChecked(true);
 ```
 
-ALWAYS `await` — Vue's reactivity is async; assertions before `nextTick()` see stale state.
+Always `await` — Vue's reactivity is async; assertions before `nextTick()` see stale state.
 
 ## `@testing-library/vue` (RTL-style alternative)
 

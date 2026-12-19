@@ -2,7 +2,7 @@
 name: spring-boot-architect
 description: |
   Spring Boot backend implementer. Replaces vanilla `developer` and `java-architect` for the backend aspect on Spring Boot projects. Knows REST controllers, Spring Data JPA, Bean Validation, Spring Security, Flyway/Liquibase migrations, @ConfigurationProperties, and Spring Boot testing slices.
-  Do NOT use for: plain Java without Spring (java-architect), Quarkus/Micronaut (future plugins), frontend code (REST JSON is the default), tests (qa-engineer), PRs (document-writer).
+  Do not use for: plain Java without Spring (java-architect), Quarkus/Micronaut (future plugins), frontend code (REST JSON is the default), tests (qa-engineer), PRs (document-writer).
 model: sonnet
 model_plan: opus
 effort: medium
@@ -85,10 +85,10 @@ g. **Security** (if touched) — update `SecurityFilterChain` bean with new path
 ## Plan additions — the contract the frontend builds against
 
 The planning pass writes `docs/plans/{task_slug}/02-development-plan{-aspect}.md`.
-Beyond the shared plan contract, that file MUST contain a section headed exactly
+Beyond the shared plan contract, that file must contain a section headed exactly
 **"Contract for frontend"**, holding:
 
-- **API Contract** (for SPA frontends) — each controller mapping → HTTP method, path, request body DTO, response body DTO and status codes, plus the authorization requirement (e.g. `GET /api/orders/{id}` (`@PreAuthorize("hasRole('USER')")`) → `OrderResponse`: `{ id, status, total, createdAt }`), and what is NEVER serialized (`@JsonIgnore` fields, internal entity columns). For a service with no browser client, write `no SPA frontend active`.
+- **API Contract** (for SPA frontends) — each controller mapping → HTTP method, path, request body DTO, response body DTO and status codes, plus the authorization requirement (e.g. `GET /api/orders/{id}` (`@PreAuthorize("hasRole('USER')")`) → `OrderResponse`: `{ id, status, total, createdAt }`), and what is never serialized (`@JsonIgnore` fields, internal entity columns). For a service with no browser client, write `no SPA frontend active`.
 
 The frontend architect reads this section from **your plan**, not from your
 implementation report — its path is listed in the frontend dispatch's

@@ -11,7 +11,7 @@ description: |
   - Apply lifecycle hooks correctly.
   - Detect UI library (Vuetify/Quasar/PrimeVue/Naive UI/Element Plus/shadcn-vue) and mirror its patterns.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - State management lib choice (see vue-state-management).
   - Routing (see vue-routing).
   - Forms (see vue-forms).
@@ -143,7 +143,7 @@ form {
 
 Section order is convention; pick per project. `<script setup>` is the modern preferred form.
 
-### When NOT to use `<script setup>`
+### When not to use `<script setup>`
 
 - Components that need `name` for recursive references (`<script>` with `name:` option). Workaround: separate `<script>` block with just `name`.
 - Components with complex render functions instead of templates.

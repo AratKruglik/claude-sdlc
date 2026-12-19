@@ -10,7 +10,7 @@ description: |
   - Persist Zustand store across app restarts.
   - Avoid storing secrets in plaintext storage.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - General project conventions (see rn-conventions).
   - Platform-specific code (see rn-platform-specific).
   - Navigation (see rn-navigation).
@@ -112,7 +112,7 @@ The RN-specific decision. Each has a place.
 
 ### AsyncStorage (`@react-native-async-storage/async-storage`)
 
-Async key-value, plaintext on disk. Most common, but **NOT secure**.
+Async key-value, plaintext on disk. Most common, but **not secure**.
 
 ```ts
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -129,7 +129,7 @@ await AsyncStorage.multiSet([['@a', '1'], ['@b', '2']]);
 - Onboarding flags ("user has seen welcome").
 - Cached non-sensitive responses.
 
-**NEVER**:
+**Never**:
 - Auth tokens.
 - PII / health / financial data.
 - Anything regulated (GDPR-sensitive).
@@ -165,7 +165,7 @@ react-native-mmkv v2–3 use `new MMKV()` / `storage.delete()` — read the inst
 - Frequently-read state (synchronous).
 - Encrypted-at-rest data (when paired with key from SecureStore).
 
-**Caveat**: requires JSI / native build — works in dev-client, EAS Build, bare. NOT in Expo Go (managed without dev client).
+**Caveat**: requires JSI / native build — works in dev-client, EAS Build, bare. not in Expo Go (managed without dev client).
 
 ### SecureStore (`expo-secure-store`)
 

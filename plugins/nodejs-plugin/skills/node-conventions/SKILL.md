@@ -10,7 +10,7 @@ description: |
   - Implement error handling that matches the framework (Express/Fastify/Koa).
   - Follow async/await patterns consistently.
 
-  Do NOT use this skill for:
+  Do not use this skill for:
   - Frontend code (React/Vue/RN have their own conventions).
   - NestJS-specific patterns (decorators, DI, modules) — nestjs-plugin owns those.
   - Database schema design (call out as a sub-task; npm-patterns covers package management, not DB).
