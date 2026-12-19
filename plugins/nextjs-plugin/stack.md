@@ -43,7 +43,7 @@ On a NestJS + Next.js monorepo with separate `package.json` per app, the orchest
 
 For development phase, inject:
   "Next.js full-stack framework. Detect router: presence of `app/` or `src/app/` directory → App Router (modern, preferred); presence of `pages/` or `src/pages/` directory → Pages Router (legacy, mirror existing patterns). Most new projects are App Router.
-   In App Router: components are React Server Components (RSC) BY DEFAULT — they run on the server, do not have access to browser APIs (window, document, useState, useEffect), and can be async. Add `\"use client\"` directive ONLY at the top of files that need browser APIs or interactivity. Push the boundary as deep as possible — keep more code as RSC.
+   In App Router: components are React Server Components (RSC) by default — they run on the server, do not have access to browser APIs (window, document, useState, useEffect), and can be async. Add `\"use client\"` directive ONLY at the top of files that need browser APIs or interactivity. Push the boundary as deep as possible — keep more code as RSC.
    Server Actions for mutations: declare with `\"use server\"` either as a top-of-file directive or inline above an async function. Pass to <form action={...}> or call from event handlers in Client Components.
    Data fetching: in RSC, use native `fetch()`; it is not cached by default (Next 15+; ≤14 cached by default) — opt in with `cache: 'force-cache'` or `next: { revalidate: N }`. For dynamic params: `generateStaticParams()` for SSG, `dynamic = 'force-dynamic'` for SSR per-request.
    Metadata: export const metadata or generateMetadata() for SEO, OpenGraph, structured data.

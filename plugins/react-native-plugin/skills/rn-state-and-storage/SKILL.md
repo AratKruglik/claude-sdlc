@@ -38,7 +38,7 @@ Same decision tree as web — see `react-plugin:react-state-management` skill fo
 
 ### Context in RN
 
-Context survives Fast Refresh ONLY if values are not held in module-level closure. Store provider state in `useState` / `useReducer` inside the provider component, not in a top-level `let`.
+Context survives Fast Refresh only if values are not held in module-level closure. Store provider state in `useState` / `useReducer` inside the provider component, not in a top-level `let`.
 
 ```tsx
 // ✅ Survives Fast Refresh

@@ -63,7 +63,7 @@ Write the detailed implementation report to `docs/plans/{task_slug}/02-developme
 
 ## Return value (COMPACT summary)
 
-Return ONLY (≤3K tokens):
+Return only (≤3K tokens):
 
 ```
 FILES CREATED: [paths with type tag]

@@ -524,7 +524,7 @@ Output language contract:
 - code, identifiers, branch names, commit messages, PR titles: always English
 - narrative artifacts (markdown reports, summaries): match the per-call narrative_language value below
 
-Compact handoff contract: return ONLY a COMPACT summary (≤2-3K tokens). The full deliverable goes to a per-call file path supplied below. Do not inline a previous phase's full output into your reasoning; read prior outputs from the file system as needed.
+Compact handoff contract: return only a compact summary (≤2-3K tokens). The full deliverable goes to a per-call file path supplied below. Do not inline a previous phase's full output into your reasoning; read prior outputs from the file system as needed.
 
 When a per-call command override specifies a runner (e.g. php_runner: php), use it INSTEAD of any plugin-defaulted prefix (e.g. "docker compose exec -T app php"). The local override is the source of truth for execution environment.
 
@@ -570,7 +570,7 @@ where `{dispatch_label}` is **exactly the string passed as `description` in 3c**
 ```
 Phase {N}/{total}: {phase_name}{aspect_marker}{pass_marker}
   aspect_marker = " — {aspect}"          (aspect-aware dispatches only)
-  pass_marker   = " [pass:plan]" | " [pass:implement]" | " [pass:fix]" | " [pass:verify]"
+  pass_marker   = " [pass:plan]" | " [pass:implement]" | " [pass:acceptance]" | " [pass:fix]" | " [pass:verify]"
                                          (development passes; security fix / QA verify sub-passes)
 ```
 
@@ -652,9 +652,27 @@ few characters.
    Notes: {any free text, verbatim, or "none"}
    ```
 
+**Acceptance pass — tests before code** (once per run, after the first approved plan and
+before the first implementation pass):
+
+Runs only when `business_analysis` completed in this run and `qa` is in the resolved phases;
+otherwise there are no acceptance criteria to test, or nobody to run the tests later, and the
+step is skipped silently. Tests written from the spec before the code exists check what the
+user asked for; tests written after it tend to check what the code happens to do.
+
+1. Use base prompt `qa_acceptance`. Dispatch the QA-phase agent with `description`
+   `Phase {N}/{total}: qa [pass:acceptance]`, `{N}` being the development group's number.
+   It resolves `model:`.
+2. It writes failing acceptance tests from the BA criteria and the approved plan(s), runs them,
+   and writes `docs/plans/{task_slug}/03-qa-acceptance.md`. Set
+   `phase_status["qa/acceptance"] = "completed"` (or `"failed"` when it returns `STATUS: blocked`).
+3. A `blocked` result is printed to the user and does not stop the run: implementation
+   proceeds without acceptance tests, and the QA phase writes them afterwards as before.
+
 **Pass 2 — Implementation:**
 
-1. Use base prompt `development_implement` (instead of `development`).
+1. Use base prompt `development_implement` (instead of `development`). When
+   `03-qa-acceptance.md` exists, the prompt carries its `ACCEPTANCE TESTS` block (below).
 2. Resolve the model via `model:` per 3b-3. Set `description` to `Phase {N}/{total}: {phase_name}{aspect_marker} [pass:implement]`.
 3. Spawn the agent. It reads the approved plan and implements the code.
 4. Agent writes the implementation report to `docs/plans/{task_slug}/02-development{-aspect_suffix}.md`.
@@ -709,7 +727,7 @@ model rewrite, the deny message, and the telemetry attribution (the row is then 
 as a *nested* dispatch, not a phase). `{aspect_marker}` is ` — {aspect}` on aspect-aware
 dispatches and empty otherwise. `{pass_marker}` is empty for every phase except
 development, where it is ` [pass:plan]` or ` [pass:implement]` per 3b-special (` [pass:fix]`
-and ` [pass:verify]` are reserved for the security fix / QA verify sub-passes). Drop the
+and ` [pass:verify]` are reserved for the security fix / QA verify sub-passes, ` [pass:acceptance]` for the QA acceptance pass). Drop the
 marker on a planning pass and the hook rewrites the model back to `model:`, silently
 undoing the tier split.
 
@@ -981,7 +999,7 @@ Read existing project docs and code as needed (Read, Glob, Grep tools).
 
 Write the FULL detailed deliverable to: docs/plans/{task_slug}/01-business-analysis.md
 
-RETURN ONLY a COMPACT summary (≤2K tokens):
+Return only a compact summary (≤2K tokens):
 - 3-5 sentence scope description
 - Consolidated requirements with their label and source (one line each)
 - Codebase impact: files affected, conflicts, gaps
@@ -1048,7 +1066,7 @@ Follow project conventions found in CLAUDE.md and the active stack profile.
 
 Write the plan to: docs/plans/{task_slug}/02-development-plan.md
 
-RETURN ONLY a COMPACT summary (≤2K tokens):
+Return only a compact summary (≤2K tokens):
 - PROPOSALS: one line each, in order: `{n}. {statement} ({n}a: {≤5 words} · {n}b: {≤5 words})`;
   decided ones as `{n}. ✓ {statement}` without alternatives
 - Planned files to create/modify (list)
@@ -1074,16 +1092,51 @@ Invoke them proactively — don't just "consider" them.
 
 Follow project conventions found in CLAUDE.md and the active stack profile.
 
+{IF docs/plans/{task_slug}/03-qa-acceptance.md exists:}
+ACCEPTANCE TESTS: docs/plans/{task_slug}/03-qa-acceptance.md lists failing tests written from
+the spec before this pass. You are done when they pass. Do not edit or delete them: a test you
+believe is wrong about the spec is reported under deviations, not changed, because a test
+rewritten to fit the code no longer checks the spec.
+{END IF}
+
 Write a detailed implementation summary to: docs/plans/{task_slug}/02-development.md
 This file should include: list of files changed, key design decisions,
-deviations from the approved plan (if any), and any blockers encountered.
+deviations from the approved plan (if any), acceptance test results (if any), and any
+blockers encountered.
 
-RETURN ONLY a COMPACT summary (≤3K tokens):
+Return only a compact summary (≤3K tokens):
 - Files created (list)
 - Files modified (list)
 - 3-5 key decisions
 - Deviations from plan: [list or "none"]
 - Any blockers or open questions for the next phase
+```
+
+### qa_acceptance
+
+```
+Write acceptance tests for the feature BEFORE it is implemented.
+
+Read the acceptance criteria in docs/plans/{task_slug}/01-business-analysis.md and the
+approved plan(s) docs/plans/{task_slug}/02-development-plan*.md for names, routes and files.
+Read the existing tests to match their framework, style and location.
+
+Write one test per acceptance criterion, from the user's side: a request, a command, a page
+or a public function, the level the project's feature or integration tests already use. Assert
+the observable outcome, not internal calls. Write no implementation code and change no
+existing test.
+
+Run only the new tests. They are expected to fail because the feature does not exist yet; a
+test that already passes tests nothing, so fix or drop it. A test that cannot run at all (a
+syntax error, a missing fixture the plan does not create) is yours to fix, within 3 attempts.
+
+Write docs/plans/{task_slug}/03-qa-acceptance.md: each test file, the criterion each test
+covers, and the command that runs them.
+
+Return only a compact summary (≤1K tokens):
+- ACCEPTANCE_TESTS: [file — criterion, one per line]
+- RUN_COMMAND: [the command that runs only these tests]
+- STATUS: red | blocked   (red = written, run and failing as expected; blocked = could not write runnable tests, with the reason)
 ```
 
 ### qa
@@ -1095,13 +1148,17 @@ Read the actual changed files via the file system; do not rely on getting the di
 
 Aim for ≥80% coverage on new/modified code.
 
-🛑 HARD LIMIT: You have a maximum of 3 ATTEMPTS to fix failing tests.
-After attempt #3, STOP and report unresolved failures. Do not iterate further.
-This is non-negotiable — runaway iterations are the #1 cost incident.
+{IF docs/plans/{task_slug}/03-qa-acceptance.md exists:}
+The acceptance tests listed there were written before the code. Keep them as they are, run
+them, and add coverage around them; do not rewrite one to match the implementation.
+{END IF}
+
+You have at most 3 attempts to fix failing tests. After the third, stop and report the
+unresolved failures: a runaway fix loop is this pipeline's most expensive failure.
 
 Write detailed test report to: docs/plans/{task_slug}/03-qa.md
 
-RETURN ONLY a COMPACT summary (≤2K tokens):
+Return only a compact summary (≤2K tokens):
 - Tests added (count)
 - Tests passing / failing / skipped
 - Coverage % (estimated if exact figure unavailable)
@@ -1135,7 +1192,7 @@ development-phase architect applies them.
 
 Write detailed security report to: docs/plans/{task_slug}/04-security.md
 
-RETURN ONLY a COMPACT summary (≤2K tokens):
+Return only a compact summary (≤2K tokens):
 - Issues found (severity breakdown: Critical / High / Medium / Low)
 - Must-fix list (file:line per Critical/High finding)
 - Outstanding recommendations

@@ -128,7 +128,7 @@ failure on a payment write is not the same finding as one on a cache warm.
 
 ## Return value (COMPACT summary)
 
-Return ONLY (≤2K tokens):
+Return only (≤2K tokens):
 
 ```
 ISSUES_FOUND: critical=N high=N medium=N low=N

@@ -131,7 +131,7 @@ Do not write `tasks.md` — the development planning pass owns it.
 
 ## Return value (COMPACT summary)
 
-Return ONLY to the orchestrator (≤2K tokens):
+Return only to the orchestrator (≤2K tokens):
 
 ```text
 SCOPE: {3-5 sentences}

@@ -92,7 +92,7 @@ export function UserFilter({ onChange }: { onChange: (q: string) => void }) {
 
 **Boundary discipline:**
 - Push `"use client"` as DEEP as possible. A page can be RSC and import a Client leaf for the interactive part.
-- A Server Component can render Client Components, but a Client Component can ONLY render Server Components passed as `children` or props (not directly imported).
+- A Server Component can render Client Components, but a Client Component can only render Server Components passed as `children` or props (not directly imported).
 - You CANNOT pass functions or class instances from Server to Client (they don't serialize). You CAN pass Server Actions (they have an internal RPC layer) and serializable data.
 
 ### Server Actions

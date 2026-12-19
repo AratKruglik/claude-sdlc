@@ -80,7 +80,7 @@ For {segment} who {problem}, {idea} {benefit}, unlike {best alternative}, which 
 
 ## Return value (COMPACT summary)
 
-Return ONLY these lines, each at column 0 (≤1.5K tokens in all):
+Return only these lines, each at column 0 (≤1.5K tokens in all):
 
 ```text
 VERDICT: build | validate-first | drop

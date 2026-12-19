@@ -102,7 +102,7 @@ Write a detailed report to `docs/plans/{task_slug}/02b-database.md`:
 
 ## Return value (COMPACT summary)
 
-Return ONLY (≤2K tokens):
+Return only (≤2K tokens):
 
 ```
 ENTITIES: [list of finalized mapping files]

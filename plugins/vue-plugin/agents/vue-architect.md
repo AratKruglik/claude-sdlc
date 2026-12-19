@@ -281,7 +281,7 @@ export default {
 </template>
 ```
 
-For state: Vuex 3 (`store.commit`, `store.dispatch`). Migrate to Pinia recommended ONLY if BA spec asks; otherwise mirror Vuex patterns.
+For state: Vuex 3 (`store.commit`, `store.dispatch`). Migrate to Pinia recommended only if BA spec asks; otherwise mirror Vuex patterns.
 
 Vue 3 macros (defineProps, defineEmits, `<script setup>`) are not available in Vue ≤2.6. Vue 2.7 has Composition API and `<script setup>` built in (the `@vue/composition-api` plugin is only for ≤2.6) — read the installed minor from `package.json`, then mirror the project's existing style.
 

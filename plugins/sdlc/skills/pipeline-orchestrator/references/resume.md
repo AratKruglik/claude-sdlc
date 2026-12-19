@@ -46,7 +46,7 @@ not `completed` / `skipped` / `skipped-cost-cap`, and dispatch **only those memb
 |---|---|
 | `pending` | run normally |
 | `planned` (development aspect) | `Glob` the plan file `02-development-plan{-aspect}.md`; if present → go straight to the approval gate (3b-special); if absent (crashed between agent start and file write) → re-run the plan pass |
-| `approved` (development aspect) | run the implementation pass only |
+| `approved` (development aspect) | run the acceptance pass first if its conditions hold (3b-special) and `phase_status` has no `qa/acceptance` key yet, then the implementation pass |
 | `failed` | ask the user: retry / skip / abort, exactly as a fresh failure would |
 | `completed`, `skipped`, `skipped-cost-cap` | do not dispatch |
 
