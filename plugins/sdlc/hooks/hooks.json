@@ -45,9 +45,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 's=\"\"; if [ -n \"${CLAUDE_PLUGIN_ROOT:-}\" ] && [ -f \"${CLAUDE_PLUGIN_ROOT}/hooks/config-protection.sh\" ]; then s=\"${CLAUDE_PLUGIN_ROOT}/hooks/config-protection.sh\"; elif [ -f \"${PWD}/plugins/sdlc/hooks/config-protection.sh\" ]; then s=\"${PWD}/plugins/sdlc/hooks/config-protection.sh\"; fi; if [ -n \"$s\" ]; then exec bash \"$s\" \".claude/settings.json\" \".claude/settings.local.json\" \".claude/sdlc-check.sh\" \".claude/hooks/*\"; fi; exit 0'",
+            "command": "bash -c 's=\"\"; if [ -n \"${CLAUDE_PLUGIN_ROOT:-}\" ] && [ -f \"${CLAUDE_PLUGIN_ROOT}/hooks/config-protection.sh\" ]; then s=\"${CLAUDE_PLUGIN_ROOT}/hooks/config-protection.sh\"; elif [ -f \"${PWD}/plugins/sdlc/hooks/config-protection.sh\" ]; then s=\"${PWD}/plugins/sdlc/hooks/config-protection.sh\"; fi; if [ -n \"$s\" ]; then exec bash \"$s\" \".claude/settings.json\" \".claude/settings.local.json\" \".claude/sdlc-check.sh\" \".claude/sdlc.local.yaml\" \".claude/hooks/*\"; fi; exit 0'",
             "timeout": 10,
-            "description": "Protect the project's Claude Code settings, hooks and .claude/sdlc-check.sh from agent edits during a pipeline run, so a run cannot loosen its own permissions or checks. Run-scoped through config-protection.sh: silent outside a run and in chore runs; a human edit is never blocked."
+            "description": "Protect the project's Claude Code settings, hooks, .claude/sdlc.local.yaml and .claude/sdlc-check.sh from agent edits during a pipeline run, so a run cannot loosen its own permissions or checks. Edit|Write only: a Bash command that rewrites these files is not seen here; /sandbox is the boundary for that. Run-scoped through config-protection.sh: silent outside a run and in chore runs; a human edit is never blocked."
           }
         ]
       }

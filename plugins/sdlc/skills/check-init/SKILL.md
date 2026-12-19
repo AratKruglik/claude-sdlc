@@ -25,7 +25,7 @@ Development checkout fallback: `bash plugins/sdlc/scripts/check-init.sh --repo .
 - The file is managed: one that carries the marker line is regenerated, one without it is left alone with a warning. Delete the marker line to take the file over.
 - No checks for the project (vanilla stack, or `post_pipeline_checks: []`): nothing is written.
 - `--dry-run` prints the script and writes nothing.
-- During a pipeline run the file is protected from agent edits, together with `.claude/settings*.json` and `.claude/hooks/`, so a check cannot be loosened to make a diff pass (a `chore` run stands the guard down).
+- During a pipeline run the file is protected from agent edits, together with `.claude/settings*.json`, `.claude/sdlc.local.yaml` and `.claude/hooks/`, so a check cannot be loosened to make a diff pass (a `chore` run stands the guard down). The guard sees Edit and Write only; `/sandbox` is what stops a shell command from rewriting them.
 
 ## After it runs
 
