@@ -3,6 +3,125 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [3.0.0] — 2026-12-19 — marketplace v3.0.0 / sdlc v3.0.0
+
+Rules move out of prompts and into settings, hooks and checks. Unattended runs get deny rules
+for what cannot be undone, acceptance tests written before the code, a post-pipeline step the
+run cannot skip, and a doctor that audits the safety setup. Prompts across every plugin drop
+their all-caps emphasis. Major because `/sdlc:security-init` now changes what your own sessions
+may run, and the development phase gains a pass.
+
+| Plugin | From | To |
+|---|---|---|
+| `sdlc` | 2.12.1 | **3.0.0** |
+| `angular-plugin` | 2.1.1 | 2.1.2 |
+| `apple-plugin` | 2.4.0 | 2.4.1 |
+| `aspnet-core-plugin` | 2.2.0 | 2.2.1 |
+| `csharp-foundation` | 2.1.1 | 2.1.2 |
+| `dart-foundation` | 2.3.0 | 2.3.1 |
+| `dart-plugin` | 2.3.0 | 2.3.1 |
+| `django-plugin` | 2.2.0 | 2.2.1 |
+| `fastapi-plugin` | 2.2.0 | 2.2.1 |
+| `flask-plugin` | 2.2.0 | 2.2.1 |
+| `flutter-plugin` | 2.3.0 | 2.3.1 |
+| `go-foundation` | 2.6.0 | 2.6.1 |
+| `inertia-react-plugin` | 2.1.2 | 2.1.3 |
+| `inertia-vue-plugin` | 2.1.2 | 2.1.3 |
+| `java-foundation` | 2.1.1 | 2.1.2 |
+| `java-plugin` | 2.2.0 | 2.2.1 |
+| `js-foundation` | 2.1.1 | 2.1.2 |
+| `kotlin-plugin` | 2.3.0 | 2.3.1 |
+| `laravel-go-plugin` | 2.6.0 | 2.6.1 |
+| `laravel-plugin` | 2.1.2 | 2.1.3 |
+| `laravel-rust-plugin` | 2.6.0 | 2.6.1 |
+| `nestjs-plugin` | 2.1.1 | 2.1.2 |
+| `nextjs-plugin` | 2.1.1 | 2.1.2 |
+| `nodejs-plugin` | 2.2.0 | 2.2.1 |
+| `php-foundation` | 2.1.2 | 2.1.3 |
+| `python-foundation` | 2.1.1 | 2.1.2 |
+| `python-plugin` | 2.1.1 | 2.1.2 |
+| `react-native-plugin` | 2.1.1 | 2.1.2 |
+| `react-plugin` | 2.1.1 | 2.1.2 |
+| `rust-foundation` | 2.6.0 | 2.6.1 |
+| `spring-boot-plugin` | 2.2.0 | 2.2.1 |
+| `swift-foundation` | 2.4.0 | 2.4.1 |
+| `swift-plugin` | 2.4.0 | 2.4.1 |
+| `symfony-plugin` | 2.1.1 | 2.1.2 |
+| `vue-plugin` | 2.1.1 | 2.1.2 |
+
+The other plugins change only in prompt wording (all-caps emphasis rewritten as plain
+sentences), hence a patch each.
+
+### Added
+
+- **`sdlc`: deny rules for irreversible actions.** `/sdlc:security-init` adds to
+  `.claude/settings.json` `permissions.deny`: reading `.env`, `.env.local`, `.env.*.local`,
+  `.env.production`, `.env.development`, `.env.staging` (not `.env.example`); `git * --hard*`,
+  `git checkout -- *`, `git checkout * -- *`, `git checkout .`, `git stash drop`, `git clean`,
+  `git restore`; `git push` with `--force`, `-f` or a `+refspec`; `gh pr merge` and
+  `gh api *merge*`. Existing rules are kept and never reordered; a pattern placed in
+  `permissions.ask` or `permissions.allow` is an opt-out and is not added. Invalid JSON is left
+  alone with a warning. The list lives in `references/deny-rules.json`.
+- **`sdlc`: acceptance tests before code.** After the first approved plan, `qa-engineer` runs a
+  `[pass:acceptance]` dispatch: one failing test per BA acceptance criterion, written from the
+  user's side, reported in `03-qa-acceptance.md`. The implementation pass is done when they
+  pass and may not edit them; the QA phase keeps them and adds coverage. Skipped when no BA
+  phase ran or the workflow has no `qa`. Covered by the handoff guard, telemetry
+  (`qa/acceptance`) and resume.
+- **`sdlc`: `/sdlc:check-init`.** Writes `.claude/sdlc-check.sh`, which runs every
+  post-pipeline check of the active stacks (or the `sdlc.local.yaml` override), runs all of
+  them even after a failure, lists the failures and exits 1. One script for pre-push, a
+  required CI job and cloud sessions. Managed-file marker; a hand-written file is left alone.
+- **`sdlc`: `post-check-guard.sh` (Stop).** When every phase step is done and
+  `05-post-checks.md` is missing, it exits 2 so the orchestrator runs Step 4 before it may stop.
+  Never at the branch or plan gates; once per stop.
+- **`sdlc`: `/sdlc:doctor` Safety section.** Missing deny rules, allow rules that would let a
+  force-push, hard reset or merge skip the auto-mode classifier (`Bash(git push *)`,
+  `Bash(gh pr merge:*)`, …) in project, local and user settings, sandbox status, and whether
+  the check script exists. JSON: `safety`.
+- **`sdlc`: review templates.** `templates/REVIEW.md` (what counts as Important, evidence,
+  known bug patterns, skips, a five-nit cap, a two-round limit) and `templates/CODEOWNERS`.
+  The security-analyst applies a project-root `REVIEW.md` when present.
+
+### Changed
+
+- **All plugins: prompts without all-caps emphasis.** `MUST`, `NEVER`, `ALWAYS`, `NOT`,
+  `Do NOT`, `ONLY`, `🚨`/`🛑` markers become plain sentences; the print-verbatim blocks, the
+  stable-prefix rule and the QA attempt cap now say why they hold. SQL keywords, OpenSpec
+  `SHALL/MUST`, the `MUST_FIX:` label and license text are untouched.
+- **`sdlc`: run-scoped protection covers the run's own rules.** `config-protection.sh` now also
+  denies agent edits to `.claude/settings*.json`, `.claude/hooks/`, `.claude/sdlc.local.yaml`
+  and `.claude/sdlc-check.sh` during a run (not in `chore` runs; never outside a run).
+- **`sdlc`: the PR description** records the accepted plan proposals, acceptance-test results,
+  risk, a revert plan and that a human merges.
+- **`sdlc`: Step 4** writes `05-post-checks.md` also when the check list is empty, and
+  `run-plan.sh` applies the `sdlc.local.yaml` `post_pipeline_checks` override itself.
+- **Marketplace: external plugins are pinned.** `superpowers` is pinned to `522986d`,
+  `frontend-design` to `fa4eb54` (the commit `security-guidance` already used).
+
+### Removed
+
+- The empty `plugins/sdlc/hooks/_runner-lib.sh.new`.
+
+### Upgrade notes
+
+- **Re-run `/sdlc:security-init` in each project, and read what it adds first**
+  (`/sdlc:security-init --dry-run`). Afterwards, your own sessions in that project, not just
+  pipeline runs, can no longer read `.env`, discard uncommitted work, force-push or merge a PR
+  through Claude. To keep one of them, move its exact pattern to `permissions.ask`; a re-run
+  then skips it. A rule simply deleted from `deny` comes back on the next re-run.
+- **The development phase has one more dispatch** when a BA phase ran: the acceptance pass
+  (Sonnet). Expect slightly higher cost per feature run, and a QA-written test file before the
+  implementation starts. Workflows without `qa` and runs that skip BA are unchanged.
+- **A run now ends only after the post-pipeline step wrote `05-post-checks.md`.** Fork or
+  project-local copies of the orchestrator that skip Step 4 will be sent back to it once.
+- **Agent edits to `.claude/settings*.json`, `.claude/hooks/`, `.claude/sdlc.local.yaml` and
+  `.claude/sdlc-check.sh` are denied during a run.** Change them yourself, or run the task as
+  `chore`.
+- Run `/sdlc:doctor` and act on its Safety section; run `/sdlc:check-init` and make
+  `bash .claude/sdlc-check.sh` a required CI job.
+- External plugins no longer track upstream HEAD; a pin moves in a reviewed marketplace release.
+
 ## [2.12.1] — 2026-12-16 — marketplace v2.12.1 / sdlc v2.12.1
 
 The band composer spans the row. Only `sdlc` changes.

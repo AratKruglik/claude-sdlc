@@ -5,7 +5,8 @@
 <p align="center">
   <b>A feature request in, a reviewed pull request out.</b><br>
   One orchestrator runs BA → Dev → QA ∥ Security → Docs on Claude Code,<br>
-  with an approval gate before any code is written and the right model for each phase.
+  with an approval gate before any code is written, acceptance tests before the code,<br>
+  deny rules for what cannot be undone, and the right model for each phase.
 </p>
 
 <p align="center">
@@ -21,6 +22,7 @@
   <a href="#quickstart"><b>Quickstart</b></a> ·
   <a href="#how-it-works-stack-provider-pattern"><b>How it works</b></a> ·
   <a href="#pipeline-phases"><b>Pipeline</b></a> ·
+  <a href="#safety-setup-for-unattended-runs">Safety</a> ·
   <a href="#available-plugins">Plugins</a> ·
   <a href="#cost-optimization-model--effort">Costs</a> ·
   <a href="CHANGELOG.md">Changelog</a>
@@ -28,7 +30,7 @@
 
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v2.12.1** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+**v3.0.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
 
 **Git-flow aware:** the pipeline detects your branching model *and your existing naming convention*, classifies the task type, proposes a branch, and targets the PR at the right base — see [Git Flow Awareness](#git-flow-awareness). Cost-optimized: model tiering + `effort` per-subagent, **two-tier development phase** (Opus plans, Sonnet implements), enforced workflow cost caps, file-scoped format hooks, shared architect conventions, per-aspect QA fan-out on full-stack runs. See [MODEL-ROUTING.md](MODEL-ROUTING.md) for the routing audit behind the cost model, and [CHANGELOG.md](CHANGELOG.md) for the full upgrade notes.
 
@@ -200,7 +202,9 @@ Before Phase 1, the orchestrator detects the stack profile and the [git branchin
 Phase 1: BA → business-analyst (opus/high)
           ↓ output: docs/plans/{slug}/01-business-analysis.md
 Phase 2: Dev → [stack agent] (opus plan → approval gate → sonnet implement)
-          ↓ output: docs/plans/{slug}/02-development-plan.md, 02-development.md
+          ↓ between the gate and the code:
+            qa [pass:acceptance] → failing tests, one per BA acceptance criterion
+          ↓ output: docs/plans/{slug}/02-development-plan.md, 03-qa-acceptance.md, 02-development.md
 Phase 3: QA ∥ Security → qa-engineer (sonnet/medium, max 3 attempts)
                        ∥ security-analyst (opus/xhigh, report-only)
           ↓ output: docs/plans/{slug}/03-qa.md, 04-security.md
@@ -208,8 +212,15 @@ Phase 3: QA ∥ Security → qa-engineer (sonnet/medium, max 3 attempts)
             security [pass:fix]  → the development architect applies the fixes
             qa [pass:verify]     → the existing suite is re-run
 Phase 4: Docs → document-writer (haiku/low)
-          ↓ output: PR on GitHub
+          ↓ output: PR on GitHub (decisions, risk, revert plan; a human merges)
+Then:    post-pipeline checks → 05-post-checks.md (a Stop hook will not let the run end without it)
 ```
+
+**Tests come before the code.** After you approve the plan, `qa-engineer` writes one failing
+test per acceptance criterion, from the user's side, before the architect writes anything. The
+implementation pass is done when they pass and may not edit them; the QA phase keeps them and
+adds coverage around them. Tests written after the code tend to check what the code does
+rather than what was asked. The pass is skipped when no BA phase ran.
 
 **The approval gate takes short answers.** The plan reaches you as numbered proposals —
 statements of what will be done, the ones that would change the plan most first — with the
@@ -349,10 +360,11 @@ Two commands run part of the pipeline on their own, with no branch, no pipeline 
 | `/sdlc:plan "feature"` | Specification and implementation plan only: BA spec plus the stack architect's plan with numbered proposals, in `docs/plans/{slug}/`. No code, branch or PR. Typed only — see [Plan or audit only](#plan-or-audit-only) |
 | `/sdlc:audit [path ...]` | Security review only: OWASP Top 10 report on the branch diff against its base, or on the given paths, in `docs/plans/audit-…/04-security.md`. Report-only. Typed only |
 | `/sdlc:list-stacks` | Show detected stack profiles and their priorities |
-| `/sdlc:doctor` | Preflight check: dependencies, stack detection, git branching model, cost baseline |
+| `/sdlc:doctor` | Preflight check: dependencies, stack detection, git branching model, cost baseline, and safety: missing deny rules, allow rules that let risky commands skip the classifier, sandbox, check script |
 | `/sdlc:status` | Active run at a glance: task, branch, one line per phase, cost so far. Works without the band mod |
 | `/sdlc:band on\|min\|off\|panel on\|panel off` | Show, collapse or hide the SDLC band above the prompt, or turn its run panel on or off. Typed only — Claude does not start it on its own |
-| `/sdlc:security-init` | Materialize security-patterns.yaml for the security-guidance plugin. Typed only — Claude does not start it on its own |
+| `/sdlc:security-init` | Materialize security-patterns.yaml for the security-guidance plugin, and add the [deny rules](#safety-setup-for-unattended-runs) for irreversible actions to `.claude/settings.json`. Typed only — Claude does not start it on its own |
+| `/sdlc:check-init` | Write `.claude/sdlc-check.sh`: every post-pipeline check of the active stacks in one script that exits non-zero on any failure, for pre-push, CI and cloud sessions. Typed only |
 
 ### `/sdlc:start` flags
 
@@ -666,7 +678,7 @@ stale.
 
 ## Run-Scoped Guards
 
-Four hooks are **inert outside a pipeline run** and active only while a fresh
+Five hooks are **inert outside a pipeline run** and active only while a fresh
 `.claude/.sdlc-run-active.json` exists. That condition is the whole design: these guards exist
 to constrain agents working unattended, and a tool that second-guessed a human's own commit or
 config edit would be a bug.
@@ -674,7 +686,8 @@ config edit would be a bug.
 | Hook | Event | What it does |
 |---|---|---|
 | `pre-commit-guard.sh` | `PreToolUse` / `Bash` | Denies `git commit --no-verify` and staged secrets (API keys, AWS key ids, private key blocks, hardcoded credential literals), naming `file:line`. Warns — never denies — on `console.log` / `dd(` / `var_dump(` / `debugger` outside test paths. |
-| `config-protection.sh` | `PreToolUse` / `Edit\|Write` | Denies edits to the stack's tooling config (`pint.json`, `phpstan.neon*`, `eslint.config.*`, `ruff.toml`, `.editorconfig`, `checkstyle.xml`, …) — unless the run's `task_type` is `chore`, which is how tooling config is deliberately changed. |
+| `config-protection.sh` | `PreToolUse` / `Edit\|Write` | Denies edits to the stack's tooling config (`pint.json`, `phpstan.neon*`, `eslint.config.*`, `ruff.toml`, `.editorconfig`, `checkstyle.xml`, …) and to the run's own rules (`.claude/settings*.json`, `.claude/hooks/`, `.claude/sdlc.local.yaml`, `.claude/sdlc-check.sh`) — unless the run's `task_type` is `chore`, which is how tooling config is deliberately changed. Sees `Edit`/`Write` only; a shell command is the sandbox's job. |
+| `post-check-guard.sh` | `Stop` | When every phase step is done and `05-post-checks.md` is missing, exits 2 so the orchestrator runs the post-pipeline checks before it may stop. Never fires at the branch or plan gates (a phase is still pending there), and blocks once per stop (`stop_hook_active`). |
 | `post-implement-check.sh` | `SubagentStop` | Runs the stack's typecheck or linter **once** after an architect finishes, over the diff against the base branch, and relays failures to the orchestrator as a retry hint (≤40 lines). Resolves the tool through `run-tool.sh` (below): locally when installed, inside the project's Docker Compose service otherwise, silent when neither has it. |
 | `phase-output-guard.sh` | `SubagentStop`, `PreToolUse(SubagentHandback)` | Checks that a finished phase agent wrote its `docs/plans/{slug}/0X-*.md` deliverable and the required compact-summary lines (QA counts, security severities and entry points, PR URL, …), applies the security fact-forcing rule and the 3000-token handoff budget. On a miss it returns `decision: block`, so the agent finishes in place instead of being re-dispatched cold. An agent that hands its report back through `SubagentHandback` (v2.1.271+) is checked on that report, and a non-compliant hand-back is denied. Blocks at most once per agent (`stop_hook_active` or a logged `guard_block`). |
 
@@ -690,6 +703,28 @@ implement-pass validation, not in a loop between a hook and an agent.
 
 A removed secret is the fix, not the defect: the commit guard scans **added** lines only, so
 moving a key to an environment variable is never blocked.
+
+## Safety Setup for Unattended Runs
+
+A rule in a prompt is advice; a rule in settings, a hook or CI holds. For each thing that
+cannot be taken back if an agent gets it wrong once, the marketplace gives you the setting:
+
+- **Deny rules** — `/sdlc:security-init` adds to `.claude/settings.json` `permissions.deny`:
+  reading `.env` files (not `.env.example`), discarding uncommitted work (`git reset --hard`,
+  `git checkout -- …`, `git clean`, `git restore`, `git stash drop`), force-pushing, and merging
+  a PR (`gh pr merge`). Deny rules are checked before the auto-mode classifier, so a broad allow
+  rule cannot let these through. Existing rules are kept; to opt out of one, put its exact
+  pattern in `permissions.ask`. The list is `plugins/sdlc/references/deny-rules.json`.
+- **One check script** — `/sdlc:check-init` writes `.claude/sdlc-check.sh` from the same
+  commands the pipeline's post-pipeline step runs. Make it a required CI job on every PR.
+- **Review rules** — `plugins/sdlc/templates/REVIEW.md` (what counts as Important, evidence,
+  skips, a five-nit cap; the security-analyst applies it from the project root) and
+  `templates/CODEOWNERS` (owners for `.github/`, `.claude/`, acceptance tests, manifests).
+- **Audit** — `/sdlc:doctor` lists missing deny rules, allow rules such as `Bash(git push *)`
+  that would let `--force` skip the classifier, whether `/sandbox` is on, and the check script.
+
+Deny rules match command text only and the Edit/Write guards see only those tools; for file
+and network limits enforced by the OS, turn on `/sandbox`.
 
 ---
 
@@ -710,7 +745,7 @@ the hooks are the default.
 | end of run | `scripts/finalize-telemetry.sh` | Assembling `_telemetry.json` and its aggregates by hand; it also prints the final summary block. |
 | documentation phase | `scripts/pr-prepare.sh` | Six git commands plus commit and push, now one read-only call and one write call. |
 | every agent prompt | `project_shape:` in the per-call trailer (from `detect-stack.sh`) | Each architect, QA and the developer re-detecting the package manager, test runner and test/lint/typecheck commands on every pass. |
-| `/sdlc:doctor`, `/sdlc:list-stacks`, `/sdlc:security-init`, `/sdlc:batch`, `/sdlc:status` | `scripts/doctor.sh`, `list-stacks.sh`, `security-init.sh`, `batch-plan.sh`, `run-status.sh` | The whole command body; the model renders or relays the output. |
+| `/sdlc:doctor`, `/sdlc:list-stacks`, `/sdlc:security-init`, `/sdlc:check-init`, `/sdlc:batch`, `/sdlc:status` | `scripts/doctor.sh`, `list-stacks.sh`, `security-init.sh`, `check-init.sh`, `batch-plan.sh`, `run-status.sh` | The whole command body; the model renders or relays the output. |
 
 ### Stack hooks resolve the toolchain: local first, Docker second, skip otherwise
 

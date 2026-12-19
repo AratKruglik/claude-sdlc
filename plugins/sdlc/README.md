@@ -7,7 +7,7 @@ register themselves against it via `stack.md` profiles and never modify it.
 - **5 pipeline agents**, cost-tiered (Opus on critical reasoning, Sonnet on execution, Haiku on
   structured output), plus **`product-researcher`** for `/sdlc:discover`.
 - **`/sdlc:start`**, **`/sdlc:plan`**, **`/sdlc:audit`**, **`/sdlc:discover`**, **`/sdlc:doctor`**, **`/sdlc:status`**, **`/sdlc:band`**, **`/sdlc:batch`**, **`/sdlc:list-stacks`**,
-  **`/sdlc:security-init`** — the command surface.
+  **`/sdlc:security-init`**, **`/sdlc:check-init`** — the command surface.
 - **vanilla `stack.md`** — the `priority: 0` fallback profile that matches when no framework
   profile does.
 
@@ -19,13 +19,14 @@ sdlc/
 ├── security-patterns.yaml                    # 6 core_ stack-agnostic rules
 ├── skills/
 │   ├── start/ plan/ audit/ discover/ doctor/ batch/   # slash commands: /sdlc:<dir>, one SKILL.md each
-│   │   status/ band/ list-stacks/ security-init/
+│   │   status/ band/ list-stacks/ security-init/ check-init/
 │   ├── pipeline-orchestrator/SKILL.md        # the orchestrator (core: fast path, dispatch, gates)
 │   │   └── references/                       # read on demand: fallback-steps, resume, parallel-aspects, telemetry
 │   ├── architect-conventions/SKILL.md        # shared architect contract
 │   └── batch-pipeline/SKILL.md               # parallel worktree runs
 ├── workflows/                                # default, bugfix, hotfix, refactor, docs-only
-├── references/                               # pricing.json, task-type-patterns.json, GIT-FLOW.md
+├── references/                               # pricing.json, task-type-patterns.json, deny-rules.json, GIT-FLOW.md
+├── templates/                                # cost-baseline.md, REVIEW.md, CODEOWNERS
 ├── scripts/                                  # detect-stack.sh, usage-report.sh, detect-git-flow.sh
 ├── band/                                     # the band mod (TypeScript; needs Claude Code 2.1.290+)
 ├── evals/                                    # 5 behavioural eval cases
@@ -47,7 +48,8 @@ sdlc/
 | `dispatch-log.sh` | `PreToolUse` / `Agent`, `SubagentStart` | records each dispatch and its assigned `agent_id` |
 | `subagent-usage.sh` | `SubagentStop` | meters the finished subagent's transcript and prices it |
 | `pre-commit-guard.sh` | `PreToolUse` / `Bash` | denies `--no-verify` and staged secrets during a run |
-| `config-protection.sh` | `PreToolUse` / `Edit\|Write` | shared by stack plugins; denies mid-run tooling-config edits |
+| `config-protection.sh` | `PreToolUse` / `Edit\|Write` | shared by stack plugins; denies mid-run tooling-config edits, and (from sdlc itself) edits to `.claude/settings*.json`, `.claude/hooks/`, `.claude/sdlc.local.yaml`, `.claude/sdlc-check.sh` |
+| `post-check-guard.sh` | `Stop` | sends the orchestrator back to the post-pipeline checks once when every phase is done and `05-post-checks.md` is missing |
 | `post-implement-check.sh` | `SubagentStop` | shared by stack plugins; runs their typecheck once per architect |
 | `session-start-stack-cache.sh` | `SessionStart` | precomputes stack detection into `${CLAUDE_PLUGIN_DATA}/stack-cache/` |
 
