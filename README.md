@@ -31,7 +31,7 @@
 
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
-**v3.0.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+**v3.0.1** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
 
 **Safe to leave running (new in 3.0):** irreversible commands are denied in settings, not discouraged in a prompt; QA writes failing acceptance tests from the spec before the architect writes code; a Stop hook will not let a run end before its post-pipeline checks; the PR records decisions, risk and a revert plan, and a human merges it. `/sdlc:doctor` audits the setup — see [Safety Setup for Unattended Runs](#safety-setup-for-unattended-runs).
 
