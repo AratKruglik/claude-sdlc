@@ -3,6 +3,53 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [3.0.1] — 2026-12-19 — marketplace v3.0.1 / sdlc v3.0.1
+
+Version alignment only: every plugin in the marketplace now carries the marketplace version.
+No behaviour changes.
+
+| Plugin | From | To |
+|---|---|---|
+| `angular-plugin` | 2.1.2 | **3.0.1** |
+| `apple-plugin` | 2.4.1 | **3.0.1** |
+| `aspnet-core-plugin` | 2.2.1 | **3.0.1** |
+| `csharp-foundation` | 2.1.2 | **3.0.1** |
+| `dart-foundation` | 2.3.1 | **3.0.1** |
+| `dart-plugin` | 2.3.1 | **3.0.1** |
+| `django-plugin` | 2.2.1 | **3.0.1** |
+| `fastapi-plugin` | 2.2.1 | **3.0.1** |
+| `flask-plugin` | 2.2.1 | **3.0.1** |
+| `flutter-plugin` | 2.3.1 | **3.0.1** |
+| `go-foundation` | 2.6.1 | **3.0.1** |
+| `inertia-react-plugin` | 2.1.3 | **3.0.1** |
+| `inertia-vue-plugin` | 2.1.3 | **3.0.1** |
+| `java-foundation` | 2.1.2 | **3.0.1** |
+| `java-plugin` | 2.2.1 | **3.0.1** |
+| `js-foundation` | 2.1.2 | **3.0.1** |
+| `kotlin-plugin` | 2.3.1 | **3.0.1** |
+| `laravel-go-plugin` | 2.6.1 | **3.0.1** |
+| `laravel-plugin` | 2.1.3 | **3.0.1** |
+| `laravel-rust-plugin` | 2.6.1 | **3.0.1** |
+| `nestjs-plugin` | 2.1.2 | **3.0.1** |
+| `nextjs-plugin` | 2.1.2 | **3.0.1** |
+| `nodejs-plugin` | 2.2.1 | **3.0.1** |
+| `php-foundation` | 2.1.3 | **3.0.1** |
+| `python-foundation` | 2.1.2 | **3.0.1** |
+| `python-plugin` | 2.1.2 | **3.0.1** |
+| `react-native-plugin` | 2.1.2 | **3.0.1** |
+| `react-plugin` | 2.1.2 | **3.0.1** |
+| `rust-foundation` | 2.6.1 | **3.0.1** |
+| `sdlc` | 3.0.0 | **3.0.1** |
+| `spring-boot-plugin` | 2.2.1 | **3.0.1** |
+| `swift-foundation` | 2.4.1 | **3.0.1** |
+| `swift-plugin` | 2.4.1 | **3.0.1** |
+| `symfony-plugin` | 2.1.2 | **3.0.1** |
+| `vue-plugin` | 2.1.2 | **3.0.1** |
+
+### Upgrade notes
+
+- Nothing to do beyond updating the plugins; from now on all plugins share one version.
+
 ## [3.0.0] — 2026-12-19 — marketplace v3.0.0 / sdlc v3.0.0
 
 Rules move out of prompts and into settings, hooks and checks. Unattended runs get deny rules
