@@ -240,12 +240,18 @@ DENY_RULES='[
   "Read(.env.local)",
   "Read(.env.*.local)",
   "Read(.env.production)",
+  "Read(.env.development)",
+  "Read(.env.staging)",
   "Bash(git * --hard*)",
   "Bash(git checkout -- *)",
+  "Bash(git checkout * -- *)",
+  "Bash(git checkout .)",
   "Bash(git stash drop *)",
   "Bash(git clean *)",
   "Bash(git restore *)",
   "Bash(git push *--force*)",
+  "Bash(git push * -f*)",
+  "Bash(git push * +*)",
   "Bash(gh pr merge *)",
   "Bash(gh api *merge*)"
 ]'

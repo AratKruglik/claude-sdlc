@@ -60,7 +60,7 @@ The target file uses a **managed block** delimited by:
 
 **If the file exists and contains the managed block:** replace only the content between the markers. Preserve everything outside the markers (user's custom rules above or below).
 
-**If the file exists WITHOUT the managed block markers:** do NOT modify the file. Print a warning:
+**If the file exists WITHOUT the managed block markers:** do not modify the file. Print a warning:
 
 ```
 ⚠️ .claude/security-patterns.yaml exists without sdlc-marketplace markers.
@@ -121,14 +121,14 @@ If a stack's `stack.md` has no `security` injection block, skip that stack silen
 
 Add the missing rules below to `permissions.deny` in the project's committed `.claude/settings.json` (created if absent). Deny rules are checked before the auto-mode classifier, so they hold even when an allow rule or a misjudged command would let the call through. Each one blocks an action a revert cannot take back:
 
-- reading secrets: `Read(.env)`, `Read(.env.local)`, `Read(.env.*.local)`, `Read(.env.production)` (`.env.example` stays readable so agents can learn the config keys);
-- discarding uncommitted work: `Bash(git * --hard*)`, `Bash(git checkout -- *)`, `Bash(git stash drop *)`, `Bash(git clean *)`, `Bash(git restore *)`;
-- rewriting shared history: `Bash(git push *--force*)`;
+- reading secrets: `Read(.env)`, `Read(.env.local)`, `Read(.env.*.local)`, `Read(.env.production)`, `Read(.env.development)`, `Read(.env.staging)` (`.env.example` stays readable so agents can learn the config keys);
+- discarding uncommitted work: `Bash(git * --hard*)`, `Bash(git checkout -- *)`, `Bash(git checkout * -- *)`, `Bash(git checkout .)`, `Bash(git stash drop *)`, `Bash(git clean *)`, `Bash(git restore *)`;
+- rewriting shared history: `Bash(git push *--force*)`, `Bash(git push * -f*)`, `Bash(git push * +*)`;
 - merging, which stays with a human: `Bash(gh pr merge *)`, `Bash(gh api *merge*)`.
 
 Rules the project already has are kept in place and never reordered; only missing ones are appended, so a re-run is a no-op. A `settings.json` that is not valid JSON is left alone with a warning. A rule deleted from the file comes back on the next re-run: these deny rules are the floor this command keeps.
 
-Bash rules match command text only (`git checkout -- .` is blocked, `git checkout .` is not) and Read rules do not cover `cat .env` through a script; for OS-level enforcement enable `/sandbox`.
+Bash rules match command text only (`git checkout .` is blocked, `git checkout HEAD .` is not) and Read rules do not cover `cat .env` through a script; for OS-level enforcement enable `/sandbox`.
 
 ### 5. Check security-guidance plugin presence
 
