@@ -104,6 +104,26 @@ assert_contains "case6 core only" "sources: sdlc)" "$OUT"
 assert_eq "case6 core rule count" "$(grep -c 'rule_name:' "$REAL_PLUGINS_ROOT/sdlc/security-patterns.yaml")" "$(grep -c 'rule_name:' "$REPO/$YAML")"
 assert_contains "case6 zero guidance stacks" "— 0 stacks" "$OUT"
 
+SETTINGS=".claude/settings.json"
+
+# ── Case 7: deny rules are created, merged without loss, idempotent, skipped on bad JSON ──
+assert_eq "case7 fresh settings has every deny rule" "12" "$(jq '.permissions.deny | length' "$TMP_ROOT/fresh/$SETTINGS")"
+assert_contains "case7 merge deny present" "Bash(gh pr merge *)" "$(cat "$TMP_ROOT/fresh/$SETTINGS")"
+assert_eq "case5 dry-run wrote no settings" "no" "$([ -f "$TMP_ROOT/dry/$SETTINGS" ] && echo yes || echo no)"
+REPO="$TMP_ROOT/settings"; mkdir -p "$REPO/.claude"
+printf '{"model":"opus","permissions":{"allow":["Bash(npm test)"],"deny":["Read(./secrets/**)","Bash(git clean *)"]}}\n' > "$REPO/$SETTINGS"
+OUT=$(run_init "$REPO")
+assert_contains "case7 reports only missing rules" "11 deny rules added (updated)" "$OUT"
+assert_eq "case7 user deny rule kept first" "Read(./secrets/**)" "$(jq -r '.permissions.deny[0]' "$REPO/$SETTINGS")"
+assert_eq "case7 no duplicates" "13" "$(jq '.permissions.deny | unique | length' "$REPO/$SETTINGS")"
+assert_eq "case7 other keys kept" "opus|Bash(npm test)" "$(jq -r '.model + "|" + .permissions.allow[0]' "$REPO/$SETTINGS")"
+OUT=$(run_init "$REPO")
+assert_contains "case7 re-run unchanged" "0 deny rules added (unchanged)" "$OUT"
+printf '{ not json\n' > "$REPO/$SETTINGS"
+OUT=$(run_init "$REPO")
+assert_contains "case7 invalid json warned" "is not valid JSON" "$OUT"
+assert_eq "case7 invalid json untouched" "{ not json" "$(cat "$REPO/$SETTINGS")"
+
 echo
 echo "=== ${pass_count} passed, ${fail_count} failed ==="
 [ "$fail_count" -eq 0 ]

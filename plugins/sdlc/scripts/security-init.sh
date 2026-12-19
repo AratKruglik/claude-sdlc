@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Materializes /sdlc:security-init: merges every active plugin's security-patterns.yaml into
 # <repo>/.claude/security-patterns.yaml and every active stack's security-phase prompt
-# injection into <repo>/.claude/claude-security-guidance.md, inside a managed block.
-#
+# injection into <repo>/.claude/claude-security-guidance.md, inside a managed block, and adds
+# the missing irreversible-action deny rules to <repo>/.claude/settings.json permissions.deny.
 # Mirrors skills/security-init/SKILL.md Steps 1–6. The YAML fragments are never parsed as YAML:
 # each `- rule_name:` item is carried as an opaque text block, de-duplicated by rule_name
 # (first occurrence wins, sdlc core merged first), so the output is byte-for-byte what the
@@ -230,18 +230,66 @@ write_managed() {
     echo updated
 }
 
+# ── deny rules ──────────────────────────────────────────────────────────────────────────────
+# Deny rules are checked before the auto-mode classifier, so these hold even when a broad allow
+# rule or a misjudged command would let the call through. Each one blocks something a revert
+# cannot take back: a read secret, discarded uncommitted work, a merge only a human should do.
+# .env.example stays readable on purpose: agents need it to learn the config keys.
+DENY_RULES='[
+  "Read(.env)",
+  "Read(.env.local)",
+  "Read(.env.*.local)",
+  "Read(.env.production)",
+  "Bash(git * --hard*)",
+  "Bash(git checkout -- *)",
+  "Bash(git stash drop *)",
+  "Bash(git clean *)",
+  "Bash(git restore *)",
+  "Bash(git push *--force*)",
+  "Bash(gh pr merge *)",
+  "Bash(gh api *merge*)"
+]'
+
+# Adds the missing DENY_RULES to $1 (a settings.json) and never removes or reorders a rule the
+# project already has. Prints "created N", "updated N", "unchanged 0" or "skipped 0" (invalid JSON).
+merge_deny_rules() {
+    local target="$1" missing count tmp
+    if [ ! -f "$target" ]; then
+        count=$(jq 'length' <<<"$DENY_RULES")
+        [ "$dry_run" = true ] || { mkdir -p "$(dirname "$target")"; jq -n --argjson r "$DENY_RULES" '{permissions: {deny: $r}}' > "$target"; }
+        echo "created ${count}"; return
+    fi
+    if ! missing=$(jq -c --argjson r "$DENY_RULES" '$r - (.permissions.deny // [])' "$target" 2>/dev/null); then
+        echo "skipped 0"; return
+    fi
+    count=$(jq 'length' <<<"$missing")
+    [ "$count" -gt 0 ] || { echo "unchanged 0"; return; }
+    if [ "$dry_run" = false ]; then
+        tmp=$(mktemp "${TMPDIR:-/tmp}/sdlc-sec-settings.XXXXXX")
+        jq --argjson m "$missing" '.permissions.deny = ((.permissions.deny // []) + $m)' "$target" > "$tmp" && mv "$tmp" "$target"
+    fi
+    echo "updated ${count}"
+}
+
 yaml_target="${repo}/.claude/security-patterns.yaml"
 md_target="${repo}/.claude/claude-security-guidance.md"
+settings_target="${repo}/.claude/settings.json"
 
 if [ "$dry_run" = true ]; then
     echo "[DRY RUN] would write ${yaml_target}:"
     printf '%s\n\n' "$yaml_block"
     echo "[DRY RUN] would write ${md_target}:"
     printf '%s\n\n' "$md_block"
+    echo "[DRY RUN] would add to ${settings_target} permissions.deny (rules already there are kept):"
+    jq -r '.[] | "  " + .' <<<"$DENY_RULES"
+    echo
 fi
 
 yaml_status=$(write_managed "$yaml_target" "$YAML_BEGIN" "$YAML_END" "$yaml_block")
 md_status=$(write_managed "$md_target" "$MD_BEGIN" "$MD_END" "$md_block")
+settings_result=$(merge_deny_rules "$settings_target")
+settings_status=${settings_result% *}
+settings_added=${settings_result#* }
 
 warn_skipped() {
     local target="$1"
@@ -252,6 +300,10 @@ warn_skipped() {
 }
 [ "$yaml_status" = skipped ] && warn_skipped "$yaml_target"
 [ "$md_status" = skipped ] && warn_skipped "$md_target"
+if [ "$settings_status" = skipped ]; then
+    echo "⚠️ .claude/settings.json is not valid JSON — deny rules not added. Fix the file and re-run."
+    echo
+fi
 
 sg_present=false
 [ -n "$(find "$plugins_root" -path '*/security-guidance/*/.claude-plugin/plugin.json' -o -path '*/security-guidance/.claude-plugin/plugin.json' 2>/dev/null | head -1)" ] && sg_present=true
@@ -262,6 +314,7 @@ echo
 echo "Files written:"
 printf '  %-36s — %s rules (sources: %s)%s\n' ".claude/security-patterns.yaml" "$total_rules" "$sources_csv" "$([ "$yaml_status" = skipped ] && printf ' [skipped]')"
 printf '  %-36s — %s stacks%s\n' ".claude/claude-security-guidance.md" "${#guidance_sources[@]}" "$([ "$md_status" = skipped ] && printf ' [skipped]')"
+printf '  %-36s — %s deny rules added (%s)\n' ".claude/settings.json" "$settings_added" "$settings_status"
 echo
 echo "Rules by source:"
 for rc in "${rule_counts[@]:-}"; do
