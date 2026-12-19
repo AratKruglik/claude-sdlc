@@ -17,6 +17,7 @@ export type Dispatch = {
   agentType: string
   phase: string | null
   aspect: string | null
+  pass: string | null
   status: string
   costUsd: number | null
   startedAt: string | null
@@ -55,6 +56,14 @@ const LABEL: Record<string, string> = {
   qa: 'QA',
   security: 'Sec',
   documentation: 'Docs',
+  post_checks: 'Checks',
+}
+
+// Passes with their own phase_status key (`qa/acceptance`, `security/fix`, `qa/verify`, as finalize-telemetry.sh keys them), and the phase each row follows.
+const PASS_ANCHOR: Record<string, string> = { acceptance: 'development', fix: '', verify: 'security' }
+const passOf = (key: string): string | null => {
+  const pass = key.split('/')[1]
+  return pass !== undefined && pass in PASS_ANCHOR ? pass : null
 }
 
 type Json = Record<string, unknown>
@@ -71,16 +80,29 @@ const parseJson = (text: string): Json | null => {
   }
 }
 
-const phaseKey = (phase: string | null, aspect: string | null): string | null =>
-  phase === null ? null : aspect === null ? phase : `${phase}/${aspect}`
+const phaseKey = (d: Pick<Dispatch, 'phase' | 'aspect' | 'pass'>): string | null =>
+  d.phase === null ? null : d.pass !== null && d.pass in PASS_ANCHOR ? `${d.phase}/${d.pass}` : d.aspect === null ? d.phase : `${d.phase}/${d.aspect}`
+
+// A pass row goes after the last row of its anchor phase (a fix pass: its own phase), else at the end.
+const withPasses = (keys: string[], passKeys: string[]): string[] =>
+  passKeys
+    .filter((k, i) => !keys.includes(k) && passKeys.indexOf(k) === i)
+    .sort((a, b) => Object.keys(PASS_ANCHOR).indexOf(passOf(a) ?? '') - Object.keys(PASS_ANCHOR).indexOf(passOf(b) ?? ''))
+    .reduce((rows, key) => {
+      const [phase = key] = key.split('/')
+      const anchor = PASS_ANCHOR[passOf(key) ?? ''] || phase
+      const at = rows.map((r) => r.split('/')[0]).lastIndexOf(anchor)
+      return at === -1 ? [...rows, key] : [...rows.slice(0, at + 1), key, ...rows.slice(at + 1)]
+    }, keys)
 
 const expandPhases = (groups: unknown, status: Record<string, string>): string[] => {
   const names = Array.isArray(groups) ? groups.flat().filter((p): p is string => typeof p === 'string') : []
   const keys = Object.keys(status)
-  return names.flatMap((name) => {
-    const aspects = keys.filter((k) => k.startsWith(`${name}/`))
+  const phases = names.flatMap((name) => {
+    const aspects = keys.filter((k) => k.startsWith(`${name}/`) && passOf(k) === null)
     return aspects.length > 0 ? aspects : [name]
   })
+  return withPasses(phases, keys.filter((k) => passOf(k) !== null))
 }
 
 export function parseRunState(text: string, nowMs: number): RunState | null {
@@ -111,6 +133,7 @@ const toDispatch = (d: Json, agentType: string | null): Dispatch => ({
   agentType: agentType ?? '',
   phase: str(d.phase),
   aspect: str(d.aspect),
+  pass: str(d.pass),
   status: str(d.status) ?? '',
   costUsd: num(d.cost_usd),
   startedAt: str(d.started_at),
@@ -134,7 +157,7 @@ const label = (key: string): string => {
   return aspect === undefined ? name : `${name}/${aspect}`
 }
 
-// shortcut: a settled status wins over a running dispatch, so a fix pass on a completed phase still shows ✓; pin running first if fix passes need to be visible.
+// A settled status wins over a running dispatch; fix, verify and acceptance passes have rows of their own.
 const rowStatus = (raw: string | undefined, dispatches: Dispatch[]): PhaseStatus => {
   if (raw === 'completed' || raw === 'failed' || raw === 'skipped') return raw
   if (dispatches.some((d) => d.status === 'running')) return 'running'
@@ -147,9 +170,12 @@ const latest = (values: (string | null)[]): string | null => values.reduce<strin
 
 export function phaseRows(run: Pick<RunState, 'phases' | 'status'> & { awaiting?: RunState['awaiting'] }, usage: Usage | null): PhaseRow[] {
   // shortcut: a dispatch logged with a null aspect on an aspect-split phase matches no row, so per-row costs can fall short of the total; key it to the phase's first aspect if that shows up.
-  // shortcut: fix and verify passes share their phase key, so the row shows the latest pass's agent; split the key by pass if the pane must show each.
-  const rows = run.phases.map((key): PhaseRow => {
-    const own = (usage?.dispatches ?? []).filter((d) => phaseKey(d.phase, d.aspect) === key)
+  const dispatches = usage?.dispatches ?? []
+  // A pass gets its phase_status key only when it ends, so its running dispatch adds the row.
+  const passKeys = dispatches.map(phaseKey).filter((k): k is string => k !== null && passOf(k) !== null)
+  const keys = withPasses(run.phases, passKeys)
+  const rows = keys.map((key): PhaseRow => {
+    const own = dispatches.filter((d) => phaseKey(d) === key)
     const agent = own.find((d) => d.status === 'running') ?? own.filter((d) => d.agentId !== null).pop()
     const measured = own.filter((d) => d.costUsd !== null)
     return {
@@ -159,7 +185,6 @@ export function phaseRows(run: Pick<RunState, 'phases' | 'status'> & { awaiting?
       costUsd: measured.length > 0 ? measured.reduce((sum, d) => sum + (d.costUsd ?? 0), 0) : null,
       agentId: agent?.agentId ?? null,
       agentType: agent?.agentType ?? null,
-      // shortcut: the span runs from the first start to the last stop, so the gap before a fix pass counts as duration; sum per-dispatch spans if that misleads.
       startedAt: earliest(own.map((d) => d.startedAt)),
       completedAt: latest(own.map((d) => d.completedAt)),
     }
@@ -178,7 +203,7 @@ export function finishedRows(entries: unknown): PhaseRow[] {
   })
   const status: Record<string, string> = {}
   for (const d of dispatches) {
-    const key = phaseKey(d.phase, d.aspect)
+    const key = phaseKey(d)
     if (key !== null) status[key] = d.status
   }
   return phaseRows({ phases: Object.keys(status), status }, { dispatches, totalCostUsd: null })

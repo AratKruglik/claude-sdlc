@@ -3,6 +3,29 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [3.0.2] — 2026-12-19 — marketplace v3.0.2 / sdlc v3.0.2
+
+The SDLC band catches up with the 3.0 passes. Every plugin moves to 3.0.2 to keep one version;
+only `sdlc` changes.
+
+| Plugin | From | To |
+|---|---|---|
+| every plugin | 3.0.1 | **3.0.2** |
+
+### Fixed
+
+- **`sdlc`: the band shows the 3.0 passes as their own rows.** `qa/acceptance`, `security/fix`
+  and `qa/verify` were read as aspects of QA and Sec, so once one of them ended, the real QA or
+  Sec row disappeared and its status with it. The band now keys passes as
+  `finalize-telemetry.sh` does: `QA/acceptance` sits after development, `Sec/fix` after
+  security, `QA/verify` after `Sec/fix`. A running acceptance pass shows as a row before the
+  orchestrator writes its status key. The finished panel labels the post-check fix pass
+  `Checks/fix`.
+
+### Upgrade notes
+
+- Update the plugins; nothing else to do.
+
 ## [3.0.1] — 2026-12-19 — marketplace v3.0.1 / sdlc v3.0.1
 
 Version alignment only: every plugin in the marketplace now carries the marketplace version.
