@@ -1094,9 +1094,12 @@ Follow project conventions found in CLAUDE.md and the active stack profile.
 
 {IF docs/plans/{task_slug}/03-qa-acceptance.md exists:}
 ACCEPTANCE TESTS: docs/plans/{task_slug}/03-qa-acceptance.md lists failing tests written from
-the spec before this pass. You are done when they pass. Do not edit or delete them: a test you
-believe is wrong about the spec is reported under deviations, not changed, because a test
-rewritten to fit the code no longer checks the spec.
+the spec before this pass. Run them once your implementation is in place and make an honest
+attempt to get the ones in your aspect passing. Tests that still fail after that, or that need
+an aspect not implemented yet, go under blockers with the failure; then stop, because the QA
+phase and its 3-attempt cap handle what is left. Do not edit or delete them: a test you believe
+is wrong about the spec is reported under deviations, not changed, because a test rewritten to
+fit the code no longer checks the spec.
 {END IF}
 
 Write a detailed implementation summary to: docs/plans/{task_slug}/02-development.md
@@ -1118,7 +1121,9 @@ Return only a compact summary (≤3K tokens):
 Write acceptance tests for the feature BEFORE it is implemented.
 
 Read the acceptance criteria in docs/plans/{task_slug}/01-business-analysis.md and the
-approved plan(s) docs/plans/{task_slug}/02-development-plan*.md for names, routes and files.
+approved plan files that exist now, docs/plans/{task_slug}/02-development-plan*.md, for names,
+routes and files. Write tests only against what those plans define; a criterion that depends on
+an aspect not planned yet is listed in 03-qa-acceptance.md as deferred to the QA phase.
 Read the existing tests to match their framework, style and location.
 
 Write one test per acceptance criterion, from the user's side: a request, a command, a page

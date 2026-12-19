@@ -32,6 +32,19 @@ assert_eq "no run state: allow" "0" "$(stop "$P")"
 write_state "$P" '{"business_analysis":"completed","development":"pending","qa":"pending"}'
 assert_eq "a pending phase (gate waits): allow" "0" "$(stop "$P")"
 
+write_state "$P" '{"business_analysis":"completed","development/backend":"planned"}'
+assert_eq "plan gate, nothing pending (planned): allow" "0" "$(stop "$P")"
+
+write_state "$P" '{"business_analysis":"completed","development/backend":"approved"}'
+assert_eq "approved, implement not done: allow" "0" "$(stop "$P")"
+
+write_state "$P" '{"business_analysis":"completed","development":"completed","documentation":"completed"}'
+jq '.awaiting = "cost_cap"' "$P/.claude/.sdlc-run-active.json" > "$P/s.json" && mv "$P/s.json" "$P/.claude/.sdlc-run-active.json"
+assert_eq "question open (awaiting): allow" "0" "$(stop "$P")"
+
+write_state "$P" '{"business_analysis":"completed","development":"completed","qa":"skipped-cost-cap","security":"failed","documentation":"completed"}'
+assert_eq "terminal statuses only (skipped-*, failed): block" "2" "$(stop "$P")"
+
 write_state "$P" '{"business_analysis":"completed","development":"completed","qa":"skipped","documentation":"completed"}'
 assert_eq "all done, no 05-post-checks.md: block" "2" "$(stop "$P")"
 assert_eq "block names the missing step" "1" "$(printf '{"hook_event_name":"Stop","cwd":"%s"}' "$P" | bash "$GUARD" 2>&1 >/dev/null | grep -c 'Step 4')"

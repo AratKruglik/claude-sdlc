@@ -64,8 +64,10 @@ sentences), hence a patch each.
   alone with a warning. The list lives in `references/deny-rules.json`.
 - **`sdlc`: acceptance tests before code.** After the first approved plan, `qa-engineer` runs a
   `[pass:acceptance]` dispatch: one failing test per BA acceptance criterion, written from the
-  user's side, reported in `03-qa-acceptance.md`. The implementation pass is done when they
-  pass and may not edit them; the QA phase keeps them and adds coverage. Skipped when no BA
+  user's side, reported in `03-qa-acceptance.md`. The implementation pass makes one honest attempt to
+  get the tests in its aspect passing, may not edit them, and reports the rest as blockers for
+  the QA phase, which keeps them and adds coverage. Criteria that need an aspect not planned yet
+  are deferred to the QA phase. Skipped when no BA
   phase ran or the workflow has no `qa`. Covered by the handoff guard, telemetry
   (`qa/acceptance`) and resume.
 - **`sdlc`: `/sdlc:check-init`.** Writes `.claude/sdlc-check.sh`, which runs every
@@ -74,7 +76,8 @@ sentences), hence a patch each.
   required CI job and cloud sessions. Managed-file marker; a hand-written file is left alone.
 - **`sdlc`: `post-check-guard.sh` (Stop).** When every phase step is done and
   `05-post-checks.md` is missing, it exits 2 so the orchestrator runs Step 4 before it may stop.
-  Never at the branch or plan gates; once per stop.
+  Only when every step is completed, failed or skipped and no question is open (`awaiting`), so
+  never at the branch or plan gates; once per stop.
 - **`sdlc`: `/sdlc:doctor` Safety section.** Missing deny rules, allow rules that would let a
   force-push, hard reset or merge skip the auto-mode classifier (`Bash(git push *)`,
   `Bash(gh pr merge:*)`, …) in project, local and user settings, sandbox status, and whether

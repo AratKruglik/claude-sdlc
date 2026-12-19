@@ -218,8 +218,8 @@ Then:    post-pipeline checks → 05-post-checks.md (a Stop hook will not let th
 
 **Tests come before the code.** After you approve the plan, `qa-engineer` writes one failing
 test per acceptance criterion, from the user's side, before the architect writes anything. The
-implementation pass is done when they pass and may not edit them; the QA phase keeps them and
-adds coverage around them. Tests written after the code tend to check what the code does
+implementation pass makes one honest attempt to get them passing and may not edit them; what
+still fails goes to the QA phase, which keeps them and adds coverage around them. Tests written after the code tend to check what the code does
 rather than what was asked. The pass is skipped when no BA phase ran.
 
 **The approval gate takes short answers.** The plan reaches you as numbered proposals —
@@ -687,7 +687,7 @@ config edit would be a bug.
 |---|---|---|
 | `pre-commit-guard.sh` | `PreToolUse` / `Bash` | Denies `git commit --no-verify` and staged secrets (API keys, AWS key ids, private key blocks, hardcoded credential literals), naming `file:line`. Warns — never denies — on `console.log` / `dd(` / `var_dump(` / `debugger` outside test paths. |
 | `config-protection.sh` | `PreToolUse` / `Edit\|Write` | Denies edits to the stack's tooling config (`pint.json`, `phpstan.neon*`, `eslint.config.*`, `ruff.toml`, `.editorconfig`, `checkstyle.xml`, …) and to the run's own rules (`.claude/settings*.json`, `.claude/hooks/`, `.claude/sdlc.local.yaml`, `.claude/sdlc-check.sh`) — unless the run's `task_type` is `chore`, which is how tooling config is deliberately changed. Sees `Edit`/`Write` only; a shell command is the sandbox's job. |
-| `post-check-guard.sh` | `Stop` | When every phase step is done and `05-post-checks.md` is missing, exits 2 so the orchestrator runs the post-pipeline checks before it may stop. Never fires at the branch or plan gates (a phase is still pending there), and blocks once per stop (`stop_hook_active`). |
+| `post-check-guard.sh` | `Stop` | When every phase step is completed, failed or skipped, no question is open (`awaiting`) and `05-post-checks.md` is missing, exits 2 so the orchestrator runs the post-pipeline checks before it may stop. Never fires at the branch or plan gates, and blocks once per stop (`stop_hook_active`). |
 | `post-implement-check.sh` | `SubagentStop` | Runs the stack's typecheck or linter **once** after an architect finishes, over the diff against the base branch, and relays failures to the orchestrator as a retry hint (≤40 lines). Resolves the tool through `run-tool.sh` (below): locally when installed, inside the project's Docker Compose service otherwise, silent when neither has it. |
 | `phase-output-guard.sh` | `SubagentStop`, `PreToolUse(SubagentHandback)` | Checks that a finished phase agent wrote its `docs/plans/{slug}/0X-*.md` deliverable and the required compact-summary lines (QA counts, security severities and entry points, PR URL, …), applies the security fact-forcing rule and the 3000-token handoff budget. On a miss it returns `decision: block`, so the agent finishes in place instead of being re-dispatched cold. An agent that hands its report back through `SubagentHandback` (v2.1.271+) is checked on that report, and a non-compliant hand-back is denied. Blocks at most once per agent (`stop_hook_active` or a logged `guard_block`). |
 

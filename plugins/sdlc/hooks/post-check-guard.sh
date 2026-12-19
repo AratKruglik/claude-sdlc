@@ -2,8 +2,9 @@
 # Stop hook: a pipeline run cannot end before its post-pipeline checks have run.
 #
 # Fires on every turn end, so it is a no-op unless a fresh .claude/.sdlc-run-active.json exists,
-# every phase step is past "pending" (so the branch and plan-approval gates, where the
-# orchestrator ends its turn to wait for the user, are never touched), and
+# every phase step has a terminal status (completed, failed or skipped-*), so the branch and
+# plan-approval gates, where steps are still pending, planned or approved, are never touched,
+# no question is open (awaiting is null), and
 # docs/plans/{task_slug}/05-post-checks.md, the Step 4 output, is still missing. Then it exits
 # 2 with the reason on stderr, which keeps Claude working on Step 4.
 #
@@ -28,11 +29,12 @@ state=$(fresh_state_json "$root") || exit 0
 slug=$(jq -r '.task_slug // empty' <<<"$state" 2>/dev/null)
 [ -n "$slug" ] || exit 0
 
-pending=$(jq -r '[(.phase_status // {}) | to_entries[] | select(.value == "pending")] | length' <<<"$state" 2>/dev/null) || exit 0
-[ "$pending" = "0" ] || exit 0
+open=$(jq -r '[(.phase_status // {}) | to_entries[] | select(.value | test("^(completed|failed|skipped.*)$") | not)] | length' <<<"$state" 2>/dev/null) || exit 0
+[ "$open" = "0" ] || exit 0
+[ "$(jq -r '.awaiting // empty' <<<"$state")" = "" ] || exit 0
 [ "$(jq -r '(.phase_status // {}) | length' <<<"$state")" != "0" ] || exit 0
 
 [ -f "${root}/docs/plans/${slug}/05-post-checks.md" ] && exit 0
 
-echo "Every phase of run ${slug} is finished, but Step 4 (post-pipeline checks) has not written docs/plans/${slug}/05-post-checks.md. Run Step 4 now, then Step 5. If the check list is empty, write that file with 'Post-pipeline checks: skipped (empty list).'" >&2
+echo "Every phase of run ${slug} is finished, but Step 4 (post-pipeline checks) has not written docs/plans/${slug}/05-post-checks.md. Run Step 4 now, then Step 5. If the check list is empty, write that file with 'Post-pipeline checks: skipped (empty list).' If you ended the turn to ask the user something (retry, skip or abort), just end it again: this hook does not block twice." >&2
 exit 2
