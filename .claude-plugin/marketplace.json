@@ -11,7 +11,8 @@
       "name": "superpowers",
       "source": {
         "source": "url",
-        "url": "https://github.com/obra/superpowers.git"
+        "url": "https://github.com/obra/superpowers.git",
+        "sha": "522986dabe61efd8bee711a6ffe30df679cf6195"
       },
       "description": "Runtime dependency. Enables richer reasoning in BA (brainstorming), QA (test-driven-development), and all architect agents (verification-before-completion). Pipeline degrades gracefully without it."
     },
@@ -30,7 +31,8 @@
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/anthropics/claude-plugins-official.git",
-        "path": "plugins/frontend-design"
+        "path": "plugins/frontend-design",
+        "sha": "fa4eb54397ee2faccb6940512a19c017cb1337f3"
       },
       "description": "Optional external dependency (official Anthropic). Design guidance for the frontend architects (react, vue, angular, react-native, inertia-*). Raw generation converges on generic AI aesthetics regardless of model tier — this is the fix for that, not a bigger model. Pipeline runs without it."
     },
