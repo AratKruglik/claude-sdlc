@@ -4,9 +4,9 @@
 
 <p align="center">
   <b>A feature request in, a reviewed pull request out.</b><br>
-  One orchestrator runs BA → Dev → QA ∥ Security → Docs on Claude Code,<br>
-  with an approval gate before any code is written, acceptance tests before the code,<br>
-  deny rules for what cannot be undone, and the right model for each phase.
+  One orchestrator runs BA → Plan → Tests → Code → QA ∥ Security → Docs → Checks on Claude Code,<br>
+  with an approval gate before any code is written, failing acceptance tests before the code,<br>
+  deny rules for what cannot be undone, checks a run cannot skip, and the right model for each phase.
 </p>
 
 <p align="center">
@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/stacks-25-4A8BF5" alt="25 stack plugins">
   <img src="https://img.shields.io/badge/agents-37-2BB3A6" alt="37 agents">
   <img src="https://img.shields.io/badge/models-Opus%20%C2%B7%20Sonnet%20%C2%B7%20Haiku-9B7BF0" alt="Opus, Sonnet and Haiku">
+  <a href="#safety-setup-for-unattended-runs"><img src="https://img.shields.io/badge/safety-deny%20rules%20%C2%B7%20tests%20first%20%C2%B7%20checks-E5534B" alt="Deny rules, tests first, enforced checks"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DBE6B" alt="MIT license"></a>
 </p>
 
@@ -31,6 +32,8 @@
 Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: a single core orchestrator runs the pipeline, framework plugins register themselves via declarative `stack.md` profiles. No core overrides, no slot registries, no copy-paste between stacks.
 
 **v3.0.0** — 38 marketplace entries: 35 local (1 core + 9 shared libs + 7 JS/TS stacks + 4 PHP/Laravel/Symfony stacks + 2 Laravel for Rust/Go stacks + 4 JVM/.NET stacks + 4 Python stacks + 2 Dart/Flutter stacks + 2 Swift/Apple stacks) plus 3 optional external.
+
+**Safe to leave running (new in 3.0):** irreversible commands are denied in settings, not discouraged in a prompt; QA writes failing acceptance tests from the spec before the architect writes code; a Stop hook will not let a run end before its post-pipeline checks; the PR records decisions, risk and a revert plan, and a human merges it. `/sdlc:doctor` audits the setup — see [Safety Setup for Unattended Runs](#safety-setup-for-unattended-runs).
 
 **Git-flow aware:** the pipeline detects your branching model *and your existing naming convention*, classifies the task type, proposes a branch, and targets the PR at the right base — see [Git Flow Awareness](#git-flow-awareness). Cost-optimized: model tiering + `effort` per-subagent, **two-tier development phase** (Opus plans, Sonnet implements), enforced workflow cost caps, file-scoped format hooks, shared architect conventions, per-aspect QA fan-out on full-stack runs. See [MODEL-ROUTING.md](MODEL-ROUTING.md) for the routing audit behind the cost model, and [CHANGELOG.md](CHANGELOG.md) for the full upgrade notes.
 
@@ -73,15 +76,19 @@ Multi-stack AI-assisted SDLC pipelines built on the **Stack Provider Pattern**: 
 /plugin marketplace add mattpocock/skills
 /plugin install mattpocock-skills@skills # Interviews you about the task before the BA phase
 
-# 4. Verify
-/sdlc:doctor
+# 4. Set up the safety net in your project (recommended, once per project)
+/sdlc:security-init   # deny rules for .env reads, hard resets, force-push, gh pr merge
+/sdlc:check-init      # .claude/sdlc-check.sh: every post-pipeline check in one script, for CI
+
+# 5. Verify
+/sdlc:doctor          # dependencies, stack, git flow, and the Safety section
 /sdlc:list-stacks
 
-# 4. Run
+# 6. Run
 /sdlc:start "Add subscription billing with Stripe"
 ```
 
-> **Execution model:** `/sdlc:start` runs synchronously in your current Claude Code session, not as a detached background job. You stay engaged through dependency/stack-detection checks and phase boundaries — including an interactive approval gate (`approve`, a proposal pick such as `3b`, free-text changes, or `abort`) before the development phase writes any code. The final phase autonomously opens a Pull Request via `gh pr create`. See [Pipeline Phases](#pipeline-phases) below.
+> **Execution model:** `/sdlc:start` runs synchronously in your current Claude Code session, not as a detached background job. You stay engaged through dependency/stack-detection checks and phase boundaries — including an interactive approval gate (`approve`, a proposal pick such as `3b`, free-text changes, or `abort`) before the development phase writes any code. After approval, QA writes failing acceptance tests before the architect implements. The final phase opens a Pull Request via `gh pr create`; merging it stays with you (after `/sdlc:security-init`, Claude cannot run `gh pr merge`). See [Pipeline Phases](#pipeline-phases) below.
 
 ---
 
@@ -354,7 +361,7 @@ Two commands run part of the pipeline on their own, with no branch, no pipeline 
 
 | Command | Purpose |
 |---|---|
-| `/sdlc:start "feature"` | Run the full pipeline (5 phases, QA and security in parallel) |
+| `/sdlc:start "feature"` | Run the full pipeline (5 phases, acceptance tests before code, QA and security in parallel, post-pipeline checks before the run ends) |
 | `/sdlc:batch "task1" "task2"` | Run pipelines in parallel for multiple tasks (isolated worktrees). Typed only — Claude does not start it on its own |
 | `/sdlc:discover "idea"` | Desk research on a new-service idea: alternatives, first segment, value proposition, kill-level hypotheses, verdict. Writes `docs/discovery/{slug}/`. Typed only — see [Discovery](#discovery) |
 | `/sdlc:plan "feature"` | Specification and implementation plan only: BA spec plus the stack architect's plan with numbered proposals, in `docs/plans/{slug}/`. No code, branch or PR. Typed only — see [Plan or audit only](#plan-or-audit-only) |
