@@ -126,7 +126,7 @@ Add the missing rules below to `permissions.deny` in the project's committed `.c
 - rewriting shared history: `Bash(git push *--force*)`, `Bash(git push * -f*)`, `Bash(git push * +*)`;
 - merging, which stays with a human: `Bash(gh pr merge *)`, `Bash(gh api *merge*)`.
 
-Rules the project already has are kept in place and never reordered; only missing ones are appended, so a re-run is a no-op. A `settings.json` that is not valid JSON is left alone with a warning. A rule deleted from the file comes back on the next re-run: these deny rules are the floor this command keeps.
+Rules the project already has are kept in place and never reordered; only missing ones are appended, so a re-run is a no-op. A `settings.json` that is not valid JSON is left alone with a warning. To opt out of one rule, move its exact pattern to `permissions.ask` (or `allow`): a re-run skips any pattern already there. A rule simply deleted from `deny` comes back on the next re-run.
 
 Bash rules match command text only (`git checkout .` is blocked, `git checkout HEAD .` is not) and Read rules do not cover `cat .env` through a script; for OS-level enforcement enable `/sandbox`.
 

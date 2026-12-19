@@ -257,7 +257,8 @@ DENY_RULES='[
 ]'
 
 # Adds the missing DENY_RULES to $1 (a settings.json) and never removes or reorders a rule the
-# project already has. Prints "created N", "updated N", "unchanged 0" or "skipped 0" (invalid JSON).
+# project already has. A pattern the project placed in permissions.ask or .allow is its opt-out
+# and is not added. Prints "created N", "updated N", "unchanged 0" or "skipped 0" (invalid JSON).
 merge_deny_rules() {
     local target="$1" missing count tmp
     if [ ! -f "$target" ]; then
@@ -265,7 +266,7 @@ merge_deny_rules() {
         [ "$dry_run" = true ] || { mkdir -p "$(dirname "$target")"; jq -n --argjson r "$DENY_RULES" '{permissions: {deny: $r}}' > "$target"; }
         echo "created ${count}"; return
     fi
-    if ! missing=$(jq -c --argjson r "$DENY_RULES" '$r - (.permissions.deny // [])' "$target" 2>/dev/null); then
+    if ! missing=$(jq -c --argjson r "$DENY_RULES" '$r - (.permissions.deny // []) - (.permissions.ask // []) - (.permissions.allow // [])' "$target" 2>/dev/null); then
         echo "skipped 0"; return
     fi
     count=$(jq 'length' <<<"$missing")

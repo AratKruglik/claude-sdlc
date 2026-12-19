@@ -119,6 +119,11 @@ assert_eq "case7 no duplicates" "19" "$(jq '.permissions.deny | unique | length'
 assert_eq "case7 other keys kept" "opus|Bash(npm test)" "$(jq -r '.model + "|" + .permissions.allow[0]' "$REPO/$SETTINGS")"
 OUT=$(run_init "$REPO")
 assert_contains "case7 re-run unchanged" "0 deny rules added (unchanged)" "$OUT"
+REPO="$TMP_ROOT/optout"; mkdir -p "$REPO/.claude"
+printf '{"permissions":{"ask":["Bash(gh pr merge *)"]}}\n' > "$REPO/$SETTINGS"
+run_init "$REPO" >/dev/null
+assert_eq "case7 ask entry opts a rule out" "0" "$(jq '[.permissions.deny[] | select(. == "Bash(gh pr merge *)")] | length' "$REPO/$SETTINGS")"
+REPO="$TMP_ROOT/settings"
 printf '{ not json\n' > "$REPO/$SETTINGS"
 OUT=$(run_init "$REPO")
 assert_contains "case7 invalid json warned" "is not valid JSON" "$OUT"
