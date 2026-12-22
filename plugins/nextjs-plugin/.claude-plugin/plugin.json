@@ -1,6 +1,6 @@
 {
   "name": "nextjs-plugin",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "description": "Next.js full-stack React framework stack provider for SDLC marketplace. Multi-aspect ownership (backend + frontend). App Router, Server Components, Server Actions, Route Handlers, ISR/SSG/SSR. Reuses TypeScript and npm skills from js-foundation.",
   "author": {
     "name": "Oleksii Kruhlyk",

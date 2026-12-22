@@ -3,6 +3,27 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [3.0.4] — 2026-12-22 — marketplace v3.0.4 / sdlc v3.0.4
+
+Documentation release: agent routing stays as it was in 3.0.3, now backed by a measured pilot.
+Every plugin moves to 3.0.4 to keep one version; no plugin's behaviour changes.
+
+| Plugin | From | To |
+|---|---|---|
+| every plugin | 3.0.3 | **3.0.4** |
+
+### Documentation
+
+- **Development architects stay on `sonnet` / `medium`.** `MODEL-ROUTING.md` §11 records a pilot
+  of `laravel-architect` on Opus 5.6 at `low` effort: 18 runs over three small Laravel tasks.
+  Both configurations passed every check; Opus cost twice as much ($1.16 against $0.57 per run)
+  and took 29% longer. The tasks were too easy to separate the models, so an Opus advantage on
+  harder work is not ruled out.
+
+### Upgrade notes
+
+- Nothing to do. Updating from 3.0.3 changes only version numbers.
+
 ## [3.0.3] — 2026-12-22 — marketplace v3.0.3 / sdlc v3.0.3
 
 Tuning for the Opus 5.6 and Sonnet 5.6 generation. Every plugin moves to 3.0.3 to keep one
