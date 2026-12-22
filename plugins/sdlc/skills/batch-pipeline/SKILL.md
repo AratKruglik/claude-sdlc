@@ -132,10 +132,9 @@ If `forced_stack` is set, note it applies to every task uniformly:
 ### Step 3 — Cost estimate and confirmation (mandatory)
 
 Estimate cost per task as a full `pipeline-orchestrator` run, using the same
-per-model pricing table as `pipeline-orchestrator` Step 3d-1 (opus $5/$25 per
-MTok, sonnet $3/$15, haiku $1/$5 — input/output, ignoring cache for the
-estimate). That table is the single source of truth — do not restate prices
-elsewhere; if it changes, this step follows automatically.
+per-model prices as the telemetry: `references/pricing.json` (input/output,
+ignoring cache for the estimate). That file is the single source of truth — do
+not restate prices elsewhere; if it changes, this step follows automatically.
 
 Use `complexity_hint` to scale a baseline full-pipeline estimate of **~$2.40**
 (README's "Estimated cost for a medium feature", which includes the Opus
