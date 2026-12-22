@@ -3,6 +3,37 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [3.0.3] — 2026-12-22 — marketplace v3.0.3 / sdlc v3.0.3
+
+Tuning for the Opus 5.6 and Sonnet 5.6 generation. Every plugin moves to 3.0.3 to keep one
+version; only `sdlc` and the six database stack plugins change.
+
+| Plugin | From | To |
+|---|---|---|
+| every plugin | 3.0.2 | **3.0.3** |
+
+### Changed
+
+- **Database specialists run at `medium` effort instead of `low`**: `artisan-specialist`,
+  `doctrine-specialist`, `efcore-specialist`, `django-migrations-specialist`,
+  `alembic-specialist` and `flask-migrate-specialist`. On FrontierCode 2.0, a general coding
+  benchmark, Sonnet 5.6 scores 46.6% at `medium` against 42.1% at `low`, for about 23% more per
+  task. Not measured on this pipeline's own database phase.
+
+### Fixed
+
+- **`sdlc`: cost telemetry uses current model prices.** `pricing.json` tiers carry the rates of
+  the models the aliases resolve to now, and older models with different rates have their own
+  entries. Sonnet 4.6 was billed at $2/$10 instead of $3/$15.
+- **Docs no longer say `effort` cannot vary per dispatch.** The `Agent` tool accepts it since
+  Claude Code 2.1.292; the pipeline does not use it yet. The README cost model is recomputed: a
+  medium run is about $4.60 cached.
+
+### Upgrade notes
+
+- Update the plugins; nothing else to do. The `sonnet` and `opus` aliases need Claude Code
+  2.1.354 or later to resolve to the 5.6 models.
+
 ## [3.0.2] — 2026-12-19 — marketplace v3.0.2 / sdlc v3.0.2
 
 The SDLC band catches up with the 3.0 passes. Every plugin moves to 3.0.2 to keep one version;
