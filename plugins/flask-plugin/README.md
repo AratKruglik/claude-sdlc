@@ -11,7 +11,7 @@ Flask is a minimalist Python microframework that supports **both** server-render
 | Agent | Phase | Aspect | Model / Effort | Responsibilities |
 |---|---|---|---|---|
 | `flask-architect` | development | backend | Sonnet / medium | Application factory (`create_app()`), Blueprint registration with `url_prefix`, view functions and `MethodView` class-based views, Flask-Login (session auth) or flask-jwt-extended (token auth), Jinja2 template rendering (server-rendered mode) or JSON responses (API mode), Marshmallow schema validation or WTForms for HTML forms, SQLAlchemy model *definitions* (column stubs), error handlers, extension initialization, JSON API contract for SPA frontend architects |
-| `flask-migrate-specialist` | database (extra) | database | Sonnet / low | SQLAlchemy model column finalization (types, nullable, indexes, unique constraints, relationships), `flask db migrate`, SQL review with `flask db upgrade --sql`, `flask db upgrade`, verification with `flask db check`, rollback test |
+| `flask-migrate-specialist` | database (extra) | database | Sonnet / medium | SQLAlchemy model column finalization (types, nullable, indexes, unique constraints, relationships), `flask db migrate`, SQL review with `flask db upgrade --sql`, `flask db upgrade`, verification with `flask db check`, rollback test |
 
 ---
 
