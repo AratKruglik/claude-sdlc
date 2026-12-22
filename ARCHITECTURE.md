@@ -334,7 +334,7 @@ Core agents and their least-privilege tool sets:
 | `security-analyst` | **opus** | — | `xhigh` | Read, Glob, Grep, Edit, Write, WebSearch, WebFetch |
 | `document-writer` | **haiku** | — | `low` | Read, Glob, Grep, Write, Bash, mcp__github__* |
 
-Stack architects follow the same shape as `developer`: `sonnet` for implementation, `opus` for the planning pass. Database specialists are `sonnet`/`low` with no planning pass — they run in a separate phase.
+Stack architects follow the same shape as `developer`: `sonnet` for implementation, `opus` for the planning pass. Database specialists are `sonnet`/`medium` with no planning pass — they run in a separate phase.
 
 > **About temperature and effort:**
 > Claude Code does not support per-subagent `temperature` in frontmatter. Reasoning budget is controlled exclusively via `effort` (`low`/`medium`/`high`/`xhigh`/`max`), which overrides the session level.

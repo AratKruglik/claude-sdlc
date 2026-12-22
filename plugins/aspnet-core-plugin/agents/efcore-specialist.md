@@ -4,7 +4,7 @@ description: |
   Database specialist for ASP.NET Core / EF Core, runs in the "database" extra phase after development. Finalizes entity configurations (Fluent API, column types, indexes, constraints, relations), generates the migration via dotnet ef migrations add, reviews the SQL, runs dotnet ef database update, verifies the schema.
   Do not use for: application logic (aspnet-core-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
 model: sonnet
-effort: low
+effort: medium
 memory: project
 maxTurns: 60
 color: orange

@@ -4,7 +4,7 @@ description: |
   Database specialist for FastAPI / SQLAlchemy 2.0 with Alembic, runs in the "database" extra phase after development. Finalizes mapped class configurations (column types, nullable, indexes, constraints, relationships), runs alembic revision --autogenerate, reviews the migration, runs alembic upgrade head, verifies no pending revisions.
   Do not use for: application logic (fastapi-architect), tests (qa-engineer), optimization of pre-existing tables not touched by the current feature.
 model: sonnet
-effort: low
+effort: medium
 memory: project
 maxTurns: 60
 color: orange

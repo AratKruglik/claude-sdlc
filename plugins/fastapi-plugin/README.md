@@ -11,7 +11,7 @@ This is an **API-only** plugin. FastAPI does not render server-side HTML templat
 | Agent | Phase | Aspect | Model / Effort | Responsibilities |
 |---|---|---|---|---|
 | `fastapi-architect` | development | backend | Sonnet / medium | APIRouter endpoint groups, Pydantic v2 request/response schemas, `Depends` injection chain, async endpoints, OAuth2 password bearer + JWT authentication, OpenAPI metadata customization, SQLAlchemy ORM model *definitions* (column stubs), lifespan context manager, `pydantic-settings` configuration, API contract for SPA frontend architects |
-| `alembic-specialist` | database (extra) | database | Sonnet / low | SQLAlchemy 2.0 mapped class finalization (column types, nullable, indexes, unique constraints, relationships with cascade and load strategy), `alembic revision --autogenerate`, migration script review, `alembic upgrade head`, verification with `alembic check`, rollback test |
+| `alembic-specialist` | database (extra) | database | Sonnet / medium | SQLAlchemy 2.0 mapped class finalization (column types, nullable, indexes, unique constraints, relationships with cascade and load strategy), `alembic revision --autogenerate`, migration script review, `alembic upgrade head`, verification with `alembic check`, rollback test |
 
 ---
 
