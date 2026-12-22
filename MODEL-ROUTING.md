@@ -306,7 +306,8 @@ overrides both, and Claude passes it only when the user or a skill explicitly as
 
 The pipeline does not use it yet. Development architects still run both passes at `medium`, and
 a different level for `[pass:implement]` alone should be measured on one stack first. Raising
-the frontmatter value instead would also raise the Opus planning pass.
+the frontmatter value instead would also raise the Opus planning pass. §11 compares
+models for the implementation pass, not effort levels on Sonnet.
 
 Related ladder constraints, for anyone tuning `effort` further:
 
@@ -433,3 +434,44 @@ Three consequences for routing decisions:
   a minimal-diff contract on its own `model:` tier, followed by a QA verify rerun. The expensive
   reasoning is spent on detection, and the mechanical edit runs at Sonnet — which is the right
   split, and was not possible while one agent did both.
+
+---
+
+## 11. Pilot: Opus 5.6 `low` against Sonnet 5.6 `medium`
+
+Run on 2026-12-22 to test whether development architects should move to Opus 5.6 at `low`
+effort. On FrontierCode 2.0 that configuration scores 56.2%, against 46.6% for Sonnet 5.6 at
+`medium`.
+
+**Decision: architects stay on `sonnet` / `medium`.** Both configurations passed every check;
+Opus cost twice as much and took 29% longer.
+
+**Setup.** `laravel-architect` only, in a clean Laravel 13 app: 3 tasks × 3 repetitions × 2
+configurations = 18 runs. Each run was a single implementation pass from a written spec, without
+the Opus planning pass. The 54 acceptance tests were hidden from the agent. Concurrency was
+checked separately on PostgreSQL, with 3 scenarios per task and 6 rounds each.
+
+| | Sonnet 5.6 `medium` | Opus 5.6 `low` |
+|---|---|---|
+| Runs passing all hidden tests | 9 of 9 | 9 of 9 |
+| Concurrency rounds passed | 162 of 162 | 162 of 162 |
+| Average cost per run | **$0.57** | $1.16 |
+| Average time per run | **174 s** | 225 s |
+| Room booking | $0.60, 179 s | $1.14, 215 s |
+| Wallet transfers | $0.58, 178 s | $1.12, 220 s |
+| Task board | $0.54, 165 s | $1.23, 238 s |
+
+Costs are at API list prices; the whole pilot came to $15.63. One Sonnet task-board run put its
+API routes behind session and CSRF middleware, so the concurrency script, which sends no CSRF
+token, first got HTTP 419. The table counts its rerun with the CSRF check off.
+
+**What this does not show:**
+
+- **Harder tasks.** Both configurations scored 100%, so the tasks were too easy to separate them.
+  An Opus advantage on harder work is neither confirmed nor ruled out.
+- **Existing codebases and vague requirements.** These were small new features with precise specs.
+- **Other stacks, or the full pipeline.** QA, security and the two-pass split were not run.
+- **Code quality beyond behaviour.** Nobody reviewed the code for readability.
+
+**When to repeat it.** If real Sonnet runs start failing QA or needing several fix passes, repeat
+the comparison on those tasks.
