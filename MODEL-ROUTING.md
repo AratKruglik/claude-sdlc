@@ -16,8 +16,8 @@ Opus cost **5×** Sonnet per input token. It now costs **1.67×**. A 3× change 
 ratio invalidates the reasoning behind several decisions, and parts of the repo had already
 been repriced while others had not — the two halves contradicted each other.
 
-Seven defects were found. Six are fixed; one (`effort` cannot be varied per dispatch) is an
-API constraint, documented rather than fixed.
+Seven defects were found. Six are fixed; one (`effort` could not be varied per dispatch) was an
+API constraint at the time. Claude Code has since lifted it — see §6.
 
 The headline routing change: **the development phase now runs its two passes on different
 tiers** — planning on Opus, implementation on Sonnet. The two-pass structure with a human
@@ -27,6 +27,10 @@ carried no benefit.
 ---
 
 ## 2. What changed in the economics
+
+> Prices in this section and in §7 are the ones the audit was written against. Current prices are
+> in [`pricing.json`](plugins/sdlc/references/pricing.json): Opus 5.6 is $4/$20 and Sonnet 5.6 is
+> $2/$10 per MTok, so Opus : Sonnet is now 2×.
 
 | | Previous generation | Current generation |
 |---|---|---|
@@ -291,20 +295,18 @@ code reasoning; `xhigh` buys less here than it does in security review.
 
 ---
 
-## 6. An API constraint worth knowing
+## 6. Varying model and effort per dispatch
 
-**`model` can be varied per dispatch. `effort` cannot.**
+**Both `model` and `effort` can be varied per dispatch, since Claude Code v2.1.292.**
 
-The original plan called for the development planning pass to run at `effort: xhigh` alongside
-`model_plan: opus`, keeping the implementation pass at `medium`. This is not implementable.
-`effort` is read by the harness from agent frontmatter and has no per-invocation override — the
-`Agent` tool exposes `description`, `isolation`, `model`, `prompt`, `run_in_background`, and
-`subagent_type`, and nothing else. Both passes use the same agent file, so they necessarily
-share one `effort` value.
+This section used to say that `effort` could not be. That was true when it was written: the
+`Agent` tool had no `effort` parameter, so both development passes had to share the frontmatter
+value. The tool now accepts one. It overrides the frontmatter field, `CLAUDE_CODE_EFFORT_LEVEL`
+overrides both, and Claude passes it only when the user or a skill explicitly asks for a level.
 
-Options considered: split each architect into two agent files (19 → 38 files, duplicated stack
-knowledge — rejected), or raise the whole agent to `high` (also raises the expensive
-implementation pass — rejected). Development architects stay at `medium` for both passes.
+The pipeline does not use it yet. Development architects still run both passes at `medium`, and
+a different level for `[pass:implement]` alone should be measured on one stack first. Raising
+the frontmatter value instead would also raise the Opus planning pass.
 
 Related ladder constraints, for anyone tuning `effort` further:
 

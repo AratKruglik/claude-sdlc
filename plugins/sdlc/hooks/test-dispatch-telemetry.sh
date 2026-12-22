@@ -300,7 +300,7 @@ assert_field "case10 py dedupe input" '.input_tokens' "1000" "$STOP"
 # sonnet: (1000*2 + 200*2*1.25 + 300*2*0.1 + 50*10)/1e6 = (2000+500+60+500)/1e6 = 0.00306
 assert_field "case10 py cost sonnet" '.cost_usd' "0.00306" "$STOP"
 
-# ── Case 10b: Fable 5.1 reads cache at 0.025x, not the 0.1x every other tier uses ──
+# ── Case 10b: Fable 5.1 reads cache at 0.025x, not the 0.1x of Fable 5 ──
 fresh_project "case10b"
 write_marker "$PROJ" "$(iso_offset -10M)"
 run_pre "$PROJ" "sdlc:business-analyst" "Phase 1/4: business_analysis"
@@ -311,6 +311,33 @@ STOP=$(printf '%s\n' "$(cat "$(log_of "$PROJ")")" | grep '"event":"stop"')
 # fable-5-1: (1000*10 + 10000*10*0.025 + 100*50)/1e6 = (10000+2500+5000)/1e6 = 0.0175
 # at the generic 0.1x it would read 0.025 — a 43% overstatement on a cache-heavy dispatch
 assert_field "case10b fable 5.1 cache read at 0.025x" '.cost_usd' "0.0175" "$STOP"
+
+# ── Case 10c: each model generation is priced at its own rate ──
+# 1M tokens each of input, cache write, cache read and output, so the cost is the sum of the four list prices
+while read -r model expected; do
+    fresh_project "case10c-$model"
+    write_marker "$PROJ" "$(iso_offset -10M)"
+    run_pre "$PROJ" "sdlc:business-analyst" "Phase 1/4: business_analysis"
+    run_start "$PROJ" "agent-G" "business-analyst"
+    write_transcript "case10c-$model" "agent-G" "$model" "g1:1000000:1000000:1000000:1000000"
+    run_stop "$PROJ" "case10c-$model" "agent-G" "business-analyst" "done"
+    STOP=$(grep '"event":"stop"' "$(log_of "$PROJ")")
+    assert_field "case10c $model" '.cost_usd' "$expected" "$STOP"
+done <<'MODELS'
+claude-opus-5-6 29.2
+claude-opus-5-5 29.2
+claude-opus-5 36.75
+claude-opus-4-8 36.75
+claude-sonnet-5-6 14.6
+claude-sonnet-5 14.7
+claude-sonnet-4-6 22.05
+claude-haiku-5-5 0.735
+claude-haiku-4-5-20251001 7.35
+claude-fable-5-2 58.2
+claude-fable-5-1 72.75
+claude-fable-5 73.5
+claude-fable-5-20260601 73.5
+MODELS
 
 # ── Case 11: non-Agent PreToolUse and non-contract description ──
 fresh_project "case11"

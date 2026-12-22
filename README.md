@@ -819,7 +819,7 @@ Claude Code subagent frontmatter supports:
 
 `temperature` is **not configurable per-subagent** in Claude Code. We control cost exclusively through `model` + `effort`.
 
-Note the asymmetry between the two levers: `model` can be overridden per dispatch (the `Agent` tool takes a `model` parameter), but `effort` cannot — it is read from frontmatter only. An agent invoked twice in one phase therefore shares one `effort` value across both invocations, which is why the development phase varies `model` between its passes but not `effort`. See `MODEL-ROUTING.md` §6.
+Both levers can be overridden per dispatch: the `Agent` tool takes a `model` parameter and, since Claude Code v2.1.292, an `effort` parameter, which Claude passes only when explicitly asked to. The pipeline currently varies only `model` between the development passes; both run at the agent's frontmatter `effort`. See `MODEL-ROUTING.md` §6.
 
 `model_plan` is this marketplace's own optional field, not a Claude Code one — the orchestrator resolves it for the development planning pass and falls back to `model` when absent.
 
@@ -835,7 +835,7 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 | `security-analyst` | sdlc | `opus` | — | `xhigh` | Non-obvious vulnerabilities (TOCTOU, JWT confusion, SSRF) need deep reasoning, and a miss here is silent — no error, no failing test |
 | `developer` | sdlc | `sonnet` | `opus` | `medium` | Vanilla fallback — Opus plans, Sonnet executes against the approved plan |
 | `qa-engineer` | sdlc | `sonnet` | — | `medium` | Writes failing acceptance tests from the spec before the code, then tests against them; a 3-attempt cap keeps cost in check |
-| `document-writer` | sdlc | `haiku` | — | `low` | Structured output from known facts; ~5x cheaper than Opus |
+| `document-writer` | sdlc | `haiku` | — | `low` | Structured output from known facts; ~40x cheaper than Opus per token |
 | `product-researcher` | sdlc | `opus` | — | `high` | Desk research for `/sdlc:discover`; runs once per idea, outside the pipeline |
 | `angular-architect` | angular | `sonnet` | `opus` | `medium` | Angular standalone/NgModule, signals, NgRx |
 | `apple-architect` | apple | `sonnet` | `opus` | `medium` | iOS / iPadOS / macOS / watchOS apps — SwiftUI, Observation, SwiftData, per-platform idioms |
@@ -873,8 +873,8 @@ Development-phase agents carry a second tier in `model_plan` — resolved for th
 
 ### What a run actually costs
 
-**Short answer: a medium feature costs roughly $4–10, and about $6.30 is the central case.**
-A small fix lands near $2.50, a large one can pass $15. The figure below is a model, not a
+**Short answer: a medium feature costs roughly $3–8, and about $4.60 is the central case.**
+A small fix lands near $2, a large one can pass $11. The figure below is a model, not a
 quote — but it is built the way the pipeline actually bills, which the table this replaced was
 not.
 
@@ -891,11 +891,13 @@ grows as the loop runs, cost is roughly **quadratic in dispatch length**:
 
 | Turns and per-turn growth | With caching | Cache cold |
 |---|---|---|
-| ×0.6 (small task) | $2.90 | $6.75 |
-| ×0.8 | $4.42 | $12.73 |
-| **×1.0 (medium — the model below)** | **$6.32** | **$21.68** |
-| ×1.3 | $10.33 | $43.40 |
-| ×1.6 (large) | $15.63 | $75.68 |
+| ×0.6 (small task) | ~$2.10 | ~$6.00 |
+| ×0.8 | ~$3.20 | ~$11.30 |
+| **×1.0 (medium — the model below)** | **$4.60** | **$19.28** |
+| ×1.3 | ~$7.50 | ~$38.60 |
+| ×1.6 (large) | ~$11.40 | ~$67.30 |
+
+The `~` rows are scaled from the earlier price list in proportion to the ×1.0 row.
 
 That curve is why `maxTurns` exists, why the QA iteration cap is 3, and why "one fewer phase"
 saves more than "one cheaper model". A dispatch that runs 60% longer costs 2.5× more, not 60%
@@ -907,17 +909,17 @@ Medium feature, single backend stack (Laravel), Opus plans / Sonnet implements.
 
 | Phase | Tier | Turns | Cache write | Cache read | Output | Cached | Cold |
 |---|---|---:|---:|---:|---:|---:|---:|
-| business_analysis | opus | 14 | 44K | 299K | 10.5K | $0.69 | $1.77 |
-| development — plan | opus | 20 | 77K | 789K | 16K | $1.27 | $4.38 |
-| qa `[pass:acceptance]` | sonnet | 15 | 40K | 320K | 12K | $0.28 | $0.80 |
-| development — implement | sonnet | 45 | 128K | 3,157K | 43.5K | $1.39 | $6.78 |
-| qa | sonnet | 30 | 78K | 1,160K | 26.5K | $0.69 | $2.59 |
-| security | opus | 22 | 69K | 756K | 36K | $1.71 | $4.70 |
-| security `[pass:fix]` ×0.35 | sonnet | 15 | 16K | 149K | 3.7K | $0.11 | $0.35 |
-| qa `[pass:verify]` ×0.30 | sonnet | 8 | 4K | 18K | 1.3K | $0.03 | $0.05 |
-| documentation | haiku | 10 | 22K | 106K | 5.5K | $0.07 | $0.14 |
-| nested (`Explore`, skills) ×2 | haiku | 6 | 39K | 105K | 6.4K | $0.09 | $0.14 |
-| **Total** | | | | | | **$6.32** | **$21.68** |
+| business_analysis | opus | 14 | 44K | 299K | 10.5K | $0.49 | $1.42 |
+| development — plan | opus | 20 | 77K | 789K | 16K | $0.86 | $3.50 |
+| qa `[pass:acceptance]` | sonnet | 15 | 40K | 320K | 12K | $0.25 | $0.80 |
+| development — implement | sonnet | 45 | 128K | 3,157K | 43.5K | $1.07 | $6.78 |
+| qa | sonnet | 30 | 78K | 1,160K | 26.5K | $0.58 | $2.59 |
+| security | opus | 22 | 69K | 756K | 36K | $1.22 | $3.76 |
+| security `[pass:fix]` ×0.35 | sonnet | 15 | 16K | 149K | 3.7K | $0.09 | $0.35 |
+| qa `[pass:verify]` ×0.30 | sonnet | 8 | 4K | 18K | 1.3K | $0.02 | $0.05 |
+| documentation | haiku | 10 | 22K | 106K | 5.5K | $0.01 | $0.01 |
+| nested (`Explore`, skills) ×2 | haiku | 6 | 39K | 105K | 6.4K | $0.01 | $0.01 |
+| **Total** | | | | | | **$4.60** | **$19.28** |
 
 **Which end is realistic.** Turns inside one dispatch are seconds apart, so the 5-minute cache
 holds and the **cached column is the normal case**. The cold column is what a run costs when
@@ -953,13 +955,13 @@ Three of these are new costs, and one of them is the price of fixing a bug:
   agent were always paid for and never counted. They are a line item now (`nested_cost_usd`),
   not a new expense.
 - **Security fix pass and QA verify rerun** are genuinely new dispatches, but conditional and
-  cheap — about $0.14 combined at the assumed firing rates, against an `opus/xhigh` review that
+  cheap — about $0.12 combined at the assumed firing rates, against an `opus/xhigh` review that
   no longer spends Opus output tokens writing the fix itself.
 
 #### What 3.0.0 added to the bill
 
 - **The acceptance pass** is one more Sonnet dispatch per feature run with a BA phase, about
-  $0.28 cached (~5% of a medium run). It is short because it only writes and runs tests, and it
+  $0.25 cached (~5% of a medium run). It is short because it only writes and runs tests, and it
   should pay for itself when the implementation pass stops at the tests instead of iterating
   against its own idea of done.
 - **The post-pipeline checks** were always part of the run; the Stop hook only makes sure they
@@ -978,7 +980,7 @@ less margin at stake.
 - **Skip-rules:** typo-fix, whitespace-only, config-only, lightweight-no-db — skip unnecessary phases automatically.
 - **QA attempt cap:** at most 3 attempts to fix failing tests, then QA reports what still fails. The implementation pass gets one attempt at the acceptance tests and hands the rest to QA, so the two loops never stack.
 - **Compact handoffs:** each agent returns a ≤2–3K-token summary.
-- **Prompt caching:** stable system prompts (no timestamps, slugs, or dynamic content) keep the prefix cacheable. The model above shows what this is worth: **$6.30 cached against $22 cold** on the same run. Anything that varies per dispatch in the stable prefix silently costs 3×.
+- **Prompt caching:** stable system prompts (no timestamps, slugs, or dynamic content) keep the prefix cacheable. The model above shows what this is worth: **$4.60 cached against $19 cold** on the same run. Anything that varies per dispatch in the stable prefix silently costs 4×.
 - **Workflow cost caps:** `caps.max_total_cost_usd` in a recipe halts the run (with confirmation) once the running total crosses it. Set as a runaway guard, not a routine blocker.
 - **`maxTurns` ceilings:** a bounded dispatch cannot run away. Because cost is roughly quadratic in dispatch length, a cap is worth more than it looks — and the current values are unmeasured starting points that telemetry should now tighten.
 - **Shorter dispatches beat cheaper models.** The dominant cost driver is not the tier, it is turns × context. Removing a phase, or ending a dispatch two turns earlier, saves more than re-tiering one. Skip-rules are the strongest lever here; adding a cheap agent to feed an expensive one usually loses, because it adds a whole context-accumulating loop to save a per-token rate.

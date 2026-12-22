@@ -339,7 +339,7 @@ Stack architects follow the same shape as `developer`: `sonnet` for implementati
 > **About temperature and effort:**
 > Claude Code does not support per-subagent `temperature` in frontmatter. Reasoning budget is controlled exclusively via `effort` (`low`/`medium`/`high`/`xhigh`/`max`), which overrides the session level.
 >
-> `model` and `effort` are not symmetric levers. `model` can be overridden per dispatch through the `Agent` tool's `model` parameter; `effort` cannot — it is read from frontmatter only. That is why the development phase varies the model between its planning and implementation passes but keeps one `effort` value across both.
+> Both `model` and `effort` can be overridden per dispatch through the `Agent` tool's parameters (`effort` since Claude Code v2.1.292, and only when Claude is explicitly asked to set it). The development phase currently varies only the model between its planning and implementation passes and keeps one `effort` value across both.
 
 ### 5.1. Iteration Cap in QA (Runaway Costs Safeguard)
 
@@ -387,7 +387,7 @@ Two further reductions apply on top and are not stacked into the ladder, because
 
 The two-tier development phase and the security `effort` bump both move the number *up*. That is intentional and argued in `MODEL-ROUTING.md` §7: the target is cost per completed task, and a rework cycle on a medium feature costs more than the delta. The levers that move it down — skip-rules, the QA iteration cap, compact handoffs, prompt caching — are unchanged and still carry most of the savings.
 
-Note also that the ratio driving all of this shifted: Opus is now ~1.67× Sonnet per input token rather than 5×, which is why uniform-Opus is no longer the catastrophe the original table implied, and why tiering alone is no longer the dominant lever.
+Note also that the ratio driving all of this shifted: Opus is now 2× Sonnet per input token rather than 5×, which is why uniform-Opus is no longer the catastrophe the original table implied, and why tiering alone is no longer the dominant lever.
 
 ### 6.2. Four Hotspots Addressed by Design
 
