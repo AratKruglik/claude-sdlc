@@ -1,6 +1,6 @@
 {
   "name": "sdlc",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "description": "Universal SDLC orchestrator with stack provider auto-discovery. Owns the pipeline; framework plugins register themselves via stack.md profiles. Git-flow aware: detects the project's branching model and branch-naming convention, classifies the task type, proposes a branch, and targets the PR at the right base. Includes 5 cost-tiered pipeline agents (BA Opus, Dev Sonnet, QA Sonnet with iteration cap, Sec Opus, Docs Haiku). Slash commands: /sdlc:start \"<feature>\", /sdlc:plan (spec and plan, no code), /sdlc:audit (security review only), /sdlc:discover \"<idea>\" (desk research on a new service).",
   "author": {
     "name": "Oleksii Kruhlyk",
