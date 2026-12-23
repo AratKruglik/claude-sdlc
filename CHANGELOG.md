@@ -3,6 +3,24 @@
 All notable changes to the SDLC marketplace are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/), versioning is [SemVer](https://semver.org/) per plugin.
 
+## [3.0.5] — 2026-12-23 — marketplace v3.0.5 / sdlc v3.0.5
+
+Startup notices from the plugins' hook files are fixed. Every plugin moves to 3.0.5 to keep one
+version; no hook's behaviour changes.
+
+| Plugin | From | To |
+|---|---|---|
+| every plugin | 3.0.4 | **3.0.5** |
+
+### Fixed
+
+- **`hooks.json: unknown key "_comment" ignored` at startup.** The 25 plugins whose
+  `hooks/hooks.json` described its hooks under `_comment` now use the `description` key.
+
+### Upgrade notes
+
+- Update the plugins; nothing else to do.
+
 ## [3.0.4] — 2026-12-22 — marketplace v3.0.4 / sdlc v3.0.4
 
 Documentation release: agent routing stays as it was in 3.0.3, now backed by a measured pilot.

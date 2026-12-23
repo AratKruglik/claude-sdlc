@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for django-plugin. PostToolUse: format the changed Python file with ruff, run through sdlc/hooks/run-tool.sh (local ruff first, then a running Docker Compose service, skipped silently when neither has it or the project has no Python markers). PreToolUse: config protection. SubagentStop: batched `ruff check .` after the architect, resolved the same way.",
+  "description": "Hooks for django-plugin. PostToolUse: format the changed Python file with ruff, run through sdlc/hooks/run-tool.sh (local ruff first, then a running Docker Compose service, skipped silently when neither has it or the project has no Python markers). PreToolUse: config protection. SubagentStop: batched `ruff check .` after the architect, resolved the same way.",
   "hooks": {
     "PostToolUse": [
       {

@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for swift-plugin. PostToolUse: the edited .swift file (generated *.generated.swift / *.pb.swift skipped) is formatted with the tool the project configured — `swift format --in-place` when .swift-format exists, `swiftformat` when .swiftformat exists, nothing otherwise — through sdlc/hooks/run-tool.sh (local toolchain on PATH first, then a running Docker Compose service; skipped silently when neither has the tool or the project has no Swift marker). PreToolUse: config protection. SubagentStop: batched `swift build --build-tests` after the architect, resolved the same way.",
+  "description": "Hooks for swift-plugin. PostToolUse: the edited .swift file (generated *.generated.swift / *.pb.swift skipped) is formatted with the tool the project configured — `swift format --in-place` when .swift-format exists, `swiftformat` when .swiftformat exists, nothing otherwise — through sdlc/hooks/run-tool.sh (local toolchain on PATH first, then a running Docker Compose service; skipped silently when neither has the tool or the project has no Swift marker). PreToolUse: config protection. SubagentStop: batched `swift build --build-tests` after the architect, resolved the same way.",
   "hooks": {
     "PostToolUse": [
       {

@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for laravel-go-plugin. PostToolUse: the edited .go file (vendor/, *.pb.go and *_gen.go skipped) is formatted with gofmt -w through sdlc/hooks/run-tool.sh (local toolchain on PATH first, then a running Docker Compose service; skipped silently when neither has the tool or the project has no go.mod). PreToolUse: config protection. SubagentStop: batched `go vet ./...` after the architect, resolved the same way.",
+  "description": "Hooks for laravel-go-plugin. PostToolUse: the edited .go file (vendor/, *.pb.go and *_gen.go skipped) is formatted with gofmt -w through sdlc/hooks/run-tool.sh (local toolchain on PATH first, then a running Docker Compose service; skipped silently when neither has the tool or the project has no go.mod). PreToolUse: config protection. SubagentStop: batched `go vet ./...` after the architect, resolved the same way.",
   "hooks": {
     "PostToolUse": [
       {

@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for laravel-rust-plugin. PostToolUse: the edited .rs file (target/ skipped) is formatted with rustfmt, passing the edition read from Cargo.toml because standalone rustfmt does not read it, through sdlc/hooks/run-tool.sh (local toolchain on PATH first, then a running Docker Compose service; skipped silently when neither has the tool or the project has no Cargo.toml). PreToolUse: config protection. SubagentStop: batched `cargo clippy --all-targets` after the architect, resolved the same way.",
+  "description": "Hooks for laravel-rust-plugin. PostToolUse: the edited .rs file (target/ skipped) is formatted with rustfmt, passing the edition read from Cargo.toml because standalone rustfmt does not read it, through sdlc/hooks/run-tool.sh (local toolchain on PATH first, then a running Docker Compose service; skipped silently when neither has the tool or the project has no Cargo.toml). PreToolUse: config protection. SubagentStop: batched `cargo clippy --all-targets` after the architect, resolved the same way.",
   "hooks": {
     "PostToolUse": [
       {

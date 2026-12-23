@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for laravel-plugin. PostToolUse: format the changed PHP file with Laravel Pint, run through sdlc/hooks/run-tool.sh (local vendor/bin/pint first, then a running Docker Compose service — `app` preferred — skipped silently when neither has it or composer.json is absent). PreToolUse: config protection. SubagentStop: batched phpstan after the architect, resolved the same way.",
+  "description": "Hooks for laravel-plugin. PostToolUse: format the changed PHP file with Laravel Pint, run through sdlc/hooks/run-tool.sh (local vendor/bin/pint first, then a running Docker Compose service — `app` preferred — skipped silently when neither has it or composer.json is absent). PreToolUse: config protection. SubagentStop: batched phpstan after the architect, resolved the same way.",
   "hooks": {
     "PostToolUse": [
       {

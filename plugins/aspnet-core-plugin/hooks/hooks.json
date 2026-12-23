@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for aspnet-core-plugin. PostToolUse: format the changed C# file with `dotnet format`, run through sdlc/hooks/run-tool.sh (local dotnet first, then a running Docker Compose service, skipped silently when neither has it or no *.sln/*.csproj exists). PreToolUse: config protection. SubagentStop: batched `dotnet build` after the architect, resolved the same way.",
+  "description": "Hooks for aspnet-core-plugin. PostToolUse: format the changed C# file with `dotnet format`, run through sdlc/hooks/run-tool.sh (local dotnet first, then a running Docker Compose service, skipped silently when neither has it or no *.sln/*.csproj exists). PreToolUse: config protection. SubagentStop: batched `dotnet build` after the architect, resolved the same way.",
   "hooks": {
     "PostToolUse": [
       {
