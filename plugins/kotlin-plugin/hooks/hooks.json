@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for kotlin-plugin. PostToolUse: on .kt/.kts edits, apply Spotless (Gradle or Maven) or ktlintFormat when the build file declares it, run through sdlc/hooks/run-tool.sh (local wrapper first, then a running Docker Compose service, skipped silently when neither works or no build file exists). PreToolUse: config protection. SubagentStop: batched Kotlin compile after the architect, resolved the same way.",
+  "description": "Hooks for kotlin-plugin. PostToolUse: on .kt/.kts edits, apply Spotless (Gradle or Maven) or ktlintFormat when the build file declares it, run through sdlc/hooks/run-tool.sh (local wrapper first, then a running Docker Compose service, skipped silently when neither works or no build file exists). PreToolUse: config protection. SubagentStop: batched Kotlin compile after the architect, resolved the same way.",
   "hooks": {
     "PostToolUse": [
       {

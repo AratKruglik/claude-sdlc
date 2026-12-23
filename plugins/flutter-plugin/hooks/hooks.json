@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for flutter-plugin. PostToolUse: `dart format` on the edited .dart file (generated *.g.dart / *.freezed.dart / *.mocks.dart skipped), run through sdlc/hooks/run-tool.sh (local SDK on PATH first, then a running Docker Compose service, skipped silently when neither has the tool or no pubspec.yaml exists). PreToolUse: config protection. SubagentStop: batched analyze after the architect, resolved the same way.",
+  "description": "Hooks for flutter-plugin. PostToolUse: `dart format` on the edited .dart file (generated *.g.dart / *.freezed.dart / *.mocks.dart skipped), run through sdlc/hooks/run-tool.sh (local SDK on PATH first, then a running Docker Compose service, skipped silently when neither has the tool or no pubspec.yaml exists). PreToolUse: config protection. SubagentStop: batched analyze after the architect, resolved the same way.",
   "hooks": {
     "PostToolUse": [
       {

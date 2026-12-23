@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for vue-plugin. PostToolUse: format and lint changed files via Prettier + ESLint when package.json declares them, run through sdlc/hooks/run-tool.sh (local node_modules/.bin first, then a running Docker Compose service, skipped silently when neither has the tool or package.json is absent). PreToolUse: config protection. SubagentStop: batched typecheck after the architect, resolved the same way.",
+  "description": "Hooks for vue-plugin. PostToolUse: format and lint changed files via Prettier + ESLint when package.json declares them, run through sdlc/hooks/run-tool.sh (local node_modules/.bin first, then a running Docker Compose service, skipped silently when neither has the tool or package.json is absent). PreToolUse: config protection. SubagentStop: batched typecheck after the architect, resolved the same way.",
   "hooks": {
     "PostToolUse": [
       {

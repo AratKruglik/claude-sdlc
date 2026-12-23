@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for inertia-react-plugin. PostToolUse: format and lint changed files via ESLint + Prettier when present, resolved local-first with Docker Compose fallback (same rule as react-plugin; both fire when both are installed and the formatters are idempotent). PreToolUse: config protection. SubagentStop: batched typecheck after inertia-react-architect, which react-plugin matcher does not cover.",
+  "description": "Hooks for inertia-react-plugin. PostToolUse: format and lint changed files via ESLint + Prettier when present, resolved local-first with Docker Compose fallback (same rule as react-plugin; both fire when both are installed and the formatters are idempotent). PreToolUse: config protection. SubagentStop: batched typecheck after inertia-react-architect, which react-plugin matcher does not cover.",
   "hooks": {
     "PostToolUse": [
       {

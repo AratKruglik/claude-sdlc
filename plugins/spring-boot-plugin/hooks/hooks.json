@@ -1,5 +1,5 @@
 {
-  "_comment": "Hooks for spring-boot-plugin. PostToolUse: apply Spotless to the project when the build file declares it, run through sdlc/hooks/run-tool.sh (local wrapper first, then a running Docker Compose service, skipped silently when neither works or no pom.xml/build.gradle exists). PreToolUse: config protection. SubagentStop: batched compile after the architect — one entry per build tool (./mvnw, ./gradlew), each skipped when its wrapper is absent — resolved the same way.",
+  "description": "Hooks for spring-boot-plugin. PostToolUse: apply Spotless to the project when the build file declares it, run through sdlc/hooks/run-tool.sh (local wrapper first, then a running Docker Compose service, skipped silently when neither works or no pom.xml/build.gradle exists). PreToolUse: config protection. SubagentStop: batched compile after the architect — one entry per build tool (./mvnw, ./gradlew), each skipped when its wrapper is absent — resolved the same way.",
   "hooks": {
     "PostToolUse": [
       {
